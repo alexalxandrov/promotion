@@ -1,0 +1,2 @@
+selenium>=4.27,<5
+PyYAML>=6.0,<7
