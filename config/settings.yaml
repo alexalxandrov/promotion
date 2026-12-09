@@ -1,0 +1,17 @@
+app:
+  name: promotion
+  log_level: INFO
+
+runtime:
+  platform: bongacams
+  scenario: inspect
+  browser: chrome
+  headless: false
+  page_load_timeout: 45
+  implicit_wait: 0
+  explicit_wait: 12
+
+inspection:
+  max_links: 40
+  max_controls: 40
+  save_screenshot: false
