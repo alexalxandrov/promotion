@@ -1,0 +1,94 @@
+"""Load and validate application configuration."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+SETTINGS_FILE = ROOT_DIR / "config" / "settings.yaml"
+PLATFORMS_FILE = ROOT_DIR / "config" / "platforms.yaml"
+
+
+@dataclass(frozen=True)
+class RuntimeConfig:
+    platform: str
+    scenario: str
+    browser: str
+    headless: bool
+    page_load_timeout: int
+    implicit_wait: int
+    explicit_wait: int
+
+
+@dataclass(frozen=True)
+class InspectionConfig:
+    max_links: int
+    max_controls: int
+    save_screenshot: bool
+
+
+@dataclass(frozen=True)
+class AppConfig:
+    name: str
+    log_level: str
+    runtime: RuntimeConfig
+    inspection: InspectionConfig
+    platforms: dict[str, dict[str, Any]]
+
+
+def _read_yaml(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        raise FileNotFoundError(f"Configuration file not found: {path}")
+    with path.open("r", encoding="utf-8") as stream:
+        data = yaml.safe_load(stream) or {}
+    if not isinstance(data, dict):
+        raise ValueError(f"Top-level YAML value must be a mapping: {path}")
+    return data
+
+
+def load_config() -> AppConfig:
+    settings = _read_yaml(SETTINGS_FILE)
+    platform_data = _read_yaml(PLATFORMS_FILE)
+
+    app = settings.get("app", {})
+    runtime = settings.get("runtime", {})
+    inspection = settings.get("inspection", {})
+    platforms = platform_data.get("platforms", {})
+
+    required_runtime = ("platform", "scenario", "browser")
+    missing = [key for key in required_runtime if not runtime.get(key)]
+    if missing:
+        raise ValueError(f"Missing runtime settings: {', '.join(missing)}")
+
+    if runtime["browser"].lower() not in {"chrome", "firefox"}:
+        raise ValueError("runtime.browser must be 'chrome' or 'firefox'")
+
+    platform_name = str(runtime["platform"]).lower()
+    if platform_name not in platforms:
+        raise ValueError(f"Unknown platform configured: {platform_name}")
+    if not platforms[platform_name].get("enabled", False):
+        raise ValueError(f"Platform is disabled in config: {platform_name}")
+
+    return AppConfig(
+        name=str(app.get("name", "promotion")),
+        log_level=str(app.get("log_level", "INFO")).upper(),
+        runtime=RuntimeConfig(
+            platform=platform_name,
+            scenario=str(runtime["scenario"]).lower(),
+            browser=str(runtime["browser"]).lower(),
+            headless=bool(runtime.get("headless", False)),
+            page_load_timeout=int(runtime.get("page_load_timeout", 45)),
+            implicit_wait=int(runtime.get("implicit_wait", 0)),
+            explicit_wait=int(runtime.get("explicit_wait", 12)),
+        ),
+        inspection=InspectionConfig(
+            max_links=max(1, int(inspection.get("max_links", 40))),
+            max_controls=max(1, int(inspection.get("max_controls", 40))),
+            save_screenshot=bool(inspection.get("save_screenshot", False)),
+        ),
+        platforms=platforms,
+    )
