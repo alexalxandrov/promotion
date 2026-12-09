@@ -1,0 +1,1 @@
+"""BongaCams public-interface adapter."""
