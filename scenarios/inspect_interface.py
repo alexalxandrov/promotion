@@ -57,8 +57,15 @@ class InspectInterfaceScenario:
             context, "landing page", timeout=max(0.1, deadline - time.monotonic())
         )
 
+        # Cookie consent is accepted only when the control is inside a clearly
+        # identified cookie/consent region. Generic Accept/age-gate controls stay manual.
+        platform.accept_cookie_consent(context)
+        time.sleep(0.75)
+
         result = platform.inspect_public_page(context)
         candidates = []
+        printed_candidates = False
+        chat_toggle_attempted = False
         preferred = str(context.config.inspection.preferred_room_url or "").strip()
         selected = None
 
@@ -73,6 +80,14 @@ class InspectInterfaceScenario:
                 if selected is None:
                     candidates = platform.find_public_room_candidates(context)
                     result["public_room_candidates"] = candidates
+                    if candidates and not printed_candidates:
+                        print("\\n[PUBLIC ROOM CANDIDATES]")
+                        for item in candidates:
+                            print(
+                                f"#{item.get('number', '?'):>2}  "
+                                f"{item.get('label') or 'Unnamed'}  {item.get('href')}"
+                            )
+                        printed_candidates = True
                     if preferred:
                         selected = next(
                             (item for item in candidates if item.get("href") == preferred),
@@ -112,6 +127,11 @@ class InspectInterfaceScenario:
                             continue
 
                     chat = platform.inspect_chat_interface(context)
+                    if not chat.get("chat_root_found") and not chat_toggle_attempted:
+                        chat_toggle_attempted = True
+                        if platform.open_public_chat_panel(context):
+                            time.sleep(1.0)
+                            chat = platform.inspect_chat_interface(context)
                     if chat.get("chat_root_found"):
                         self._print_chat_summary(chat)
                         result["room_inspection"] = {
