@@ -40,7 +40,14 @@ class InspectionConfig:
     preferred_room_url: str | None = None
     landing_page_timeout: int = 60
     room_discovery_timeout: int = 60
-    room_load_timeout: int = 60
+    room_load_timeout: int = 18
+    random_selection_delay_seconds: float = 2.0
+    scan_interval_seconds: float = 0.5
+    scroll_interval_seconds: float = 1.5
+    room_poll_interval_seconds: float = 0.35
+    video_probe_after_seconds: float = 2.0
+    video_control_wait_seconds: float = 6.0
+    max_room_attempts: int = 12
 
 
 @dataclass(frozen=True)
@@ -110,9 +117,9 @@ def load_config() -> AppConfig:
             scenario=str(runtime["scenario"]).lower(),
             browser=str(runtime["browser"]).lower(),
             headless=bool(runtime.get("headless", False)),
-            page_load_timeout=60,
-            implicit_wait=60,
-            explicit_wait=60,
+            page_load_timeout=max(5, int(runtime.get("page_load_timeout", 30))),
+            implicit_wait=max(0, int(runtime.get("implicit_wait", 2))),
+            explicit_wait=max(1, int(runtime.get("explicit_wait", 10))),
             browser_binary=str(browser_binary) if browser_binary else None,
             driver_path=str(driver_path) if driver_path else None,
             chrome_user_data_dir=(
@@ -126,7 +133,7 @@ def load_config() -> AppConfig:
             max_links=max(1, int(inspection.get("max_links", 120))),
             max_controls=max(1, int(inspection.get("max_controls", 150))),
             save_screenshot=bool(inspection.get("save_screenshot", True)),
-            dynamic_wait=60,
+            dynamic_wait=max(5, int(inspection.get("dynamic_wait", 20))),
             max_room_candidates=max(
                 1, int(inspection.get("max_room_candidates", 60))
             ),
@@ -137,9 +144,16 @@ def load_config() -> AppConfig:
                 str(inspection.get("preferred_room_url")).strip()
                 if inspection.get("preferred_room_url") else None
             ),
-            landing_page_timeout=60,
-            room_discovery_timeout=60,
-            room_load_timeout=60,
+            landing_page_timeout=max(5, int(inspection.get("landing_page_timeout", 20))),
+            room_discovery_timeout=max(5, int(inspection.get("room_discovery_timeout", 15))),
+            room_load_timeout=max(5, int(inspection.get("room_load_timeout", 18))),
+            random_selection_delay_seconds=max(0.0, float(inspection.get("random_selection_delay_seconds", 2.0))),
+            scan_interval_seconds=max(0.1, float(inspection.get("scan_interval_seconds", 0.5))),
+            scroll_interval_seconds=max(0.5, float(inspection.get("scroll_interval_seconds", 1.5))),
+            room_poll_interval_seconds=max(0.1, float(inspection.get("room_poll_interval_seconds", 0.35))),
+            video_probe_after_seconds=max(0.5, float(inspection.get("video_probe_after_seconds", 2.0))),
+            video_control_wait_seconds=max(1.0, float(inspection.get("video_control_wait_seconds", 6.0))),
+            max_room_attempts=max(1, int(inspection.get("max_room_attempts", 12))),
         ),
         diagnostics=DiagnosticsConfig(
             enabled=bool(diagnostics.get("enabled", True)),
