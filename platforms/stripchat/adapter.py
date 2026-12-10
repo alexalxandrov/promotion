@@ -1,16 +1,15 @@
-"""BongaCams public-page and chat-UI inspection adapter."""
+"""Stripchat public-page and chat-UI inspection adapter."""
 from __future__ import annotations
 
 from urllib.parse import urlparse
 
-from selenium.common.exceptions import InvalidSessionIdException, TimeoutException, WebDriverException
+from selenium.common.exceptions import InvalidSessionIdException, StaleElementReferenceException, TimeoutException, WebDriverException
 
-from core.mirror_discovery import MirrorDiscovery
 from platforms.base import PlatformAdapter
 
 
-class BongaCamsAdapter(PlatformAdapter):
-    name = "bongacams"
+class StripchatAdapter(PlatformAdapter):
+    name = "stripchat"
 
     BLOCKED_PATH_SEGMENTS = {
         "login", "members", "join", "signup", "sign-up", "register",
@@ -20,7 +19,9 @@ class BongaCamsAdapter(PlatformAdapter):
     }
 
     def __init__(
-        self, page_keywords: tuple[str, ...] | list[str] | None = None
+        self,
+        page_keywords: tuple[str, ...] | list[str] | None = None,
+        continue_button_text: str = "",
     ) -> None:
         self.base_url = ""
         self.primary_base_url = ""
@@ -36,6 +37,7 @@ class BongaCamsAdapter(PlatformAdapter):
             )
         )
         self.page_keyword_matches = 0
+        self.continue_button_text = str(continue_button_text or "").strip()
         self._last_page_keyword_match: tuple[str, str] | None = None
         self.current_room_path: str | None = None
 
@@ -43,71 +45,20 @@ class BongaCamsAdapter(PlatformAdapter):
         platform_config = context.config.platforms[self.name]
         self.primary_base_url = str(platform_config.get("base_url", "")).strip()
         parsed = urlparse(self.primary_base_url)
-        if parsed.scheme != "https" or parsed.hostname not in {
-            "bongacams.com",
-            "www.bongacams.com",
-        }:
-            raise ValueError("BongaCams base_url must start on the official HTTPS domain")
-
+        host = (parsed.hostname or "").lower()
+        if parsed.scheme != "https" or not (host == "stripchat.com" or host.endswith(".stripchat.com")):
+            raise ValueError("Stripchat base_url must use HTTPS on stripchat.com or its official subdomains")
         self.base_url = self.primary_base_url
-        self.allowed_hosts = {"bongacams.com"}
-        mirror_settings = platform_config.get("mirror_discovery", {})
-        if mirror_settings.get("enabled", True):
-            try:
-                self.mirror_report = MirrorDiscovery(
-                    mirror_settings, context.logger
-                ).discover(self.primary_base_url)
-                self.mirror_candidate_urls = [
-                    str(item.get("url"))
-                    for item in self.mirror_report.get("ranked_candidate_urls", [])
-                    if item.get("url")
-                ]
-                candidate_url = str(
-                    self.mirror_report.get("selected_url") or self.primary_base_url
-                )
-                candidate = urlparse(candidate_url)
-                candidate_host = (candidate.hostname or "").lower()
-                if candidate.scheme == "https" and candidate_host:
-                    self.base_url = candidate_url
-                    self.allowed_hosts.add(candidate_host)
-                    platform_config["base_url"] = self.base_url
-            except Exception as exc:
-                context.logger.exception(
-                    "Mirror discovery failed; using configured primary domain: %s", exc
-                )
-                self.mirror_report = {
-                    "enabled": True,
-                    "error": f"{type(exc).__name__}: {exc}",
-                    "selected_url": self.primary_base_url,
-                }
-
-        selected_host = (urlparse(self.base_url).hostname or "").lower()
-        if selected_host:
-            self.allowed_hosts.add(selected_host)
-        self.attempted_mirror_hosts = {selected_host} if selected_host else set()
-        for candidate_url in self.mirror_candidate_urls:
-            candidate_host = (urlparse(candidate_url).hostname or "").lower()
-            if candidate_host:
-                self.allowed_hosts.add(candidate_host)
-        if not self.mirror_candidate_urls:
-            self.mirror_candidate_urls = [self.primary_base_url]
-        context.logger.info(
-            "[NAVIGATION] Opening selected public landing page: %s",
-            self.base_url,
-        )
-        context.logger.debug(
-            "[NAVIGATION DEBUG] Allowed public hosts: %s",
-            ", ".join(sorted(self.allowed_hosts)),
-        )
+        self.allowed_hosts = {"stripchat.com", host}
+        self.mirror_report = {"enabled": False, "reason": "Automatic third-party mirror discovery is disabled"}
+        self.mirror_candidate_urls = [self.primary_base_url]
+        self.attempted_mirror_hosts = {host}
+        context.logger.info("[NAVIGATION] Opening configured official Stripchat page: %s", self.base_url)
         try:
             context.driver.get(self.base_url)
-            context.logger.info(
-                "[NAVIGATION] Landing-page request dispatched: %s", self.base_url
-            )
+            context.logger.info("[NAVIGATION] Landing-page request dispatched: %s", self.base_url)
         except TimeoutException:
-            context.logger.warning(
-                "[NAVIGATION] Page-load timeout; continuing with the DOM currently available"
-            )
+            context.logger.warning("[NAVIGATION] Page-load timeout; continuing with the DOM currently available")
 
     def adapt_preferred_room_url(self, value: str) -> str:
         """Keep the configured room path while moving it to the selected site host."""
@@ -116,7 +67,7 @@ class BongaCamsAdapter(PlatformAdapter):
             selected = urlparse(self.base_url)
             if (
                 preferred.scheme == "https"
-                and preferred.hostname in {"bongacams.com", "www.bongacams.com"}
+                and ((preferred.hostname or "").lower() == "stripchat.com" or (preferred.hostname or "").lower().endswith(".stripchat.com"))
                 and selected.hostname
             ):
                 return preferred._replace(
@@ -201,16 +152,10 @@ class BongaCamsAdapter(PlatformAdapter):
         protected_terms = (
             "captcha", "recaptcha", "turnstile", "verify your age",
             "age verification", "date of birth", "over 18", "18+",
-            "adult content",
+            "adult content", "i am 18", "i\'m 18", "confirm age", "age confirmation",
         )
-        ambiguous_continue = label.lower().strip() in {
-            "continue", "continue to site", "продолжить", "продолжить на сайт",
-        }
-
         if any(term in lowered for term in protected_terms):
             action_type, handling = "protected_gate", "manual_only"
-        elif ambiguous_continue:
-            action_type, handling = "ambiguous_continue", "manual_review"
         elif href or tag == "a" or role == "link":
             action_type, handling = "navigation", "inspect_only"
         elif tag == "select":
@@ -241,9 +186,9 @@ class BongaCamsAdapter(PlatformAdapter):
             "tag": tag,
             "role": role,
             "type": kind,
-            "id": BongaCamsAdapter._attribute(element, "id")[:120],
-            "name": BongaCamsAdapter._attribute(element, "name")[:120],
-            "class": BongaCamsAdapter._attribute(element, "class")[:180],
+            "id": StripchatAdapter._attribute(element, "id")[:120],
+            "name": StripchatAdapter._attribute(element, "name")[:120],
+            "class": StripchatAdapter._attribute(element, "class")[:180],
             "aria_label": aria[:180],
             "title": title[:180],
             "text": text[:180],
@@ -253,7 +198,7 @@ class BongaCamsAdapter(PlatformAdapter):
             "enabled": enabled,
             "action_type": action_type,
             "handling": handling,
-            "outer_html": BongaCamsAdapter._attribute(element, "outerHTML")[:500],
+            "outer_html": StripchatAdapter._attribute(element, "outerHTML")[:500],
         }
 
     def inspect_public_page(self, context) -> dict:
@@ -485,7 +430,7 @@ class BongaCamsAdapter(PlatformAdapter):
             "captcha", "recaptcha", "turnstile", "verify your age",
             "age verification", "date of birth", "access denied",
             "forbidden", "login required", "sign in to continue",
-            "authentication required",
+            "authentication required", "are you 18", "confirm your age", "age check",
         )
         try:
             page_text = self._page_text(context).casefold()
@@ -500,157 +445,50 @@ class BongaCamsAdapter(PlatformAdapter):
         return bool(page.get("protected_or_ambiguous_gates"))
 
     def switch_to_next_mirror_for_chat_retry(self, context) -> bool:
-        """Try one remaining pre-checked mirror when a public room has no chat UI."""
-        return self._switch_to_next_mirror(context, "public chat UI not detected")
+        """Mirror rotation is intentionally disabled for this adapter."""
+        return False
 
     def _switch_to_next_mirror(self, context, matched_keyword: str) -> bool:
-        """Switch to the next untried, pre-checked mirror and retain the current room path."""
-        for candidate_url in self.mirror_candidate_urls:
-            parsed = urlparse(candidate_url)
-            host = (parsed.hostname or "").lower()
-            if not host or host in self.attempted_mirror_hosts:
-                continue
-
-            self.attempted_mirror_hosts.add(host)
-            target_url = "https://" + host + (self.current_room_path or "/")
-            self.base_url = "https://" + host + "/"
-            self.allowed_hosts.add(host)
-            try:
-                context.config.platforms[self.name]["base_url"] = self.base_url
-            except (AttributeError, KeyError, TypeError):
-                pass
-
-            current_host = urlparse(context.driver.current_url).hostname or "unknown"
-            context.logger.warning(
-                "[MIRROR] Retry condition %r detected; switching %s -> %s",
-                matched_keyword, current_host, host,
-            )
-            try:
-                context.driver.get(target_url)
-            except TimeoutException:
-                context.logger.warning(
-                    "[MIRROR] Page load timed out after switching to %s; "
-                    "the currently available DOM will be inspected",
-                    host,
-                )
-            except WebDriverException as exc:
-                context.logger.warning(
-                    "[MIRROR] Switch to %s failed: %s",
-                    host, type(exc).__name__,
-                )
-                continue
-
-            context.logger.info(
-                "[MIRROR] Now using alternate mirror: %s",
-                target_url,
-            )
-            return True
-
-        context.logger.warning(
-            "[MIRROR] Keyword %r matched, but no untried mirror remains",
-            matched_keyword,
-        )
+        """Never route around regional, network, or platform access restrictions."""
+        context.logger.info("[MIRROR] Automatic mirror switching is disabled; no alternate host will be tried")
         return False
 
     def handle_page_keyword_match(self, context) -> bool:
-        """Switch mirrors when any operator-configured phrase appears in page text."""
-        if not self.page_keywords:
-            return False
-
-        try:
-            page_text = self._page_text(context).casefold()
-        except InvalidSessionIdException:
-            raise
-        except WebDriverException as exc:
-            context.logger.debug(
-                "[PAGE RULE] Could not read page text: %s",
-                type(exc).__name__,
-            )
-            return False
-
-        matched_keyword = next(
-            (keyword for keyword in self.page_keywords if keyword in page_text),
-            None,
-        )
-        if matched_keyword is None:
-            self._last_page_keyword_match = None
-            return False
-
-        try:
-            current_host = (
-                urlparse(context.driver.current_url).hostname or "unknown"
-            ).lower()
-        except InvalidSessionIdException:
-            raise
-
-        match_identity = (current_host, matched_keyword)
-        if self._last_page_keyword_match == match_identity:
-            return False
-
-        self._last_page_keyword_match = match_identity
-        self.page_keyword_matches += 1
-        context.logger.warning(
-            "[PAGE RULE] Matched configured phrase %r on %s",
-            matched_keyword, current_host,
-        )
-
-        switched = self._switch_to_next_mirror(context, matched_keyword)
-        if switched:
-            self._last_page_keyword_match = None
-        return switched
+        """Page keywords do not trigger alternate-host navigation."""
+        return False
 
     def click_continue_interstitial(self, context) -> bool:
-        """Click the site's explicit Continue entry control (not an age-check flow)."""
-        script = r"""
-        const visible = (el) => {
-          const r = el.getBoundingClientRect();
-          const s = getComputedStyle(el);
-          return r.width > 0 && r.height > 0 && s.display !== 'none' &&
-            s.visibility !== 'hidden' && Number(s.opacity) !== 0;
-        };
-        const controls = Array.from(document.querySelectorAll(
-          'button, [role="button"], a, input[type="button"], input[type="submit"]'
-        ));
-        const englishLabels = new Set(['continue', 'continue to site']);
-        const fallbackLabels = new Set(['продолжить', 'продолжить на сайт']);
-        const matches = controls.map((el) => {
-          if (!visible(el) || el.disabled) return null;
-          const label = (el.innerText || el.getAttribute('aria-label') ||
-            el.getAttribute('title') || el.value || '')
-            .replace(/\s+/g, ' ').trim().toLowerCase();
-          if (englishLabels.has(label)) return {el, label, priority: 0};
-          if (fallbackLabels.has(label)) return {el, label, priority: 1};
-          return null;
-        }).filter(Boolean).sort((a, b) => a.priority - b.priority);
-        if (!matches.length) {
-          return {clicked:false, matching_controls:0, english_preferred:true};
-        }
-        const exact = matches.map(item => item.el);
-        const el = matches[0].el;
-        const label = (el.innerText || el.getAttribute('aria-label') ||
-          el.getAttribute('title') || el.value || '').replace(/\s+/g, ' ').trim();
-        el.click();
-        return {clicked:true, label, matching_controls:exact.length,
-          tag:el.tagName.toLowerCase(), class_name:String(el.className || '').slice(0,160)};
-        """;
-        try:
-            outcome = context.driver.execute_script(script) or {"clicked": False};
-        except WebDriverException as exc:
-            context.logger.warning(
-                "[NAVIGATION] Continue control click failed: %s", type(exc).__name__
-            )
+        """Click only the operator-configured exact label, never a protective gate."""
+        expected = self.continue_button_text.strip().casefold()
+        if not expected:
+            context.logger.info("[NAVIGATION] CONTINUE_BUTTON_TEXT is empty; Continue auto-click is disabled")
             return False
-        if outcome.get("clicked"):
-            context.logger.info(
-                "[NAVIGATION] Clicked site-entry Continue control: label=%r tag=%s class=%r matches=%s",
-                outcome.get("label"), outcome.get("tag"),
-                outcome.get("class_name"), outcome.get("matching_controls")
-            )
-            return True
-        context.logger.debug(
-            "[NAVIGATION] Continue control is not visible yet; matching controls=%s",
-            outcome.get("matching_controls", 0)
-        )
+        if self.has_manual_gate(context):
+            context.logger.warning("[SAFETY] A protective/access gate was detected; Continue remains manual")
+            return False
+        selector = "button, [role='button'], a, input[type='button'], input[type='submit']"
+        try:
+            elements = context.driver.find_elements("css selector", selector)
+        except WebDriverException as exc:
+            context.logger.warning("[NAVIGATION] Could not inspect configured Continue control: %s", type(exc).__name__)
+            return False
+        for element in elements:
+            try:
+                if not element.is_displayed() or not element.is_enabled():
+                    continue
+                label_parts = (getattr(element, "text", ""), element.get_attribute("aria-label"), element.get_attribute("title"), element.get_attribute("value"))
+                label = next((" ".join(str(part or "").split()) for part in label_parts if str(part or "").strip()), "")
+                if label.casefold() != expected:
+                    continue
+                element.click()
+                context.logger.info("[NAVIGATION] Clicked exact configured control: label=%r tag=%s", label, getattr(element, "tag_name", "unknown"))
+                return True
+            except StaleElementReferenceException:
+                continue
+            except WebDriverException as exc:
+                context.logger.warning("[NAVIGATION] Configured control click failed: %s", type(exc).__name__)
+                return False
+        context.logger.info("[NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT=%r", self.continue_button_text)
         return False
 
     def accept_cookie_consent(self, context) -> bool:

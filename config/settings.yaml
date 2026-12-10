@@ -3,7 +3,7 @@ app:
   log_level: DEBUG
 
 runtime:
-  platform: bongacams
+  platform: stripchat
   scenario: inspect
   browser: chrome
   headless: false

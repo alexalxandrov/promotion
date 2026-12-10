@@ -462,7 +462,7 @@ class InspectInterfaceScenario:
                     browser_session_lost = True
                     break
 
-                # Never rotate mirrors to get around CAPTCHA, age, login, or
+                # Never switch hosts to get around CAPTCHA, age, login, or
                 # other protective gates. Those require an operator's action.
                 if platform.has_manual_gate(context):
                     result["room_inspection"] = {
@@ -474,7 +474,7 @@ class InspectInterfaceScenario:
                         "messages_sent": 0,
                     }
                     context.logger.warning(
-                        "[SAFETY] Stopped mirror retry: the page requires manual review "
+                        "[SAFETY] Stopped inspection: the page requires manual review "
                         "or a protective verification step"
                     )
                     break
@@ -506,13 +506,13 @@ class InspectInterfaceScenario:
                         room_load_timeout,
                     )
                 else:
-                    status = "chat_ui_not_detected_on_available_mirrors"
+                    status = "chat_ui_not_detected_on_configured_host"
                     context.logger.warning(
-                        "[CHAT] Public chat UI was not detected; no untried eligible mirror remains"
+                        "[CHAT] Public chat UI was not detected on the configured official host"
                     )
                 final_video = platform.inspect_video_player(context)
-                if not final_video.get("playable_video_found") and status == "chat_ui_not_detected_on_available_mirrors":
-                    status = "public_video_not_detected_on_available_mirrors"
+                if not final_video.get("playable_video_found") and status == "chat_ui_not_detected_on_configured_host":
+                    status = "public_video_not_detected_on_configured_host"
                 result["room_inspection"] = {
                     "status": status,
                     "url": final_url,
