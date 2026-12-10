@@ -9,10 +9,10 @@ A modular Selenium framework with a single, no-argument entry point.
 3. At startup, the mirror discovery module searches the configured web search engines and the BongaCash affiliate announcements over a direct connection.
 4. Every discovered BongaCams-like domain and its source is saved to the local SQLite registry at `data/mirrors.sqlite3`.
 5. Every run probes the primary domain and current search-result candidates (plus recent saved candidates). It sends ICMP ping to each candidate and selects the fastest reachable page with BongaCams branding under the configured network-latency threshold. If ICMP is filtered, it falls back to TCP connection time on port 443, then HTTPS response time. Mirror directories and pages without the brand are rejected.
-6. Chromium opens the selected public landing page. A configured room path is remapped to the selected host.
-7. The inspector detects visible controls and media-backed public-room link candidates.
-8. The script logs the site-entry click, room navigation, page readiness, room-load checks, and chat-interface inspection in English.
-9. In the selected room, the inspector detects visible chat containers, chat-related controls, and composer fields.
+6. Chromium opens the selected public landing page and enters through the site's ordinary Continue control when present.
+7. The inspector scrolls the public room listing, accumulates unique visible public-room cards, and selects one at random after the configured collection delay.
+8. Selenium clicks that public room card and waits for the room page to load.
+9. The inspector opens a clearly labelled public Chat panel when needed, then detects visible chat containers, controls, and composer fields.
 
 Search-engine results are actively used as candidate inputs on every run, not merely archived. Candidates are opened only after an HTTPS probe confirms a reachable page, BongaCams branding, and acceptable response latency. This is still not cryptographic proof of ownership: a lookalike site can copy branding. Do not enter credentials or payment data on discovered mirror domains.
 
@@ -33,7 +33,7 @@ The discovery module does not configure Tor, OnionHop, SOCKS, or HTTP proxies. I
 
 The chat inspector records DOM structure only: element tag, role, class, ID, input type, visibility, enabled state, and counts of chat containers/composer fields. It does not read message text, usernames from messages, conversation history, or message contents. It never fills a chat field or sends a message.
 
-The only automated room navigation is a standard Selenium click on one selected, visible public room card on the selected host. It rejects known login, registration, private, premium, payment, and checkout routes. Age verification, CAPTCHA, login barriers, paid rooms, and other access controls remain manual and are not bypassed.
+Automated room navigation is limited to one randomly selected, visible public room card per run on the selected host. It rejects known login, registration, private, premium, payment, and checkout routes. Age verification, CAPTCHA, login barriers, paid rooms, and other access controls remain manual and are not bypassed.
 
 ## Local diagnostics
 
@@ -76,7 +76,7 @@ The mirror settings are under `platforms.bongacams.mirror_discovery` in `config/
 - `max_latency_ms`: maximum acceptable network latency for automatic host selection (default 1500 ms). The fastest reachable branded host below the threshold is selected. If every valid host is slower, the fastest valid host is selected and reported as degraded.
 - `ping_timeout_seconds`: per-host ICMP timeout before TCP/443 fallback (default 1.5 seconds).
 
-Inspection settings remain in `config/settings.yaml`, including the selected preferred room path and page/room time budgets.
+Inspection settings remain in `config/settings.yaml`, including random room-selection mode, the candidate collection delay, and page/room time budgets.
 
 ## Safety boundary
 
