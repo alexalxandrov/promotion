@@ -597,15 +597,10 @@ class BongaCamsAdapter(PlatformAdapter):
         )
         return False
 
-    def handle_page_keyword_match(self, context) -> bool:
-        """Switch mirrors when any operator-configured phrase appears in page text."""
-        if not self.page_keywords:
-            return False
-
-        # A configured phrase must never cause rotation around a known
-        # CAPTCHA, age-verification, authentication, or security gate.
-        if self.manual_gate_reason(context):
-            return False
+    def matched_page_keyword(self, context) -> str | None:
+        """Return the first configured page phrase currently visible, if any."""
+        if not self.page_keywords or self.manual_gate_reason(context):
+            return None
 
         try:
             page_text = self._page_text(context).casefold()
@@ -616,7 +611,7 @@ class BongaCamsAdapter(PlatformAdapter):
                 "[PAGE RULE] Could not read page text: %s",
                 type(exc).__name__,
             )
-            return False
+            return None
 
         matched_keyword = next(
             (keyword for keyword in self.page_keywords if keyword in page_text),
@@ -624,6 +619,12 @@ class BongaCamsAdapter(PlatformAdapter):
         )
         if matched_keyword is None:
             self._last_page_keyword_match = None
+        return matched_keyword
+
+    def handle_page_keyword_match(self, context) -> bool:
+        """Switch mirrors when any operator-configured phrase appears in page text."""
+        matched_keyword = self.matched_page_keyword(context)
+        if matched_keyword is None:
             return False
 
         try:
