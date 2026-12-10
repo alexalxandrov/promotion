@@ -12,17 +12,24 @@ runtime:
   chrome_user_data_dir: "~/.local/share/promotion/chrome-profile"
   page_load_strategy: none
   manual_review_pause: true
-  page_load_timeout: 60
-  implicit_wait: 60
-  explicit_wait: 60
+  page_load_timeout: 30
+  implicit_wait: 2
+  explicit_wait: 10
 
 inspection:
   max_links: 120
   max_controls: 150
-  dynamic_wait: 60
-  landing_page_timeout: 60
-  room_discovery_timeout: 60
-  room_load_timeout: 60
+  dynamic_wait: 20
+  landing_page_timeout: 20
+  room_discovery_timeout: 15
+  room_load_timeout: 18
+  random_selection_delay_seconds: 2
+  scan_interval_seconds: 0.5
+  scroll_interval_seconds: 1.5
+  room_poll_interval_seconds: 0.35
+  video_probe_after_seconds: 2
+  video_control_wait_seconds: 6
+  max_room_attempts: 12
   save_screenshot: true
   max_room_candidates: 60
   allow_single_room_open: true
