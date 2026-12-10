@@ -240,18 +240,18 @@ class InspectInterfaceScenario:
                             failed_candidates.add(failed_href)
                             candidate_pool.pop(failed_href, None)
                             selected = None
-                    else:
-                        room_started = time.monotonic()
-                        attempted_room_count = 1
-                        result["room_navigation_url"] = selected["href"]
-                        result["room_navigation_mode"] = "random_public_room_card_click"
-                        result["random_room_candidates"] = len(pool)
-                        context.logger.info(
-                            "[NAVIGATION] Random public room card clicked; starting %s-second "
-                            "room-load and chat-detection timer",
-                            room_load_timeout,
-                        )
-                        break
+                        else:
+                            room_started = time.monotonic()
+                            attempted_room_count = 1
+                            result["room_navigation_url"] = selected["href"]
+                            result["room_navigation_mode"] = "random_public_room_card_click"
+                            result["random_room_candidates"] = len(pool)
+                            context.logger.info(
+                                "[NAVIGATION] Random public room card clicked; starting %s-second "
+                                "room-load and chat-detection timer",
+                                room_load_timeout,
+                            )
+                            break
 
             except (InvalidSessionIdException, NoSuchWindowException) as exc:
                 browser_session_lost = True
