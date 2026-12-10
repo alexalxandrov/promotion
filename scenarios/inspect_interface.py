@@ -381,6 +381,17 @@ class InspectInterfaceScenario:
                                     "message_contents_read": False,
                                     "messages_sent": 0,
                                 }
+                                message_send = platform.send_public_chat_message(context)
+                                result["room_inspection"]["message_send"] = message_send
+                                result["room_inspection"]["messages_sent"] = (
+                                    1 if message_send.get("sent") else 0
+                                )
+                                context.logger.info(
+                                    "[CHAT MESSAGE] attempted=%s sent_confirmed=%s status=%s",
+                                    message_send.get("attempted"),
+                                    message_send.get("sent"),
+                                    message_send.get("status"),
+                                )
                                 context.logger.info(
                                     "[CHAT] root_found=true composer_enabled=%s login_control_visible=%s status=%s",
                                     composer_ready, login_visible, status,
