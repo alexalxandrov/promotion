@@ -5,6 +5,7 @@ from urllib.parse import urlparse
 
 from selenium.common.exceptions import TimeoutException, WebDriverException
 
+from core.mirror_discovery import MirrorDiscovery
 from platforms.base import PlatformAdapter
 
 
@@ -20,18 +21,54 @@ class BongaCamsAdapter(PlatformAdapter):
 
     def __init__(self) -> None:
         self.base_url = ""
+        self.primary_base_url = ""
+        self.allowed_hosts: set[str] = set()
+        self.mirror_report: dict = {}
 
     def initialize(self, context) -> None:
         platform_config = context.config.platforms[self.name]
-        self.base_url = str(platform_config.get("base_url", "")).strip()
-        parsed = urlparse(self.base_url)
+        self.primary_base_url = str(platform_config.get("base_url", "")).strip()
+        parsed = urlparse(self.primary_base_url)
         if parsed.scheme != "https" or parsed.hostname not in {
             "bongacams.com",
             "www.bongacams.com",
         }:
-            raise ValueError("BongaCams base_url must be the official HTTPS domain")
+            raise ValueError("BongaCams base_url must start on the official HTTPS domain")
 
-        context.logger.info("Opening public landing page: %s", self.base_url)
+        self.base_url = self.primary_base_url
+        self.allowed_hosts = {"bongacams.com"}
+        mirror_settings = platform_config.get("mirror_discovery", {})
+        if mirror_settings.get("enabled", True):
+            try:
+                self.mirror_report = MirrorDiscovery(
+                    mirror_settings, context.logger
+                ).discover(self.primary_base_url)
+                candidate_url = str(
+                    self.mirror_report.get("selected_url") or self.primary_base_url
+                )
+                candidate = urlparse(candidate_url)
+                candidate_host = (candidate.hostname or "").lower()
+                if candidate.scheme == "https" and candidate_host:
+                    self.base_url = candidate_url
+                    self.allowed_hosts.add(candidate_host)
+                    platform_config["base_url"] = self.base_url
+            except Exception as exc:
+                context.logger.exception(
+                    "Mirror discovery failed; using configured primary domain: %s", exc
+                )
+                self.mirror_report = {
+                    "enabled": True,
+                    "error": f"{type(exc).__name__}: {exc}",
+                    "selected_url": self.primary_base_url,
+                }
+
+        selected_host = (urlparse(self.base_url).hostname or "").lower()
+        if selected_host:
+            self.allowed_hosts.add(selected_host)
+        context.logger.info(
+            "Opening public landing page: %s (allowed public hosts: %s)",
+            self.base_url, ", ".join(sorted(self.allowed_hosts)),
+        )
         try:
             context.driver.get(self.base_url)
         except TimeoutException:
@@ -39,26 +76,43 @@ class BongaCamsAdapter(PlatformAdapter):
                 "Navigation timed out; continuing with the DOM currently available"
             )
 
+    def adapt_preferred_room_url(self, value: str) -> str:
+        """Keep the configured room path while moving it to the selected site host."""
+        try:
+            preferred = urlparse(value)
+            selected = urlparse(self.base_url)
+            if (
+                preferred.scheme == "https"
+                and preferred.hostname in {"bongacams.com", "www.bongacams.com"}
+                and selected.hostname
+            ):
+                return preferred._replace(
+                    scheme="https", netloc=selected.netloc
+                ).geturl()
+        except Exception:
+            pass
+        return value
+
     @staticmethod
-    def _attribute(element, name: str) -> str:
+    def _attribute(element, name: str):
         try:
             return (element.get_attribute(name) or "").strip()
         except Exception:
             return ""
 
-    @classmethod
-    def is_allowed_public_room_url(cls, href: str) -> bool:
+    def is_allowed_public_room_url(self, href: str) -> bool:
         try:
             parsed = urlparse(href)
             host = (parsed.hostname or "").lower()
-            if parsed.scheme != "https":
-                return False
-            if host != "bongacams.com" and not host.endswith(".bongacams.com"):
+            if parsed.scheme != "https" or not any(
+                host == allowed or host.endswith("." + allowed)
+                for allowed in self.allowed_hosts
+            ):
                 return False
             segments = [part.lower() for part in parsed.path.split("/") if part]
             if not segments:
                 return False
-            if any(part in cls.BLOCKED_PATH_SEGMENTS for part in segments):
+            if any(part in self.BLOCKED_PATH_SEGMENTS for part in segments):
                 return False
             return True
         except Exception:
@@ -170,6 +224,7 @@ class BongaCamsAdapter(PlatformAdapter):
         visible_actions = [item for item in candidates if item["visible"]]
         return {
             "platform": self.name,
+            "mirror_discovery": self.mirror_report,
             "url": driver.current_url,
             "title": driver.title,
             "links": links,
