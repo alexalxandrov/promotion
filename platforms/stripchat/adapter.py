@@ -751,6 +751,23 @@ class StripchatAdapter(PlatformAdapter):
                 context, "selected_room_card_after_click"
             )
 
+    def open_public_room_candidate(self, context, candidate: dict) -> str:
+        """Open a known public candidate, falling back to its validated official URL."""
+        href = str(candidate.get("href") or "")
+        if not self.is_allowed_public_room_url(href):
+            raise PermissionError("Selected candidate is not an allowed public room URL")
+        try:
+            self.open_selected_public_room(context, candidate)
+            return "card_click"
+        except (WebDriverException, RuntimeError) as exc:
+            context.logger.warning(
+                "[NAVIGATION] Card click failed (%s); retrying the same public room "
+                "through its validated official URL",
+                type(exc).__name__,
+            )
+            self.open_configured_public_room(context, href)
+            return "direct_navigation"
+
     def open_configured_public_room(self, context, href: str) -> None:
         """Open the operator-configured public room URL when its card is not listed."""
         if not self.is_allowed_public_room_url(href):
