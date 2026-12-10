@@ -751,6 +751,23 @@ class StripchatAdapter(PlatformAdapter):
                 context, "selected_room_card_after_click"
             )
 
+    def open_public_landing(self, context) -> None:
+        """Return to the configured official public listing without relying on history."""
+        landing_url = str(self.base_url or "").strip()
+        if not self.is_allowed_public_landing_url(landing_url):
+            raise PermissionError("Configured listing URL is not an allowed official landing URL")
+
+        context.logger.info(
+            "[NAVIGATION] Reopening configured official public listing: %s",
+            landing_url,
+        )
+        try:
+            context.driver.get(landing_url)
+        except TimeoutException:
+            context.logger.warning(
+                "[NAVIGATION] Listing page-load timeout; continuing with the current DOM"
+            )
+
     def open_public_room_candidate(self, context, candidate: dict) -> str:
         """Open a known public candidate, falling back to its validated official URL."""
         href = str(candidate.get("href") or "")
