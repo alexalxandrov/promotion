@@ -223,8 +223,8 @@ class DiagnosticsCollector:
         const roots = new Set(
           Array.from(document.querySelectorAll(rootSelector)).slice(0, 100)
         );
-        for (const video of document.querySelectorAll('video')) {
-          for (let node = video, depth = 0; node && depth < 5;
+        for (const media of document.querySelectorAll('video,canvas')) {
+          for (let node = media, depth = 0; node && depth < 5;
                node = node.parentElement, depth += 1) {
             roots.add(node);
           }
@@ -236,6 +236,7 @@ class DiagnosticsCollector:
         }).map((el) => {
           const r = el.getBoundingClientRect();
           const videos = Array.from(el.querySelectorAll('video')).slice(0, 5);
+          const canvases = Array.from(el.querySelectorAll('canvas')).slice(0, 5);
           const controls = Array.from(
             el.querySelectorAll('button,[role="button"],[aria-label],[title]')
           ).filter(visible).slice(0, 30).map((item) => ({
@@ -260,6 +261,7 @@ class DiagnosticsCollector:
               width: Math.round(r.width), height: Math.round(r.height)
             },
             video_count: videos.length,
+            canvas_count: canvases.length,
             videos: videos.map((video) => ({
               ready_state: Number(video.readyState || 0),
               network_state: Number(video.networkState || 0),
@@ -268,6 +270,14 @@ class DiagnosticsCollector:
               paused: Boolean(video.paused),
               source_present: Boolean(video.currentSrc || video.src)
             })),
+            canvases: canvases.map((canvas) => {
+              const cr = canvas.getBoundingClientRect();
+              return {
+                width: Math.round(cr.width), height: Math.round(cr.height),
+                bitmap_width: Number(canvas.width || 0),
+                bitmap_height: Number(canvas.height || 0)
+              };
+            }),
             controls: controls
           };
         }).sort((a, b) =>
