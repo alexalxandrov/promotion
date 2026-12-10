@@ -311,5 +311,57 @@ class PublicChatMessageTests(unittest.TestCase):
         self.assertEqual(button.clicked, 0)
 
 
+
+class PublicRoomNavigationFallbackTests(unittest.TestCase):
+    def test_uses_direct_official_url_when_listing_card_is_missing(self):
+        adapter = StripchatAdapter()
+        adapter.allowed_hosts = {"stripchat.com"}
+        candidate = {"href": "https://stripchat.com/sample-room"}
+        context = SimpleNamespace(logger=Mock())
+
+        adapter.open_selected_public_room = Mock(
+            side_effect=RuntimeError("anchor_not_found")
+        )
+        adapter.open_configured_public_room = Mock()
+
+        mode = adapter.open_public_room_candidate(context, candidate)
+
+        self.assertEqual(mode, "direct_navigation")
+        adapter.open_selected_public_room.assert_called_once_with(context, candidate)
+        adapter.open_configured_public_room.assert_called_once_with(
+            context, candidate["href"]
+        )
+
+    def test_keeps_card_click_when_candidate_anchor_exists(self):
+        adapter = StripchatAdapter()
+        adapter.allowed_hosts = {"stripchat.com"}
+        candidate = {"href": "https://stripchat.com/sample-room"}
+        context = SimpleNamespace(logger=Mock())
+
+        adapter.open_selected_public_room = Mock()
+        adapter.open_configured_public_room = Mock()
+
+        mode = adapter.open_public_room_candidate(context, candidate)
+
+        self.assertEqual(mode, "card_click")
+        adapter.open_selected_public_room.assert_called_once_with(context, candidate)
+        adapter.open_configured_public_room.assert_not_called()
+
+    def test_does_not_fallback_for_a_restricted_candidate(self):
+        adapter = StripchatAdapter()
+        adapter.allowed_hosts = {"stripchat.com"}
+        candidate = {"href": "https://stripchat.com/private"}
+        context = SimpleNamespace(logger=Mock())
+
+        adapter.open_selected_public_room = Mock()
+        adapter.open_configured_public_room = Mock()
+
+        with self.assertRaises(PermissionError):
+            adapter.open_public_room_candidate(context, candidate)
+
+        adapter.open_selected_public_room.assert_not_called()
+        adapter.open_configured_public_room.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
