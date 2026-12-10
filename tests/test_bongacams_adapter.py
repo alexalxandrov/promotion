@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 from platforms.bongacams.adapter import BongaCamsAdapter
 
@@ -92,12 +94,41 @@ class SecurityVerificationDetectionTests(unittest.TestCase):
             )
         )
 
-    def test_does_not_flag_ordinary_public_page_text(self) -> None:
-        self.assertFalse(
+    def test_any_occurrence_of_security_in_page_text_triggers(self) -> None:
+        self.assertTrue(
             self.adapter.is_security_verification_text(
-                "Welcome to the public rooms. Continue to site."
+                "The footer contains security information, not a challenge."
             )
         )
+        self.assertTrue(
+            self.adapter.is_security_verification_text(
+                "SECURITY appears in the page title."
+            )
+        )
+
+    def test_first_security_detection_immediately_rotates_mirror(self) -> None:
+        self.adapter._security_page_text = Mock(return_value="footer: security policy")
+        self.adapter._switch_to_next_mirror = Mock(return_value=True)
+        self.adapter._click_security_back = Mock(return_value=True)
+        context = SimpleNamespace(
+            driver=SimpleNamespace(current_url="https://mirror-a.example/"),
+            logger=Mock(),
+        )
+
+        self.assertTrue(self.adapter.handle_security_verification(context))
+        self.adapter._switch_to_next_mirror.assert_called_once_with(context)
+        self.adapter._click_security_back.assert_not_called()
+
+    def test_same_security_page_does_not_rotate_repeatedly(self) -> None:
+        self.adapter._security_page_text = Mock(return_value="security")
+        self.adapter._switch_to_next_mirror = Mock(return_value=True)
+        context = SimpleNamespace(
+            driver=SimpleNamespace(current_url="https://mirror-a.example/"),
+            logger=Mock(),
+        )
+        self.adapter.handle_security_verification(context)
+        self.adapter.handle_security_verification(context)
+        self.adapter._switch_to_next_mirror.assert_called_once_with(context)
 
 
 if __name__ == "__main__":
