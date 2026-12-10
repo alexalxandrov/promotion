@@ -28,6 +28,7 @@ class BongaCamsAdapter(PlatformAdapter):
         self.attempted_mirror_hosts: set[str] = set()
         self.security_verification_count = 0
         self._security_page_active = False
+        self._security_last_handled_host: str | None = None
         self.current_room_path: str | None = None
 
     def initialize(self, context) -> None:
@@ -455,45 +456,18 @@ class BongaCamsAdapter(PlatformAdapter):
             )
             return {"moved": False, "at_bottom": False, "error": type(exc).__name__}
 
-    SECURITY_VERIFICATION_MARKERS = (
-        "performing security verification",
-        "security verification",
-        "security verification in progress",
-        "security check",
-        "security check in progress",
-        "security validation",
-        "security screening",
-        "checking your browser",
-        "checking your connection",
-        "checking if the site connection is secure",
-        "verifying your browser",
-        "please wait while we verify",
-        "выполняется проверка безопасности",
-        "идет проверка безопасности",
-        "проверка безопасности сайта",
-        "проверка на безопасность",
-        "проверка защищенности",
-        "защитная проверка",
-        "проверяем безопасность",
-        "проверка вашего браузера",
-        "проверяем ваш браузер",
-        "проверяем соединение",
-        "проверка защищенного соединения",
-        "подтверждение безопасности",
-        "подтвердите, что вы человек",
-    )
-
     @classmethod
     def is_security_verification_text(cls, value: str) -> bool:
-        normalized = " ".join((value or "").casefold().split())
-        return any(marker in normalized for marker in cls.SECURITY_VERIFICATION_MARKERS)
+        # Intentionally broad: any occurrence of the literal word "security"
+        # anywhere in the page title/body triggers mirror rotation.
+        return "security" in (value or "").casefold()
 
     def _security_page_text(self, context) -> str:
         state = context.driver.execute_script(
             """
             return {
               title: document.title || '',
-              text: document.body ? (document.body.innerText || '').slice(0, 16000) : ''
+              text: document.body ? (document.body.innerText || '') : ''
             };
             """
         ) or {}
@@ -556,8 +530,7 @@ class BongaCamsAdapter(PlatformAdapter):
             except (AttributeError, KeyError, TypeError):
                 pass
             context.logger.warning(
-                "[SECURITY] Second security-verification page detected; "
-                "switching mirror %s -> %s",
+                "[SECURITY] Keyword 'security' detected; switching mirror %s -> %s",
                 urlparse(context.driver.current_url).hostname or "unknown", host,
             )
             try:
@@ -581,7 +554,7 @@ class BongaCamsAdapter(PlatformAdapter):
         return False
 
     def handle_security_verification(self, context) -> bool:
-        """Back out of one verification interstitial; rotate mirrors on its next occurrence."""
+        """Switch mirrors as soon as any page text contains the word 'security'."""
         try:
             page_text = self._security_page_text(context)
         except WebDriverException as exc:
@@ -590,39 +563,33 @@ class BongaCamsAdapter(PlatformAdapter):
                 type(exc).__name__,
             )
             return False
-        detected = self.is_security_verification_text(page_text)
-        if not detected:
+
+        if not self.is_security_verification_text(page_text):
             self._security_page_active = False
+            self._security_last_handled_host = None
             return False
-        if self._security_page_active:
+
+        current_host = (urlparse(context.driver.current_url).hostname or "").lower()
+        if self._security_page_active or current_host == self._security_last_handled_host:
             return True
 
         self._security_page_active = True
+        self._security_last_handled_host = current_host
         self.security_verification_count += 1
         context.logger.warning(
-            "[SECURITY] Security verification detected (%d/2) at %s",
+            "[SECURITY] Literal word 'security' found in page title/body "
+            "(host=%s, occurrence=%d)",
+            current_host or "unknown",
             self.security_verification_count,
-            context.driver.current_url,
         )
-        if self.security_verification_count == 1:
-            if not self._click_security_back(context):
-                context.logger.warning(
-                    "[SECURITY] No visible Back button; using browser history Back"
-                )
-                try:
-                    context.driver.back()
-                except WebDriverException as exc:
-                    context.logger.warning(
-                        "[SECURITY] Browser history Back failed: %s",
-                        type(exc).__name__,
-                    )
-            return True
 
         if self._switch_to_next_mirror(context):
+            self._security_page_active = False
             return True
 
         context.logger.error(
-            "[SECURITY] No untried healthy mirror is available; refusing to bypass verification"
+            "[SECURITY] No untried healthy mirror remains; returning Back and "
+            "stopping rather than interacting with the security page"
         )
         if not self._click_security_back(context):
             try:
