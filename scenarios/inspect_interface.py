@@ -629,14 +629,28 @@ class InspectInterfaceScenario:
                         }
                         break
                     try:
-                        context.driver.back()
+                        platform.open_public_landing(context)
                         self._wait_for_document(
-                            context, "public room listing after skipped room",
+                            context, "configured public listing after skipped room",
                             timeout=min(landing_timeout, 8),
                         )
                         listing_url = context.driver.current_url
                     except (InvalidSessionIdException, NoSuchWindowException):
                         browser_session_lost = True
+                        break
+                    except (WebDriverException, RuntimeError, PermissionError) as exc:
+                        result["room_inspection"] = {
+                            "status": "could_not_return_to_public_listing",
+                            "url": last_known_url,
+                            "skipped_rooms": skipped_room_count,
+                            "attempted_rooms": attempted_room_count,
+                            "chat_ui": None,
+                            "messages_sent": 0,
+                        }
+                        context.logger.warning(
+                            "[NAVIGATION] Could not reopen the configured public listing: %s",
+                            type(exc).__name__,
+                        )
                         break
                     if not platform.is_allowed_public_landing_url(listing_url):
                         result["room_inspection"] = {
@@ -648,7 +662,7 @@ class InspectInterfaceScenario:
                             "messages_sent": 0,
                         }
                         context.logger.warning(
-                            "[NAVIGATION] Back navigation did not return to the public listing: %s",
+                            "[NAVIGATION] Configured listing navigation did not return to the public root: %s",
                             listing_url,
                         )
                         break
