@@ -7,6 +7,12 @@ runtime:
   scenario: inspect
   browser: chrome
   headless: false
+
+  # Optional overrides. Leave null for automatic detection.
+  # Parrot OS commonly provides /usr/bin/chromium and /usr/bin/chromedriver.
+  browser_binary: null
+  driver_path: null
+
   page_load_timeout: 45
   implicit_wait: 0
   explicit_wait: 12
