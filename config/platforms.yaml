@@ -9,7 +9,8 @@ platforms:
       request_timeout: 8
       max_search_results: 12
       max_candidates: 40
-      max_probe_candidates: 8
+      max_probe_candidates: 24
+      max_latency_ms: 2500
       search_engines:
         - yandex
         - duckduckgo
