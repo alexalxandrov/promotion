@@ -86,16 +86,29 @@ class InspectInterfaceScenario:
 
                 if selected is not None:
                     current_url = context.driver.current_url
-                    if not platform.is_allowed_public_room_url(current_url):
-                        result["room_inspection"] = {
-                            "status": "stopped_on_non_public_or_restricted_route",
-                            "url": current_url,
-                            "chat_ui": None,
-                        }
-                        context.logger.warning(
-                            "Stopped: destination is not an allowed public-room URL"
-                        )
-                        break
+                    expected_url = str(selected.get("href") or "")
+                    if current_url.rstrip("/") != expected_url.rstrip("/"):
+                        # The site may be completing a client-side route transition.
+                        # Keep polling within the shared 180-second budget.
+                        if current_url.rstrip("/") == context.config.platforms[
+                            context.config.runtime.platform
+                        ].get("base_url", "").rstrip("/"):
+                            time.sleep(0.5)
+                            continue
+                        if not platform.is_allowed_public_room_url(current_url):
+                            result["room_inspection"] = {
+                                "status": "stopped_on_non_public_or_restricted_route",
+                                "url": current_url,
+                                "chat_ui": None,
+                            }
+                            context.logger.warning(
+                                "Stopped: navigation left the allowed public-room route"
+                            )
+                            break
+                        # A valid room URL can differ due to canonical redirects.
+                        if not platform.is_allowed_public_room_url(current_url):
+                            time.sleep(0.5)
+                            continue
 
                     chat = platform.inspect_chat_interface(context)
                     if chat.get("chat_root_found"):
