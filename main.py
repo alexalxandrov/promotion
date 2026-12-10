@@ -12,25 +12,19 @@ from core.config import load_config
 from core.logger import configure_logging
 from core.orchestrator import Orchestrator
 from core.registry import Registry
-from platforms.bongacams.adapter import BongaCamsAdapter
+from platforms.stripchat.adapter import StripchatAdapter
 from scenarios.inspect_interface import InspectInterfaceScenario
 
 
-# Add two or more phrases that should trigger a mirror switch.
-# Matching is case-insensitive and checks the page title + visible body text.
-# Example:
-#     "stream is offline",
-#     "room is unavailable",
-PAGE_KEYWORDS: tuple[str, ...] = (
-   
-)
-
+# Exact visible button label to click; empty disables auto-click.
+# Protective/access gates always remain manual.
+CONTINUE_BUTTON_TEXT = ""
 
 def build_registry() -> Registry:
     registry = Registry()
     registry.register_platform(
-        "bongacams",
-        lambda: BongaCamsAdapter(page_keywords=PAGE_KEYWORDS),
+        "stripchat",
+        lambda: StripchatAdapter(continue_button_text=CONTINUE_BUTTON_TEXT),
     )
     registry.register_scenario("inspect", InspectInterfaceScenario)
     return registry
