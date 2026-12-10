@@ -107,15 +107,34 @@ class BongaCamsAdapter(PlatformAdapter):
         except Exception:
             return ""
 
-    def is_allowed_public_room_url(self, href: str) -> bool:
+    def is_allowed_public_site_url(self, href: str) -> bool:
+        """Return whether an HTTPS URL belongs to the selected public site host."""
         try:
             parsed = urlparse(href)
             host = (parsed.hostname or "").lower()
-            if parsed.scheme != "https" or not any(
+            return parsed.scheme == "https" and any(
                 host == allowed or host.endswith("." + allowed)
                 for allowed in self.allowed_hosts
-            ):
+            )
+        except Exception:
+            return False
+
+    def is_allowed_public_landing_url(self, href: str) -> bool:
+        """Recognize the site root while a room navigation is still redirecting."""
+        try:
+            parsed = urlparse(href)
+            return (
+                self.is_allowed_public_site_url(href)
+                and parsed.path in {"", "/"}
+            )
+        except Exception:
+            return False
+
+    def is_allowed_public_room_url(self, href: str) -> bool:
+        try:
+            if not self.is_allowed_public_site_url(href):
                 return False
+            parsed = urlparse(href)
             segments = [part.lower() for part in parsed.path.split("/") if part]
             if not segments:
                 return False
@@ -124,6 +143,21 @@ class BongaCamsAdapter(PlatformAdapter):
             return True
         except Exception:
             return False
+
+    def matches_preferred_room_url(self, candidate_url: str, preferred_url: str) -> bool:
+        """Match the configured room by path, allowing a site's regional subdomain."""
+        if not (
+            self.is_allowed_public_room_url(candidate_url)
+            and self.is_allowed_public_room_url(preferred_url)
+        ):
+            return False
+        candidate_path = "/" + "/".join(
+            part for part in urlparse(candidate_url).path.split("/") if part
+        )
+        preferred_path = "/" + "/".join(
+            part for part in urlparse(preferred_url).path.split("/") if part
+        )
+        return candidate_path.casefold() == preferred_path.casefold()
 
     @staticmethod
     def _action_metadata(element) -> dict:
@@ -248,8 +282,10 @@ class BongaCamsAdapter(PlatformAdapter):
             ),
         }
 
-    def find_public_room_candidates(self, context) -> list[dict]:
-        """Find visible same-site anchors that look like media-backed room cards."""
+    def find_public_room_candidates(
+        self, context, preferred_url: str | None = None
+    ) -> list[dict]:
+        """Find visible public room cards and retain a preferred match beyond the display cap."""
         script = r"""
         const isVisible = (el) => {
           const rect = el.getBoundingClientRect();
@@ -298,13 +334,17 @@ class BongaCamsAdapter(PlatformAdapter):
             raw_candidates = context.driver.execute_script(script) or []
         except WebDriverException as exc:
             context.logger.warning(
-                "Could not enumerate media-backed links: %s", type(exc).__name__
+                "[DISCOVERY] Could not enumerate public room cards: %s",
+                type(exc).__name__,
             )
             return []
 
         output = []
+        preferred_candidate = None
         seen = set()
-        limit = context.config.inspection.max_room_candidates
+        limit = int(context.config.inspection.max_room_candidates)
+        discovered_number = 0
+
         for item in raw_candidates:
             href = str(item.get("href") or "")
             if not item.get("visible") or item.get("in_navigation"):
@@ -314,8 +354,9 @@ class BongaCamsAdapter(PlatformAdapter):
             if href in seen:
                 continue
             seen.add(href)
-            output.append({
-                "number": len(output) + 1,
+            discovered_number += 1
+            candidate = {
+                "number": discovered_number,
                 "label": str(item.get("label") or "Unnamed public room candidate")[:100],
                 "href": href,
                 "image_count": int(item.get("image_count") or 0),
@@ -323,12 +364,79 @@ class BongaCamsAdapter(PlatformAdapter):
                 "width": int(item.get("width") or 0),
                 "height": int(item.get("height") or 0),
                 "card_class": str(item.get("card_class") or "")[:240],
-            })
-            if len(output) >= limit:
+            }
+
+            if (
+                preferred_url
+                and preferred_candidate is None
+                and self.matches_preferred_room_url(href, preferred_url)
+            ):
+                preferred_candidate = candidate
+
+            if len(output) < limit:
+                output.append(candidate)
+
+            if preferred_candidate is not None and len(output) >= limit:
                 break
 
-        context.logger.info("Detected %d visible public room candidates", len(output))
+        if (
+            preferred_candidate is not None
+            and all(item["href"] != preferred_candidate["href"] for item in output)
+        ):
+            if output:
+                output[-1] = preferred_candidate
+            else:
+                output.append(preferred_candidate)
+
         return output
+
+    def scroll_public_room_listing(self, context) -> dict:
+        """Advance the room-list scroll container to trigger lazy-loaded public cards."""
+        script = r"""
+        const scrollables = Array.from(document.querySelectorAll('body *')).filter((el) => {
+          const style = getComputedStyle(el);
+          const overflow = style.overflowY + ' ' + style.overflow;
+          return /(auto|scroll)/.test(overflow) &&
+            el.clientHeight > 160 &&
+            el.scrollHeight > el.clientHeight + 80 &&
+            el.querySelector('a[href]');
+        });
+        scrollables.sort((a, b) =>
+          (b.scrollHeight - b.clientHeight) - (a.scrollHeight - a.clientHeight)
+        );
+
+        const target = scrollables[0] || document.scrollingElement ||
+          document.documentElement;
+        const before = target.scrollTop;
+        const max = Math.max(0, target.scrollHeight - target.clientHeight);
+        const step = Math.max(400, Math.floor(target.clientHeight * 0.75));
+        target.scrollTop = Math.min(max, before + step);
+        if (target === document.scrollingElement) {
+          window.scrollTo(0, target.scrollTop);
+        }
+        const after = target.scrollTop;
+
+        return {
+          moved: after > before + 2,
+          position: Math.round(after),
+          maximum: Math.round(max),
+          at_bottom: after >= max - 2,
+          container: target === document.scrollingElement
+            ? 'document'
+            : target.tagName.toLowerCase() + '#' + (target.id || '') + '.' +
+              String(target.className || '').slice(0, 80)
+        };
+        """;
+        try:
+            return context.driver.execute_script(script) or {
+                "moved": False, "at_bottom": False
+            }
+        except WebDriverException as exc:
+            context.logger.debug(
+                "[SCROLL DEBUG] Public room-list scrolling failed: %s",
+                type(exc).__name__,
+            )
+            return {"moved": False, "at_bottom": False, "error": type(exc).__name__}
 
     def click_continue_interstitial(self, context) -> bool:
         """Click the site's explicit Continue entry control (not an age-check flow)."""
@@ -484,6 +592,25 @@ class BongaCamsAdapter(PlatformAdapter):
         context.logger.info(
             "[NAVIGATION] Public room link clicked; waiting for room navigation: %s",
             href,
+        )
+
+    def open_configured_public_room(self, context, href: str) -> None:
+        """Open the operator-configured public room URL when its card is not listed."""
+        if not self.is_allowed_public_room_url(href):
+            raise PermissionError("Configured URL is not an allowed public room URL")
+        context.logger.warning(
+            "[NAVIGATION] Configured room card was not found; opening the configured public URL directly: %s",
+            href,
+        )
+        try:
+            context.driver.get(href)
+        except TimeoutException:
+            context.logger.warning(
+                "[NAVIGATION] Room page-load timeout; continuing with the current DOM"
+            )
+        context.logger.info(
+            "[NAVIGATION] Direct public-room request dispatched: requested=%s current=%s",
+            href, context.driver.current_url,
         )
 
     def open_public_chat_panel(self, context) -> bool:
