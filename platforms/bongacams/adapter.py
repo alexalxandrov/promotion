@@ -268,26 +268,139 @@ class BongaCamsAdapter(PlatformAdapter):
         context.logger.info("Detected %d visible public room candidates", len(output))
         return output
 
+    def accept_cookie_consent(self, context) -> bool:
+        """Accept only an explicitly identified cookie-consent control."""
+        script = r"""
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && s.display !== 'none' &&
+            s.visibility !== 'hidden' && Number(s.opacity) !== 0;
+        };
+        const controls = Array.from(document.querySelectorAll(
+          'button, [role="button"], input[type="button"], input[type="submit"]'
+        ));
+        for (const el of controls) {
+          if (!visible(el) || el.disabled) continue;
+          const label = [
+            el.innerText || '', el.getAttribute('aria-label') || '',
+            el.getAttribute('title') || '', el.value || ''
+          ].join(' ').replace(/\\s+/g, ' ').trim().toLowerCase();
+          const region = el.closest(
+            '[id*="cookie" i], [class*="cookie" i], [id*="consent" i], ' +
+            '[class*="consent" i], [data-testid*="cookie" i], [data-testid*="consent" i]'
+          );
+          if (!region) continue;
+          const exactAccept = /^(accept|accept all|accept cookies|accept all cookies|allow cookies|agree to cookies)$/.test(label);
+          if (exactAccept) {
+            el.click();
+            return {clicked: true, label, region: String(region.id || region.className || '').slice(0,180)};
+          }
+        }
+        return {clicked: false};
+        """;
+        try:
+            outcome = context.driver.execute_script(script) or {"clicked": False};
+        except WebDriverException as exc:
+            context.logger.debug("Cookie consent inspection failed: %s", type(exc).__name__);
+            return False
+        if outcome.get("clicked"):
+            context.logger.info(
+                "Accepted cookie consent control: label=%r region=%r",
+                outcome.get("label"), outcome.get("region")
+            )
+            return True
+        context.logger.info(
+            "No unambiguous cookie-consent Accept control found; no generic Accept button was clicked"
+        )
+        return False
+
     def open_selected_public_room(self, context, candidate: dict) -> None:
-        """Click the already-discovered public room card; do not bypass site gates."""
+        """Scroll to and click the already-discovered public room card."""
         href = str(candidate.get("href") or "")
         if not self.is_allowed_public_room_url(href):
             raise PermissionError("Selected link is not an allowed public room URL")
 
-        context.logger.info("Clicking configured public room card: %s", href)
-        matches = context.driver.find_elements(
-            "css selector", f'a[href="{href}"]'
-        )
-        target = next(
-            (element for element in matches if element.is_displayed() and element.is_enabled()),
-            None,
-        )
-        if target is None:
-            raise RuntimeError("Configured public room card is no longer visible")
-        target.click()
         context.logger.info(
-            "Public room card click dispatched; waiting for browser navigation"
+            "Selected room #%s: %s — %s",
+            candidate.get("number", "?"), candidate.get("label", "Unnamed"), href
         )
+        script = r"""
+        const wanted = arguments[0];
+        const anchors = Array.from(document.querySelectorAll('a[href]'));
+        const a = anchors.find(el => el.href === wanted);
+        if (!a) return {found:false};
+        let card = a;
+        for (let node = a, depth = 0; node && depth < 5; node = node.parentElement, depth++) {
+          if (node.querySelector('img, video, picture, [style*="background-image"]')) {
+            card = node;
+            break;
+          }
+        }
+        card.scrollIntoView({behavior:'instant', block:'center', inline:'center'});
+        card.style.outline = '4px solid #00e676';
+        card.style.outlineOffset = '3px';
+        a.style.outline = '2px solid #00e676';
+        return {found:true, label:(a.innerText || a.getAttribute('aria-label') || '').trim().slice(0,100)};
+        """;
+        outcome = context.driver.execute_script(script, href) or {"found": False}
+        if not outcome.get("found"):
+            raise RuntimeError("Detected room card could not be located in the current DOM")
+        context.logger.info(
+            "Room card scrolled into view and highlighted: %s", outcome.get("label") or href
+        )
+        anchors = context.driver.find_elements("css selector", "a[href]")
+        target = None
+        for element in anchors:
+            try:
+                if (
+                    element.is_displayed()
+                    and element.is_enabled()
+                    and element.get_attribute("href") == href
+                ):
+                    target = element
+                    break
+            except WebDriverException:
+                continue
+        if target is None:
+            raise RuntimeError("Detected room anchor is not currently clickable")
+        target.click()
+        context.logger.info("Public room card click dispatched; waiting for browser navigation")
+
+    def open_public_chat_panel(self, context) -> bool:
+        """Open only a clearly labelled public Chat panel; never Private Chat."""
+        script = r"""
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && s.display !== 'none' &&
+            s.visibility !== 'hidden' && Number(s.opacity) !== 0;
+        };
+        const controls = Array.from(document.querySelectorAll(
+          'button, [role="button"], a, [role="tab"]'
+        ));
+        for (const el of controls) {
+          if (!visible(el) || el.disabled) continue;
+          const label = [
+            el.innerText || '', el.getAttribute('aria-label') || '',
+            el.getAttribute('title') || ''
+          ].join(' ').replace(/\\s+/g, ' ').trim().toLowerCase();
+          if (!/^(chat|public chat|show chat|open chat)$/.test(label)) continue;
+          if (/private|message|tip|token|send/.test(label)) continue;
+          el.click();
+          return {clicked:true, label};
+        }
+        return {clicked:false};
+        """;
+        try:
+            outcome = context.driver.execute_script(script) or {"clicked": False}
+        except WebDriverException as exc:
+            context.logger.debug("Public chat panel toggle failed: %s", type(exc).__name__)
+            return False
+        if outcome.get("clicked"):
+            context.logger.info("Clicked public chat panel control: %s", outcome.get("label"))
+            return True
+        return False
 
     def inspect_chat_interface(self, context) -> dict:
         """Inspect only the public chat panel structure; never read message text."""
