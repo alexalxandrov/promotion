@@ -1,0 +1,1 @@
+"""Stripchat public-interface adapter."""
