@@ -269,26 +269,25 @@ class BongaCamsAdapter(PlatformAdapter):
         return output
 
     def open_selected_public_room(self, context, candidate: dict) -> None:
-        """Navigate directly to a configured, already-discovered public room URL."""
+        """Click the already-discovered public room card; do not bypass site gates."""
         href = str(candidate.get("href") or "")
         if not self.is_allowed_public_room_url(href):
             raise PermissionError("Selected link is not an allowed public room URL")
 
-        context.logger.info("Navigating to configured public room: %s", href)
-        try:
-            context.driver.get(href)
-        except TimeoutException:
-            context.logger.warning(
-                "Room navigation reached the page-load timeout; checking current URL"
-            )
-
-        current_url = context.driver.current_url
-        if current_url.rstrip("/") != href.rstrip("/"):
-            raise RuntimeError(
-                "Public room navigation was not confirmed: "
-                f"expected {href!r}, got {current_url!r}"
-            )
-        context.logger.info("Public room navigation confirmed: %s", current_url)
+        context.logger.info("Clicking configured public room card: %s", href)
+        matches = context.driver.find_elements(
+            "css selector", f'a[href="{href}"]'
+        )
+        target = next(
+            (element for element in matches if element.is_displayed() and element.is_enabled()),
+            None,
+        )
+        if target is None:
+            raise RuntimeError("Configured public room card is no longer visible")
+        target.click()
+        context.logger.info(
+            "Public room card click dispatched; waiting for browser navigation"
+        )
 
     def inspect_chat_interface(self, context) -> dict:
         """Inspect only the public chat panel structure; never read message text."""
