@@ -53,7 +53,17 @@ class InspectInterfaceScenario:
     def execute(self, context, platform) -> dict:
         self._wait_for_document(context, "landing page")
         result = platform.inspect_public_page(context)
-        candidates = platform.find_public_room_candidates(context)
+        candidate_deadline = time.monotonic() + context.config.inspection.dynamic_wait
+        candidates = []
+        while time.monotonic() < candidate_deadline:
+            candidates = platform.find_public_room_candidates(context)
+            if candidates:
+                break
+            time.sleep(0.5)
+        if not candidates:
+            context.logger.warning(
+                "No visible public room candidates appeared within the discovery budget"
+            )
         result["public_room_candidates"] = candidates
 
         if context.diagnostics:
@@ -76,6 +86,18 @@ class InspectInterfaceScenario:
                 }
                 context.logger.warning("Stopped: destination is not an allowed public-room URL")
             else:
+                chat_deadline = time.monotonic() + 8
+                while time.monotonic() < chat_deadline:
+                    try:
+                        chat_root_present = context.driver.execute_script(
+                            "return Boolean(document.querySelector("
+                            "'#chatContainer, #mls_chatconsole, .chat_resizable_wrp'));"
+                        )
+                    except WebDriverException:
+                        chat_root_present = False
+                    if chat_root_present:
+                        break
+                    time.sleep(0.25)
                 chat = platform.inspect_chat_interface(context)
                 self._print_chat_summary(chat)
                 result["room_inspection"] = {
