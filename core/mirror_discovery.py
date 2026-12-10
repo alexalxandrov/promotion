@@ -78,8 +78,14 @@ def _normalize_domain(value: str) -> str | None:
 
 
 def _is_ukrainian_domain(domain: str) -> bool:
+    """Reject Ukrainian TLDs and explicit UA/UKR country labels anywhere in a host."""
     normalized = (domain or "").strip().lower().rstrip(".")
-    return any(normalized.endswith(suffix) for suffix in UKRAINIAN_TLDS)
+    if any(normalized.endswith(suffix) for suffix in UKRAINIAN_TLDS):
+        return True
+    # Treat country/region labels as Ukrainian indicators too:
+    # ua.bongacams.example, bongacams-ua.example, mirror.ukr.example.
+    labels = re.split(r"[.-]", normalized)
+    return any(label in {"ua", "ukr", "ukraine", "ukrainian"} for label in labels)
 
 
 def _is_bongacams_candidate(domain: str) -> bool:
