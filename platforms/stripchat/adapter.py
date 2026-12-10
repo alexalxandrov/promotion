@@ -152,7 +152,7 @@ class StripchatAdapter(PlatformAdapter):
         protected_terms = (
             "captcha", "recaptcha", "turnstile", "verify your age",
             "age verification", "date of birth", "over 18", "18+",
-            "adult content",
+            "adult content", "i am 18", "i\'m 18", "confirm age", "age confirmation",
         )
         if any(term in lowered for term in protected_terms):
             action_type, handling = "protected_gate", "manual_only"
