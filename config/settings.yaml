@@ -34,7 +34,6 @@ inspection:
   max_room_candidates: 60
   allow_single_room_open: true
   room_selection: random
-  random_selection_delay_seconds: 8
 
 diagnostics:
   enabled: true
