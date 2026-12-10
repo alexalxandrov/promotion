@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from urllib.parse import urlparse
 
-from selenium.common.exceptions import TimeoutException, WebDriverException
+from selenium.common.exceptions import InvalidSessionIdException, TimeoutException, WebDriverException
 
 from core.mirror_discovery import MirrorDiscovery
 from platforms.base import PlatformAdapter
@@ -560,6 +560,8 @@ class BongaCamsAdapter(PlatformAdapter):
         """
         try:
             page_text = self._security_page_text(context)
+        except InvalidSessionIdException:
+            raise
         except WebDriverException as exc:
             context.logger.debug(
                 "[SECURITY] Page-text inspection unavailable: %s",
@@ -876,6 +878,8 @@ class BongaCamsAdapter(PlatformAdapter):
 
         try:
             raw = context.driver.execute_script(script) or {}
+        except InvalidSessionIdException:
+            raise
         except WebDriverException as exc:
             return {
                 "available": False,
