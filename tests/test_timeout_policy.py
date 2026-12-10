@@ -21,7 +21,7 @@ class TimeoutPolicyTests(unittest.TestCase):
         self.assertEqual(config.inspection.scan_interval_seconds, 0.5)
         self.assertEqual(config.inspection.scroll_interval_seconds, 1.5)
         self.assertEqual(config.inspection.room_poll_interval_seconds, 0.35)
-        self.assertEqual(config.inspection.video_probe_after_seconds, 2)
+        self.assertEqual(config.inspection.video_probe_after_seconds, 5)
         self.assertEqual(config.inspection.video_control_wait_seconds, 6)
         self.assertEqual(config.inspection.max_room_attempts, 12)
 
