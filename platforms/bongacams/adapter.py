@@ -1,10 +1,10 @@
 """BongaCams public-page and chat-UI inspection adapter."""
 from __future__ import annotations
 
+import time
 from urllib.parse import urlparse
 
 from selenium.common.exceptions import TimeoutException, WebDriverException
-import time
 
 from platforms.base import PlatformAdapter
 
