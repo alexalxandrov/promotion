@@ -234,6 +234,7 @@ class MirrorRegistry:
                     last_seen TEXT NOT NULL,
                     last_checked TEXT,
                     status_code INTEGER,
+                    latency_ms REAL,
                     final_url TEXT,
                     page_title TEXT,
                     classification TEXT NOT NULL DEFAULT 'discovered_unverified',
@@ -256,6 +257,7 @@ class MirrorRegistry:
                     domain TEXT NOT NULL,
                     checked_at TEXT NOT NULL,
                     status_code INTEGER,
+                    latency_ms REAL,
                     final_url TEXT,
                     page_title TEXT,
                     classification TEXT NOT NULL,
@@ -267,6 +269,17 @@ class MirrorRegistry:
                     ON mirror_checks(domain);
                 """
             )
+            # Upgrade databases created by earlier versions without losing history.
+            for table in ("mirrors", "mirror_checks"):
+                columns = {
+                    row[1] for row in connection.execute(
+                        f"PRAGMA table_info({table})"
+                    ).fetchall()
+                }
+                if "latency_ms" not in columns:
+                    connection.execute(
+                        f"ALTER TABLE {table} ADD COLUMN latency_ms REAL"
+                    )
 
     @contextmanager
     def _connect(self):
@@ -330,25 +343,27 @@ class MirrorRegistry:
             connection.execute(
                 """
                 UPDATE mirrors SET
-                    last_checked=?, status_code=?, final_url=?, page_title=?,
+                    last_checked=?, status_code=?, latency_ms=?, final_url=?, page_title=?,
                     classification=?, check_count=check_count+1, last_error=?
                 WHERE domain=?
                 """,
                 (
-                    now, info.get("status_code"), info.get("final_url"),
-                    info.get("title"), classification, info.get("error"), domain,
+                    now, info.get("status_code"), info.get("latency_ms"),
+                    info.get("final_url"), info.get("title"), classification,
+                    info.get("error"), domain,
                 ),
             )
             connection.execute(
                 """
                 INSERT INTO mirror_checks
-                    (domain, checked_at, status_code, final_url, page_title,
-                     classification, error)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                    (domain, checked_at, status_code, latency_ms, final_url,
+                     page_title, classification, error)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
-                    domain, now, info.get("status_code"), info.get("final_url"),
-                    info.get("title"), classification, info.get("error"),
+                    domain, now, info.get("status_code"), info.get("latency_ms"),
+                    info.get("final_url"), info.get("title"), classification,
+                    info.get("error"),
                 ),
             )
 
@@ -383,7 +398,7 @@ class MirrorRegistry:
             rows = connection.execute(
                 """
                 SELECT domain, first_seen, last_seen, last_checked, status_code,
-                       final_url, page_title, classification, official_reference,
+                       latency_ms, final_url, page_title, classification, official_reference,
                        check_count, last_error
                 FROM mirrors
                 ORDER BY official_reference DESC, last_seen DESC
