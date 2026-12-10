@@ -277,21 +277,21 @@ class BongaCamsAdapter(PlatformAdapter):
           return r.width > 0 && r.height > 0 && s.display !== 'none' &&
             s.visibility !== 'hidden' && Number(s.opacity) !== 0;
         };
-        const ageTerms = /\\b(age|18\\+|over 18|adult|date of birth|birth date|verify|verification|identity|моложе|совершеннолет|возраст|дата рождения)\\b/i;
+        const ageTerms = /\b(age|18\\+|over 18|adult|date of birth|birth date|verify|verification|identity|моложе|совершеннолет|возраст|дата рождения)\b/i;
         const controls = Array.from(document.querySelectorAll(
           'button, [role="button"], a, input[type="button"], input[type="submit"]'
         ));
         for (const el of controls) {
           if (!visible(el) || el.disabled) continue;
           const label = (el.innerText || el.getAttribute('aria-label') ||
-            el.getAttribute('title') || el.value || '').replace(/\\s+/g, ' ').trim().toLowerCase();
+            el.getAttribute('title') || el.value || '').replace(/\s+/g, ' ').trim().toLowerCase();
           if (!['continue', 'continue to site', 'продолжить'].includes(label)) continue;
 
           let scope = el;
           let unsafe = false;
           let scopeLabel = '';
           for (let depth = 0; scope && depth < 5; depth++, scope = scope.parentElement) {
-            const text = (scope.innerText || '').replace(/\\s+/g, ' ').slice(0, 3000);
+            const text = (scope.innerText || '').replace(/\s+/g, ' ').slice(0, 3000);
             if (ageTerms.test(text)) { unsafe = true; break; }
             if (scope.matches('[role="dialog"], dialog, [class*="modal" i], [class*="popup" i], [class*="overlay" i]')) {
               scopeLabel = scope.tagName.toLowerCase() + '.' + String(scope.className || '').slice(0,180);
@@ -311,8 +311,8 @@ class BongaCamsAdapter(PlatformAdapter):
             return False
         if outcome.get("clicked"):
             context.logger.info(
-                "Clicked non-age Continue control: label=%r scope=%s.%s",
-                outcome.get("label"), outcome.get("scope_tag"), outcome.get("scope_class")
+                "Clicked non-age Continue control: label=%r scope=%s",
+                outcome.get("label"), outcome.get("scope")
             )
             return True
         context.logger.info(
