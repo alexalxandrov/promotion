@@ -22,6 +22,8 @@ class RuntimeConfig:
     page_load_timeout: int
     implicit_wait: int
     explicit_wait: int
+    browser_binary: str | None = None
+    driver_path: str | None = None
 
 
 @dataclass(frozen=True)
@@ -73,6 +75,9 @@ def load_config() -> AppConfig:
     if not platforms[platform_name].get("enabled", False):
         raise ValueError(f"Platform is disabled in config: {platform_name}")
 
+    browser_binary = runtime.get("browser_binary")
+    driver_path = runtime.get("driver_path")
+
     return AppConfig(
         name=str(app.get("name", "promotion")),
         log_level=str(app.get("log_level", "INFO")).upper(),
@@ -84,6 +89,8 @@ def load_config() -> AppConfig:
             page_load_timeout=int(runtime.get("page_load_timeout", 45)),
             implicit_wait=int(runtime.get("implicit_wait", 0)),
             explicit_wait=int(runtime.get("explicit_wait", 12)),
+            browser_binary=str(browser_binary) if browser_binary else None,
+            driver_path=str(driver_path) if driver_path else None,
         ),
         inspection=InspectionConfig(
             max_links=max(1, int(inspection.get("max_links", 40))),
