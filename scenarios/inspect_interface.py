@@ -1,4 +1,4 @@
-"""Inspect public room cards and one operator-selected room."""
+"""Autonomous inspection of public room cards and chat UI structure."""
 from __future__ import annotations
 
 import json
@@ -11,274 +11,105 @@ class InspectInterfaceScenario:
     name = "inspect"
 
     @staticmethod
-    def _wait_for_dom_to_settle(context, phase: str) -> None:
+    def _wait_for_document(context, phase: str, timeout: float | None = None) -> None:
         driver = context.driver
-        timeout = context.config.inspection.dynamic_wait
-        stable_for = 1.8
-        deadline = time.monotonic() + timeout
-        previous_signature = None
-        unchanged_since = time.monotonic()
-
-        context.logger.info(
-            "Waiting up to %s seconds for DOM to settle (%s)",
-            timeout,
-            phase,
-        )
+        budget = float(timeout or context.config.inspection.dynamic_wait)
+        deadline = time.monotonic() + budget
+        context.logger.info("Waiting up to %.1f seconds for document readiness (%s)", budget, phase)
 
         while time.monotonic() < deadline:
             try:
-                snapshot = driver.execute_script(
-                    """
-                    const body = document.body;
-                    return {
-                      ready: document.readyState,
-                      text: body ? (body.innerText || '').length : 0,
-                      links: document.querySelectorAll('a[href]').length,
-                      controls: document.querySelectorAll(
-                        'button, input, select, textarea, [role="button"], [onclick]'
-                      ).length
-                    };
-                    """
+                state = driver.execute_script(
+                    "return {ready: document.readyState, body: Boolean(document.body)};"
                 )
-            except WebDriverException as exc:
-                context.logger.debug("DOM polling not ready yet: %s", exc)
-                time.sleep(0.5)
-                continue
+                if state and state.get("body") and state.get("ready") in {"interactive", "complete"}:
+                    context.logger.info(
+                        "Document ready: state=%s (%s)", state.get("ready"), phase
+                    )
+                    return
+            except WebDriverException:
+                pass
+            time.sleep(0.25)
 
-            if not snapshot:
-                time.sleep(0.5)
-                continue
-
-            signature = (
-                snapshot.get("ready"),
-                snapshot.get("text"),
-                snapshot.get("links"),
-                snapshot.get("controls"),
-            )
-            now = time.monotonic()
-            if signature != previous_signature:
-                previous_signature = signature
-                unchanged_since = now
-            elif now - unchanged_since >= stable_for:
-                context.logger.info(
-                    "DOM stable: ready=%s text_chars=%s links=%s controls=%s",
-                    snapshot.get("ready"),
-                    snapshot.get("text"),
-                    snapshot.get("links"),
-                    snapshot.get("controls"),
-                )
-                return
-
-            time.sleep(0.4)
-
-        context.logger.warning(
-            "DOM did not fully settle within %s seconds; inspecting current state",
-            timeout,
-        )
-
-    @staticmethod
-    def _manual_pause(message: str) -> bool:
-        print("\n" + message)
-        try:
-            input("> ")
-            return True
-        except EOFError:
-            print("Interactive terminal input is unavailable; skipping this step.")
-            return False
-
-    @staticmethod
-    def _print_action_candidates(result: dict) -> None:
-        candidates = result.get("visible_action_candidates", [])
-        print("\n[VISIBLE ACTION CANDIDATES]")
-        if not candidates:
-            print("No visible buttons or clickable elements detected in the current DOM.")
-            return
-
-        for index, item in enumerate(candidates, start=1):
-            label = (
-                item.get("aria_label")
-                or item.get("text")
-                or item.get("value")
-                or item.get("title")
-                or item.get("tag")
-            )
-            print(
-                f"{index:02d}. [{item.get('action_type')}] "
-                f"{label!r} | enabled={item.get('enabled')} "
-                f"| handling={item.get('handling')}"
-            )
-
-    @staticmethod
-    def _choose_room(context, platform, candidates: list[dict]) -> dict | None:
-        if not context.config.inspection.allow_single_room_open:
-            print("\n[ROOM SELECTION] Disabled in config.")
-            return None
-
-        print("\n[PUBLIC ROOM CANDIDATES]")
-        if not candidates:
-            print("No media-backed public room links were detected.")
-            manual = InspectInterfaceScenario._manual_pause(
-                "Открой одну обычную публичную комнату вручную в Chromium. "
-                "Не переходи в private/paid-разделы и не проходи проверки доступа. "
-                "Затем нажми Enter — программа найдёт элементы публичного чата."
-            )
-            return {"manual_navigation": True} if manual else None
-
-        for item in candidates:
-            label = item.get("label") or "Unnamed public room candidate"
-            print(
-                f"{item['number']:02d}. {label[:80]} "
-                f"| media={item['image_count'] + item['video_count']} "
-                f"| {item['width']}x{item['height']} "
-                f"| {item['href']}"
-            )
-
-        print(
-            "\nВыбери номер одной публичной комнаты. "
-            "M — открыть комнату вручную; Enter — пропустить."
-        )
-        try:
-            answer = input("> ").strip()
-        except EOFError:
-            return None
-
-        if not answer:
-            return None
-        if answer.lower() == "m":
-            manual = InspectInterfaceScenario._manual_pause(
-                "Открой одну публичную комнату вручную в Chromium. "
-                "Не проходи возрастные/CAPTCHA/login/paid-проверки. "
-                "После открытия нажми Enter."
-            )
-            return {"manual_navigation": True} if manual else None
-        if not answer.isdigit():
-            print("Invalid selection; skipping room navigation.")
-            return None
-
-        selected_index = int(answer)
-        if selected_index < 1 or selected_index > len(candidates):
-            print("Selection is outside the available room list.")
-            return None
-
-        selected = candidates[selected_index - 1]
-        platform.open_selected_public_room(context, selected)
-        return selected
+        context.logger.warning("Document readiness budget expired (%s); inspecting current DOM", phase)
 
     @staticmethod
     def _print_chat_summary(chat: dict) -> None:
+        context_available = chat.get("available", False)
         print("\n[CHAT UI INSPECTION]")
-        if not chat.get("available"):
+        if not context_available:
             print("Chat UI inspection failed:", chat.get("error_type", "unknown"))
             return
-
-        print(
-            "Visible chat containers:",
-            chat.get("visible_chat_container_count", 0),
-        )
-        print(
-            "Visible chat composer fields:",
-            chat.get("visible_chat_composer_count", 0),
-        )
-        print(
-            "Visible chat-related controls:",
-            chat.get("visible_chat_control_count", 0),
-        )
+        print("Visible chat containers:", chat.get("visible_chat_container_count", 0))
+        print("Visible chat composer fields:", chat.get("visible_chat_composer_count", 0))
+        print("Visible chat-related controls:", chat.get("visible_chat_control_count", 0))
         print("Message contents read: no")
-
         for index, field in enumerate(chat.get("chat_composers", []), start=1):
             print(
-                f"{index:02d}. tag={field.get('tag')} "
-                f"type={field.get('type') or '-'} "
-                f"role={field.get('role') or '-'} "
-                f"enabled={field.get('enabled')}"
+                f"{index:02d}. tag={field.get('tag')} type={field.get('type') or '-'} "
+                f"role={field.get('role') or '-'} enabled={field.get('enabled')}"
             )
 
     def execute(self, context, platform) -> dict:
-        self._wait_for_dom_to_settle(context, "initial page load")
-
-        before_manual_review = platform.inspect_public_page(context)
-        self._print_action_candidates(before_manual_review)
-        if context.diagnostics:
-            context.diagnostics.capture_screenshot(
-                context, "before_manual_review"
-            )
-
-        if context.config.runtime.manual_review_pause:
-            self._manual_pause(
-                "Проверь публичную страницу. Если появился обычный экран продолжения, "
-                "выполни разрешённое действие вручную. Не проходи возрастные проверки, "
-                "CAPTCHA, авторизацию или платные барьеры. После этого нажми Enter."
-            )
-
-        self._wait_for_dom_to_settle(context, "after landing-page review")
+        self._wait_for_document(context, "landing page")
         result = platform.inspect_public_page(context)
-        room_candidates = platform.find_public_room_candidates(context)
-        result["public_room_candidates"] = room_candidates
-        result["before_manual_review"] = {
-            "title": before_manual_review.get("title", ""),
-            "url": before_manual_review.get("url", ""),
-            "visible_action_candidates": before_manual_review.get(
-                "visible_action_candidates", []
-            ),
-        }
+        candidates = platform.find_public_room_candidates(context)
+        result["public_room_candidates"] = candidates
 
         if context.diagnostics:
-            context.diagnostics.capture_screenshot(
-                context, "after_manual_review"
-            )
+            context.diagnostics.capture_screenshot(context, "landing_page")
 
-        selected = self._choose_room(context, platform, room_candidates)
-        if selected:
-            if not selected.get("manual_navigation"):
-                result["selected_public_room"] = selected
+        preferred = str(context.config.inspection.preferred_room_url or "").strip()
+        selected = next((item for item in candidates if item.get("href") == preferred), None)
 
-            self._wait_for_dom_to_settle(context, "selected public room")
+        if preferred and selected:
+            context.logger.info("Configured public room candidate matched: %s", preferred)
+            platform.open_selected_public_room(context, selected)
+            self._wait_for_document(context, "selected public room", timeout=10)
             current_url = context.driver.current_url
+
             if not platform.is_allowed_public_room_url(current_url):
                 result["room_inspection"] = {
                     "status": "stopped_on_non_public_or_restricted_route",
+                    "url": current_url,
                     "chat_ui": None,
                 }
-                context.logger.warning(
-                    "Stopped room inspection because current route is not an allowed public-room URL"
-                )
+                context.logger.warning("Stopped: destination is not an allowed public-room URL")
             else:
-                chat_before = platform.inspect_chat_interface(context)
-                self._print_chat_summary(chat_before)
-
-                if (
-                    chat_before.get("visible_chat_container_count", 0) == 0
-                    or chat_before.get("visible_chat_composer_count", 0) == 0
-                ):
-                    self._manual_pause(
-                        "Если публичный чат свёрнут, открой его вручную в Chromium. "
-                        "Не вводи и не отправляй сообщения. Нажми Enter для повторного поиска."
-                    )
-                    self._wait_for_dom_to_settle(context, "after opening public chat UI")
-
-                chat_after = platform.inspect_chat_interface(context)
-                self._print_chat_summary(chat_after)
+                chat = platform.inspect_chat_interface(context)
+                self._print_chat_summary(chat)
                 result["room_inspection"] = {
                     "status": "inspected",
                     "url": current_url,
-                    "chat_before_manual_open": chat_before,
-                    "chat_ui": chat_after,
+                    "chat_ui": chat,
                     "message_contents_read": False,
                     "messages_sent": 0,
                 }
-
                 if context.diagnostics:
-                    context.diagnostics.capture_screenshot(
-                        context, "selected_public_room_chat"
-                    )
+                    context.diagnostics.capture_screenshot(context, "selected_public_room_chat")
+        elif preferred:
+            result["room_inspection"] = {
+                "status": "configured_room_not_found_in_visible_candidates",
+                "configured_url": preferred,
+                "chat_ui": None,
+            }
+            context.logger.warning(
+                "Configured room URL was not among visible public candidates; no substitute selected"
+            )
+        else:
+            result["room_inspection"] = {
+                "status": "skipped_no_preferred_room_configured",
+                "chat_ui": None,
+            }
+            context.logger.info("No preferred room configured; candidate discovery only")
 
         context.logger.info(
-            "Inspection: title=%r links=%d controls=%d visible_actions=%d room_candidates=%d",
+            "Inspection: title=%r url=%s links=%d controls=%d room_candidates=%d",
             result.get("title", ""),
+            context.driver.current_url,
             len(result.get("links", [])),
             len(result.get("controls", [])),
-            len(result.get("visible_action_candidates", [])),
-            len(room_candidates),
+            len(candidates),
         )
         context.logger.info(
             "Inspection result:\n%s",
