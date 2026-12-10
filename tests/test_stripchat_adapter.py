@@ -31,6 +31,26 @@ class PublicRoomUrlTests(unittest.TestCase):
         self.assertFalse(self.adapter.is_allowed_public_room_url("https://stripchat.com/"))
 
 
+class PublicRoomLabelTests(unittest.TestCase):
+    def test_uses_url_slug_when_card_label_is_missing(self):
+        self.assertEqual(
+            StripchatAdapter._resolve_public_room_label(
+                "Unnamed public room candidate",
+                "https://stripchat.com/Taylorlove303",
+            ),
+            "Taylorlove303",
+        )
+
+    def test_keeps_a_real_card_label(self):
+        self.assertEqual(
+            StripchatAdapter._resolve_public_room_label(
+                "Taylor Love",
+                "https://stripchat.com/Taylorlove303",
+            ),
+            "Taylor Love",
+        )
+
+
 class ConfiguredContinueButtonTests(unittest.TestCase):
     def _context(self, elements):
         driver = SimpleNamespace(find_elements=Mock(return_value=elements), execute_script=Mock(return_value={"title": "Public page", "text": "Welcome"}), current_url="https://stripchat.com/")
@@ -106,6 +126,107 @@ class ChatStructureTests(unittest.TestCase):
         self.assertTrue(chat['composer_enabled'])
         self.assertFalse(chat['message_contents_read'])
         self.assertNotIn('messages', chat)
+
+class PublicChatMessageTests(unittest.TestCase):
+    class FakeElement:
+        def __init__(self, value="", click_action=None):
+            self.value = value
+            self.click_action = click_action
+            self.clicked = 0
+            self.sent = []
+
+        def is_displayed(self):
+            return True
+
+        def is_enabled(self):
+            return True
+
+        def get_attribute(self, name):
+            return self.value if name in {"value", "textContent"} else ""
+
+        @property
+        def text(self):
+            return self.value
+
+        def click(self):
+            self.clicked += 1
+            if self.click_action:
+                self.click_action()
+
+        def send_keys(self, value):
+            self.sent.append(value)
+            self.value += value
+
+    class FakeRoot:
+        def __init__(self, field, button):
+            self.field = field
+            self.button = button
+
+        def is_displayed(self):
+            return True
+
+        def find_elements(self, _by, selector):
+            if "ChatInput__input" in selector:
+                return [self.field]
+            if "ChatInput__sendBtn" in selector:
+                return [self.button]
+            return []
+
+    class FakeDriver:
+        current_url = "https://stripchat.com/samplemodel"
+
+        def __init__(self, root):
+            self.root = root
+
+        def find_elements(self, _by, _selector):
+            return [self.root]
+
+    def _adapter_context(self):
+        field = self.FakeElement()
+        button = self.FakeElement(click_action=lambda: setattr(field, "value", ""))
+        root = self.FakeRoot(field, button)
+        driver = self.FakeDriver(root)
+        adapter = StripchatAdapter(chat_message_text="Hello!")
+        adapter.allowed_hosts = {"stripchat.com"}
+        adapter.manual_gate_report = Mock(return_value={"detected": False})
+        adapter.inspect_chat_interface = Mock(return_value={
+            "chat_root_found": True,
+            "composer_enabled": True,
+            "login_control_visible": False,
+        })
+        return adapter, SimpleNamespace(driver=driver, logger=Mock()), field, button
+
+    def test_sends_at_most_one_message_to_the_public_composer(self):
+        adapter, context, field, button = self._adapter_context()
+        result = adapter.send_public_chat_message(context)
+        self.assertTrue(result["attempted"])
+        self.assertTrue(result["sent"])
+        self.assertEqual(result["status"], "sent_confirmed")
+        self.assertEqual(field.sent, ["Hello!"])
+        self.assertEqual(button.clicked, 1)
+        second = adapter.send_public_chat_message(context)
+        self.assertEqual(second["status"], "already_attempted")
+        self.assertEqual(button.clicked, 1)
+
+    def test_skips_sending_when_login_is_required(self):
+        adapter, context, field, button = self._adapter_context()
+        adapter.inspect_chat_interface = Mock(return_value={
+            "chat_root_found": True,
+            "composer_enabled": True,
+            "login_control_visible": True,
+        })
+        result = adapter.send_public_chat_message(context)
+        self.assertEqual(result["status"], "login_required")
+        self.assertEqual(field.sent, [])
+        self.assertEqual(button.clicked, 0)
+
+    def test_empty_message_disables_sending(self):
+        adapter, context, field, button = self._adapter_context()
+        adapter.chat_message_text = ""
+        result = adapter.send_public_chat_message(context)
+        self.assertEqual(result["status"], "disabled")
+        self.assertEqual(field.sent, [])
+        self.assertEqual(button.clicked, 0)
 
 
 if __name__ == "__main__":
