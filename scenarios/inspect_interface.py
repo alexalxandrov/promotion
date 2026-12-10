@@ -89,7 +89,7 @@ class InspectInterfaceScenario:
                 "[NAVIGATION] Continue is not visible yet; discovery will keep checking"
             )
         platform.accept_cookie_consent(context)
-        time.sleep(1.0)
+        time.sleep(0.4)
 
         try:
             locale_info = context.driver.execute_script(
@@ -515,7 +515,7 @@ class InspectInterfaceScenario:
                                     context.logger.info(
                                         "[CHAT] Public Chat panel opened; checking its structure again"
                                     )
-                                    time.sleep(1.0)
+                                    time.sleep(0.4)
                                 last_chat_toggle = now
 
                         now = time.monotonic()
