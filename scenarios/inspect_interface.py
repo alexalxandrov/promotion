@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import time
-from pathlib import Path
 
 from selenium.common.exceptions import WebDriverException
 
@@ -131,6 +130,10 @@ class InspectInterfaceScenario:
 
         before_manual_review = platform.inspect_public_page(context)
         self._print_action_candidates(context, before_manual_review)
+        if context.diagnostics:
+            context.diagnostics.capture_screenshot(
+                context, "before_manual_review"
+            )
 
         self._manual_checkpoint(context)
         self._wait_for_dom_to_settle(context, "after manual review")
@@ -143,16 +146,10 @@ class InspectInterfaceScenario:
                 "visible_action_candidates", []
             ),
         }
-
-        if context.config.inspection.save_screenshot:
-            output_dir = Path(__file__).resolve().parent.parent / "logs"
-            output_dir.mkdir(parents=True, exist_ok=True)
-            screenshot = output_dir / "public-page.png"
-            try:
-                if context.driver.save_screenshot(str(screenshot)):
-                    result["screenshot"] = str(screenshot)
-            except WebDriverException as exc:
-                context.logger.warning("Could not save screenshot: %s", exc)
+        if context.diagnostics:
+            context.diagnostics.capture_screenshot(
+                context, "after_manual_review"
+            )
 
         context.logger.info(
             "Inspection: title=%r links=%d controls=%d visible_actions=%d",
