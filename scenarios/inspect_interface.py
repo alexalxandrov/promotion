@@ -313,7 +313,11 @@ class InspectInterfaceScenario:
             # The overall deadline remains finite: one configured timeout per
             # unvisited mirror plus the currently selected mirror.
             remaining_mirrors = platform.untried_mirror_count()
-            room_total_budget = room_load_timeout * (remaining_mirrors + 1)
+            mirror_readiness_timeout = min(room_load_timeout, 10)
+            room_total_budget = (
+                room_load_timeout
+                + remaining_mirrors * (room_load_timeout + mirror_readiness_timeout)
+            )
             room_deadline = room_started + room_total_budget
             mirror_deadline = room_started + room_load_timeout
             last_status_log = 0.0
@@ -347,10 +351,38 @@ class InspectInterfaceScenario:
                     if platform.handle_page_keyword_match(context):
                         self._wait_for_document(
                             context, "room page after keyword-triggered mirror switch",
-                            timeout=min(room_load_timeout, 10),
+                            timeout=mirror_readiness_timeout,
                         )
                         mirror_deadline = time.monotonic() + room_load_timeout
                         continue
+
+                    matched_keyword = platform.matched_page_keyword(context)
+                    if matched_keyword:
+                        if platform.has_untried_mirrors() and platform.advance_to_next_mirror(
+                            context, matched_keyword
+                        ):
+                            self._wait_for_document(
+                                context, "room page after persistent page trigger",
+                                timeout=mirror_readiness_timeout,
+                            )
+                            mirror_deadline = time.monotonic() + room_load_timeout
+                            continue
+
+                        result["room_inspection"] = {
+                            "status": "page_trigger_persisted_all_mirrors_exhausted",
+                            "matched_trigger": matched_keyword,
+                            "url": context.driver.current_url,
+                            "chat_ui": None,
+                            "message_contents_read": False,
+                            "messages_sent": 0,
+                        }
+                        context.logger.warning(
+                            "[MIRROR] Page trigger %r remains, but no further mirror "
+                            "can be used; chat detection is stopping",
+                            matched_keyword,
+                        )
+                        break
+
                     current_url = context.driver.current_url
                     last_known_url = current_url
                     normalized_url = current_url.rstrip("/")
@@ -424,7 +456,7 @@ class InspectInterfaceScenario:
                             ):
                                 self._wait_for_document(
                                     context, "room page after chat-driven mirror fallback",
-                                    timeout=min(room_load_timeout, 10),
+                                    timeout=mirror_readiness_timeout,
                                 )
                                 mirror_deadline = time.monotonic() + room_load_timeout
                                 continue
