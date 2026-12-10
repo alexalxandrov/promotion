@@ -1,6 +1,7 @@
 """Selenium WebDriver lifecycle management."""
 from __future__ import annotations
 
+import os
 import shutil
 from pathlib import Path
 
@@ -42,6 +43,14 @@ class BrowserManager:
         options.add_argument("--window-size=1440,1000")
         options.add_argument("--no-proxy-server")
         options.add_argument("--lang=en-US")
+        if self.config.chrome_user_data_dir:
+            profile_dir = Path(self.config.chrome_user_data_dir).expanduser()
+            profile_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+            if os.name == "posix":
+                os.chmod(profile_dir, 0o700)
+            profile_path = profile_dir.resolve()
+            options.add_argument(f"--user-data-dir={profile_path}")
+            self.logger.info("[BROWSER] Persistent Chrome profile: %s", profile_path)
         options.add_experimental_option(
             "prefs",
             {
