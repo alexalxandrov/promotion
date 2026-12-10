@@ -26,7 +26,7 @@ The local database keeps:
 
 The registry is local and is excluded from Git. It is not uploaded to diagnostics or GitHub. Remove `data/mirrors.sqlite3` to reset the local history.
 
-The discovery module does not configure Tor, OnionHop, SOCKS, or HTTP proxies. Its own HTTP requests explicitly ignore environment proxy settings. A system-level VPN or network tunnel is outside the application and must be disabled separately by the operator.
+The discovery module does not configure Tor, OnionHop, SOCKS, or HTTP proxies. Its own HTTP requests explicitly ignore environment proxy settings. Chromium is launched with `--no-proxy-server`, and Firefox is configured with `network.proxy.type=0`. A system-level VPN or network tunnel is outside the application and must be disabled separately by the operator.
 
 ## What the chat inspector collects
 
@@ -66,7 +66,7 @@ The mirror settings are under `platforms.bongacams.mirror_discovery` in `config/
 - `enabled`: enable or disable discovery.
 - `database_path`: local SQLite registry path.
 - `request_timeout`: timeout per direct HTTP request.
-- `search_engines` and `search_queries`: sources checked at each run.
+- `search_engines` and `search_queries`: sources checked at each run (Yandex, DuckDuckGo, and Bing are configured by default).
 - `official_sources`: BongaCash pages used to identify operator-mentioned domains.
 - `max_candidates` and `max_probe_candidates`: bounds on stored candidates and fallback checks.
 
