@@ -147,6 +147,38 @@ class PageKeywordMirrorSwitchTests(unittest.TestCase):
         self.assertFalse(self.adapter.handle_page_keyword_match(context))
         self.adapter._switch_to_next_mirror.assert_called_once()
 
+    def test_manual_gate_prevents_configured_keyword_mirror_switch(self) -> None:
+        adapter = BongaCamsAdapter(page_keywords=("room offline",))
+        adapter._page_text = Mock(
+            return_value="Room Offline — please verify you are human"
+        )
+        adapter._switch_to_next_mirror = Mock(return_value=True)
+
+        self.assertFalse(adapter.handle_page_keyword_match(self._context()))
+        adapter._switch_to_next_mirror.assert_not_called()
+
+    def test_manual_gate_prevents_chat_fallback_mirror_rotation(self) -> None:
+        adapter = BongaCamsAdapter()
+        adapter._page_text = Mock(return_value="Cloudflare security check")
+        adapter._switch_to_next_mirror = Mock(return_value=True)
+
+        self.assertFalse(
+            adapter.advance_to_next_mirror(self._context(), "chat UI not detected")
+        )
+        adapter._switch_to_next_mirror.assert_not_called()
+
+    def test_untried_mirror_count_uses_distinct_hosts(self) -> None:
+        adapter = BongaCamsAdapter()
+        adapter.mirror_candidate_urls = [
+            "https://mirror-a.example/",
+            "https://mirror-a.example/room",
+            "https://mirror-b.example/",
+            "https://mirror-c.example/",
+        ]
+        adapter.attempted_mirror_hosts = {"mirror-a.example", "mirror-c.example"}
+
+        self.assertEqual(adapter.untried_mirror_count(), 1)
+        self.assertTrue(adapter.has_untried_mirrors())
 
 
 if __name__ == "__main__":
