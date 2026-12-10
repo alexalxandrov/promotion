@@ -51,80 +51,100 @@ class InspectInterfaceScenario:
             )
 
     def execute(self, context, platform) -> dict:
-        self._wait_for_document(context, "landing page")
+        # One shared three-minute discovery budget for the landing page,
+        # public-room discovery, navigation, and chat-shell detection.
+        deadline = time.monotonic() + 180.0
+        self._wait_for_document(context, "landing page", timeout=180.0)
+
         result = platform.inspect_public_page(context)
-        candidate_deadline = time.monotonic() + context.config.inspection.dynamic_wait
         candidates = []
-        while time.monotonic() < candidate_deadline:
-            candidates = platform.find_public_room_candidates(context)
-            if candidates:
-                break
-            time.sleep(0.5)
-        if not candidates:
-            context.logger.warning(
-                "No visible public room candidates appeared within the discovery budget"
-            )
-        result["public_room_candidates"] = candidates
+        preferred = str(context.config.inspection.preferred_room_url or "").strip()
+        selected = None
 
         if context.diagnostics:
             context.diagnostics.capture_screenshot(context, "landing_page")
 
-        preferred = str(context.config.inspection.preferred_room_url or "").strip()
-        selected = next((item for item in candidates if item.get("href") == preferred), None)
-
-        if preferred and selected:
-            context.logger.info("Configured public room candidate matched: %s", preferred)
-            platform.open_selected_public_room(context, selected)
-            self._wait_for_document(context, "selected public room", timeout=10)
-            current_url = context.driver.current_url
-
-            if not platform.is_allowed_public_room_url(current_url):
-                result["room_inspection"] = {
-                    "status": "stopped_on_non_public_or_restricted_route",
-                    "url": current_url,
-                    "chat_ui": None,
-                }
-                context.logger.warning("Stopped: destination is not an allowed public-room URL")
-            else:
-                chat_deadline = time.monotonic() + 8
-                while time.monotonic() < chat_deadline:
-                    try:
-                        chat_root_present = context.driver.execute_script(
-                            "return Boolean(document.querySelector("
-                            "'#chatContainer, #mls_chatconsole, .chat_resizable_wrp'));"
+        context.logger.info(
+            "Starting continuous public-room and chat detection; total budget=180 seconds"
+        )
+        while time.monotonic() < deadline:
+            try:
+                if selected is None:
+                    candidates = platform.find_public_room_candidates(context)
+                    result["public_room_candidates"] = candidates
+                    if preferred:
+                        selected = next(
+                            (item for item in candidates if item.get("href") == preferred),
+                            None,
                         )
-                    except WebDriverException:
-                        chat_root_present = False
-                    if chat_root_present:
+                        if selected:
+                            context.logger.info(
+                                "Configured public room detected: %s", preferred
+                            )
+                            platform.open_selected_public_room(context, selected)
+                            result["room_navigation_url"] = context.driver.current_url
+
+                if selected is not None:
+                    current_url = context.driver.current_url
+                    if not platform.is_allowed_public_room_url(current_url):
+                        result["room_inspection"] = {
+                            "status": "stopped_on_non_public_or_restricted_route",
+                            "url": current_url,
+                            "chat_ui": None,
+                        }
+                        context.logger.warning(
+                            "Stopped: destination is not an allowed public-room URL"
+                        )
                         break
-                    time.sleep(0.25)
-                chat = platform.inspect_chat_interface(context)
-                self._print_chat_summary(chat)
-                result["room_inspection"] = {
-                    "status": "inspected",
-                    "url": current_url,
-                    "chat_ui": chat,
-                    "message_contents_read": False,
-                    "messages_sent": 0,
-                }
-                if context.diagnostics:
-                    context.diagnostics.capture_screenshot(context, "selected_public_room_chat")
-        elif preferred:
+
+                    chat = platform.inspect_chat_interface(context)
+                    if chat.get("chat_root_found"):
+                        self._print_chat_summary(chat)
+                        result["room_inspection"] = {
+                            "status": "inspected",
+                            "url": current_url,
+                            "chat_ui": chat,
+                            "message_contents_read": False,
+                            "messages_sent": 0,
+                        }
+                        if context.diagnostics:
+                            context.diagnostics.capture_screenshot(
+                                context, "selected_public_room_chat"
+                            )
+                        break
+            except WebDriverException as exc:
+                context.logger.debug(
+                    "Transient browser error during detection: %s", type(exc).__name__
+                )
+
+            time.sleep(0.5)
+
+        if selected is None:
             result["room_inspection"] = {
-                "status": "configured_room_not_found_in_visible_candidates",
-                "configured_url": preferred,
+                "status": "configured_room_not_found_within_180_seconds"
+                if preferred else "skipped_no_preferred_room_configured",
+                "configured_url": preferred or None,
                 "chat_ui": None,
             }
             context.logger.warning(
-                "Configured room URL was not among visible public candidates; no substitute selected"
+                "Configured public room was not detected within the three-minute budget"
             )
-        else:
+        elif "room_inspection" not in result:
             result["room_inspection"] = {
-                "status": "skipped_no_preferred_room_configured",
-                "chat_ui": None,
+                "status": "chat_ui_not_detected_within_180_seconds",
+                "url": context.driver.current_url,
+                "chat_ui": platform.inspect_chat_interface(context),
+                "message_contents_read": False,
+                "messages_sent": 0,
             }
-            context.logger.info("No preferred room configured; candidate discovery only")
+            context.logger.warning(
+                "Public room opened, but chat UI was not detected within the shared budget"
+            )
 
+        result["detection_budget_seconds"] = 180
+        result["detection_elapsed_seconds"] = round(
+            180.0 - max(0.0, deadline - time.monotonic()), 2
+        )
         context.logger.info(
             "Inspection: title=%r url=%s links=%d controls=%d room_candidates=%d",
             result.get("title", ""),
@@ -134,7 +154,7 @@ class InspectInterfaceScenario:
             len(candidates),
         )
         context.logger.info(
-            "Inspection result:\n%s",
+            "Inspection result:\\n%s",
             json.dumps(result, ensure_ascii=False, indent=2),
         )
         return result
