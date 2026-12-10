@@ -15,7 +15,10 @@ class InspectInterfaceScenario:
         driver = context.driver
         budget = float(timeout or context.config.inspection.dynamic_wait)
         deadline = time.monotonic() + budget
-        context.logger.info("Waiting up to %.1f seconds for document readiness (%s)", budget, phase)
+        context.logger.info(
+            "[WAIT] Waiting up to %.1f seconds for page readiness (%s)",
+            budget, phase,
+        )
 
         while time.monotonic() < deadline:
             try:
@@ -24,14 +27,18 @@ class InspectInterfaceScenario:
                 )
                 if state and state.get("body") and state.get("ready") in {"interactive", "complete"}:
                     context.logger.info(
-                        "Document ready: state=%s (%s)", state.get("ready"), phase
+                        "[PAGE] Ready: state=%s phase=%s",
+                        state.get("ready"), phase,
                     )
                     return
             except WebDriverException:
                 pass
             time.sleep(0.25)
 
-        context.logger.warning("Document readiness budget expired (%s); inspecting current DOM", phase)
+        context.logger.warning(
+            "[PAGE] Readiness timeout (%s); inspecting the DOM currently available",
+            phase,
+        )
 
     @staticmethod
     def _print_chat_summary(chat: dict) -> None:
@@ -58,11 +65,21 @@ class InspectInterfaceScenario:
 
         # Each phase has its own clock. In particular, room navigation receives
         # the full room_load_timeout AFTER the selected card has been clicked.
+        context.logger.info("[STEP 1/5] Waiting for the selected landing page")
         self._wait_for_document(
             context, "landing page", timeout=landing_timeout
         )
 
+        context.logger.info("[STEP 2/5] Checking the site-entry Continue control")
         continue_clicked = platform.click_continue_interstitial(context)
+        if continue_clicked:
+            context.logger.info(
+                "[NAVIGATION] Continue clicked; waiting for the public site content"
+            )
+        else:
+            context.logger.info(
+                "[NAVIGATION] Continue is not visible yet; discovery will keep checking"
+            )
         platform.accept_cookie_consent(context)
         time.sleep(1.0)
 
@@ -92,13 +109,18 @@ class InspectInterfaceScenario:
             result = platform.inspect_public_page(context)
 
         context.logger.info(
-            "Starting public-room discovery: budget=%s seconds; "
-            "room-load budget after click=%s seconds",
-            discovery_timeout, room_load_timeout,
+            "[STEP 3/5] Discovering the configured public room: target=%s budget=%s s",
+            preferred or "not configured", discovery_timeout,
+        )
+        context.logger.info(
+            "[DEBUG] Room-load budget after room click: %s s",
+            room_load_timeout,
         )
         discovery_started = time.monotonic()
         discovery_deadline = discovery_started + discovery_timeout
         room_started = None
+        last_discovery_status = 0.0
+        last_candidate_count = -1
 
         while selected is None and time.monotonic() < discovery_deadline:
             try:
@@ -110,7 +132,7 @@ class InspectInterfaceScenario:
                         candidates = []
                         printed_candidates = False
                         context.logger.info(
-                            "Continue was clicked; refreshing room discovery against the entered site"
+                            "[NAVIGATION] Continue clicked; refreshing discovery on the entered site"
                         )
                         if context.diagnostics:
                             context.diagnostics.capture_screenshot(
@@ -135,22 +157,41 @@ class InspectInterfaceScenario:
                     )
                     if selected:
                         context.logger.info(
-                            "Configured public room detected: %s", preferred
+                            "[NAVIGATION] Configured public room found: %s", preferred
                         )
                         platform.open_selected_public_room(context, selected)
                         room_started = time.monotonic()
                         result["room_navigation_url"] = preferred
                         context.logger.info(
-                            "Room navigation dispatched; starting a fresh %s-second "
-                            "room-load/chat-detection budget",
+                            "[NAVIGATION] Room click dispatched; starting %s-second "
+                            "room-load and chat-detection timer",
                             room_load_timeout,
                         )
                         break
             except WebDriverException as exc:
                 context.logger.debug(
-                    "Transient browser error during room discovery: %s",
+                    "[DEBUG] Transient browser error during room discovery: %s",
                     type(exc).__name__,
                 )
+
+            now = time.monotonic()
+            if now - last_discovery_status >= 10.0:
+                if len(candidates) != last_candidate_count:
+                    context.logger.info(
+                        "[DISCOVERY] Still scanning: visible_public_room_candidates=%d "
+                        "elapsed=%.1f/%s s url=%s",
+                        len(candidates), now - discovery_started,
+                        discovery_timeout, context.driver.current_url,
+                    )
+                    last_candidate_count = len(candidates)
+                else:
+                    context.logger.debug(
+                        "[DISCOVERY DEBUG] No matching room yet: candidates=%d "
+                        "elapsed=%.1f/%s s url=%s",
+                        len(candidates), now - discovery_started,
+                        discovery_timeout, context.driver.current_url,
+                    )
+                last_discovery_status = now
 
             time.sleep(0.5)
 
@@ -165,10 +206,13 @@ class InspectInterfaceScenario:
                 "chat_ui": None,
             }
             context.logger.warning(
-                "Configured public room was not detected within %s seconds",
+                "[DISCOVERY] Configured public room was not detected within %s seconds",
                 discovery_timeout,
             )
         else:
+            context.logger.info(
+                "[STEP 4/5] Waiting for the public room and its chat interface"
+            )
             room_deadline = room_started + room_load_timeout
             base_url = str(getattr(platform, "base_url", "")).rstrip("/")
             last_status_log = 0.0
@@ -190,7 +234,7 @@ class InspectInterfaceScenario:
                             "chat_ui": None,
                         }
                         context.logger.warning(
-                            "Stopped: room navigation left the allowed public-room route"
+                            "[NAVIGATION] Stopped: room navigation left the allowed public-room route"
                         )
                         break
                     else:
@@ -217,7 +261,7 @@ class InspectInterfaceScenario:
                         if now - last_chat_toggle >= 8.0:
                             if platform.open_public_chat_panel(context):
                                 context.logger.info(
-                                    "Public Chat panel opened; checking its structure again"
+                                    "[CHAT] Public Chat panel opened; checking its structure again"
                                 )
                                 time.sleep(1.0)
                             last_chat_toggle = now
@@ -240,8 +284,8 @@ class InspectInterfaceScenario:
                             page_state = {"ready_state": "navigation_in_progress"}
                         elapsed = now - room_started
                         context.logger.info(
-                            "Room still loading/being inspected: elapsed=%.1fs/%ss "
-                            "url=%s ready_state=%s body=%s links=%s images=%s",
+                            "[ROOM LOAD] elapsed=%.1fs/%ss url=%s ready_state=%s "
+                            "body=%s links=%s images=%s",
                             elapsed, room_load_timeout, context.driver.current_url,
                             page_state.get("ready_state"),
                             page_state.get("body_present"),
@@ -251,7 +295,7 @@ class InspectInterfaceScenario:
                         last_status_log = now
                 except WebDriverException as exc:
                     context.logger.debug(
-                        "Transient browser error during room load/chat detection: %s",
+                        "[DEBUG] Transient browser error during room load/chat detection: %s",
                         type(exc).__name__,
                     )
 
@@ -263,14 +307,14 @@ class InspectInterfaceScenario:
                 if final_url.rstrip("/") == base_url:
                     status = "room_navigation_not_completed_within_timeout"
                     context.logger.warning(
-                        "Room URL was not reached within the %s-second room-load budget",
+                        "[NAVIGATION] Room URL was not reached within the %s-second budget",
                         room_load_timeout,
                     )
                 else:
                     status = "chat_ui_not_detected_within_room_load_timeout"
                     context.logger.warning(
-                        "Room route was reached, but public chat UI was not detected "
-                        "within the %s-second room-load budget",
+                        "[CHAT] Room loaded, but public chat UI was not detected "
+                        "within the %s-second budget",
                         room_load_timeout,
                     )
                 result["room_inspection"] = {
@@ -288,7 +332,7 @@ class InspectInterfaceScenario:
             round(time.monotonic() - room_started, 2) if room_started else 0.0
         )
         context.logger.info(
-            "Inspection: title=%r url=%s links=%d controls=%d room_candidates=%d",
+            "[STEP 5/5] Inspection complete: title=%r url=%s links=%d controls=%d room_candidates=%d",
             result.get("title", ""),
             context.driver.current_url,
             len(result.get("links", [])),
