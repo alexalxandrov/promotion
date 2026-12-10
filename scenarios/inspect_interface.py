@@ -75,14 +75,10 @@ class InspectInterfaceScenario:
             if configured_preferred and hasattr(platform, "adapt_preferred_room_url")
             else configured_preferred
         )
-        if preferred and hasattr(platform, "adapt_preferred_room_url"):
-            mapped_preferred = platform.adapt_preferred_room_url(preferred)
-            if mapped_preferred != preferred:
-                context.logger.info(
-                    "Mapped configured room path to selected mirror: %s",
-                    mapped_preferred,
-                )
-                preferred = mapped_preferred
+        if preferred != configured_preferred:
+            context.logger.info(
+                "Mapped configured room path to selected mirror: %s", preferred
+            )
         selected = None
 
         if context.diagnostics:
