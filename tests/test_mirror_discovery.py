@@ -11,6 +11,8 @@ from core.mirror_discovery import (
     MirrorRegistry,
     _icmp_ping,
     _resolve_public_host,
+    _is_bongacams_candidate,
+    _is_ukrainian_domain,
 )
 
 
@@ -51,6 +53,57 @@ class MirrorRegistryTests(unittest.TestCase):
             self.assertAlmostEqual(summary[0]["icmp_ping_ms"], 16.8)
             self.assertEqual(summary[0]["latency_source"], "icmp_ping")
             self.assertEqual(candidates[0]["search_engine_count"], 1)
+
+
+    def test_ukrainian_mirror_domains_are_excluded(self) -> None:
+        self.assertTrue(_is_ukrainian_domain("bongacams.ua"))
+        self.assertTrue(_is_ukrainian_domain("mirror.bongacams.xn--j1amh"))
+        self.assertFalse(_is_bongacams_candidate("bongacams.ua"))
+        self.assertFalse(_is_bongacams_candidate("mirror.bongacams.xn--j1amh"))
+
+    def test_registry_is_capped_at_twenty_mirrors(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            registry = MirrorRegistry(Path(temporary) / "mirrors.sqlite3")
+            for index in range(25):
+                registry.record_discovery(
+                    domain=f"bongacams{index}.com",
+                    source_type="search_engine:bing",
+                    source_url="https://www.bing.com/",
+                )
+            self.assertEqual(registry.mirror_count(), 20)
+            self.assertEqual(len(registry.candidate_domains(100)), 20)
+
+    def test_unhealthy_cleanup_stops_at_ten_mirrors(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            registry = MirrorRegistry(Path(temporary) / "mirrors.sqlite3")
+            domains = [f"bongacams{index}.com" for index in range(15)]
+            for domain in domains:
+                registry.record_discovery(
+                    domain=domain,
+                    source_type="search_engine:bing",
+                    source_url="https://www.bing.com/",
+                )
+            removed, remaining = registry.remove_unhealthy_to_floor(
+                domains[:8], minimum_count=10
+            )
+            self.assertEqual(len(removed), 5)
+            self.assertEqual(remaining, 10)
+            self.assertEqual(registry.mirror_count(), 10)
+
+    def test_primary_domain_is_not_counted_as_a_mirror(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            registry = MirrorRegistry(Path(temporary) / "mirrors.sqlite3")
+            registry.record_discovery(
+                "bongacams.com", "configured_primary", "https://bongacams.com/"
+            )
+            registry.record_discovery(
+                "bongacams4.com", "search_engine:bing", "https://www.bing.com/"
+            )
+            self.assertEqual(registry.mirror_count(), 1)
+            self.assertEqual(
+                [item["domain"] for item in registry.candidate_domains(20)],
+                ["bongacams4.com"],
+            )
 
 
 class PublicDnsGuardTests(unittest.TestCase):
