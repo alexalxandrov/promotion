@@ -25,7 +25,10 @@ from urllib.request import (
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_DATABASE = ROOT_DIR / "data" / "mirrors.sqlite3"
-DEFAULT_OFFICIAL_SOURCES = ["https://bongacash.com/news?page=3"]
+DEFAULT_OFFICIAL_SOURCES = [
+    "https://bongacash.com/news",
+    "https://bongacash.com/news?page=3",
+]
 DEFAULT_SEARCH_QUERIES = [
     '"BongaCams" mirror domain',
     '"BongaCams" new domain Russia',
