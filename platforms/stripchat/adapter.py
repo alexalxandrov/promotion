@@ -887,7 +887,7 @@ class StripchatAdapter(PlatformAdapter):
         }
 
     def activate_public_video_control(self, context) -> dict:
-        """Click only an explicit Play/Live control inside the visible public player."""
+        """Click an explicit Play/Live control in a verified public video player."""
         script = r"""
         const visible = (el) => {
           const r = el.getBoundingClientRect();
@@ -895,6 +895,7 @@ class StripchatAdapter(PlatformAdapter):
           return r.width > 0 && r.height > 0 && s.display !== 'none' &&
             s.visibility !== 'hidden' && Number(s.opacity) !== 0;
         };
+        const excludedChat = '.model-chat-container, .model-chat-public, [class*="chat" i]';
         const roots = new Set();
         const rootSelector = [
           '[class*="player" i]', '[id*="player" i]',
@@ -903,34 +904,75 @@ class StripchatAdapter(PlatformAdapter):
         ].join(',');
         for (const root of Array.from(document.querySelectorAll(rootSelector)).slice(0, 80)) {
           const r = root.getBoundingClientRect();
-          if (visible(root) && r.width >= 120 && r.height >= 80 &&
-              !root.closest('.model-chat-container, .model-chat-public, [class*="chat" i]')) {
+          const containsVideo = root.matches('video') || Boolean(root.querySelector('video'));
+          if (containsVideo && visible(root) && r.width >= 120 && r.height >= 80 &&
+              !root.closest(excludedChat)) {
             roots.add(root);
           }
         }
-        for (const video of document.querySelectorAll('video')) {
-          for (let node = video, depth = 0; node && depth < 5; node = node.parentElement, depth++) {
-            if (visible(node) && !node.closest(
-              '.model-chat-container, .model-chat-public, [class*="chat" i]'
-            )) roots.add(node);
+        const accepted = /^(play|play video|resume|resume video|watch live|view live|live)$/i;
+        const labelsFor = (el) => Array.from(new Set([
+          el.innerText || '', el.textContent || '',
+          el.getAttribute('aria-label') || '', el.getAttribute('title') || ''
+        ].map(value => String(value).replace(/\s+/g, ' ').trim()).filter(Boolean)));
+
+        // Stripchat renders its central LIVE/play overlay as a div in this
+        // dedicated player-controls layer, not as a button or role=button.
+        // Only accept that exact layer when it has an explicit Play/Live label
+        // and belongs to a visible container that also contains a video element.
+        const liveOverlaySelector = '.player-controls-layers__layer--toggle';
+        let visibleLiveOverlayCount = 0;
+        let unlabeledLiveOverlayCount = 0;
+        for (const root of roots) {
+          const overlays = [];
+          if (root.matches(liveOverlaySelector)) overlays.push(root);
+          overlays.push(...root.querySelectorAll(liveOverlaySelector));
+          for (const el of overlays) {
+            if (!visible(el) || el.getAttribute('aria-disabled') === 'true') continue;
+            visibleLiveOverlayCount += 1;
+            const label = labelsFor(el).find(value => accepted.test(value));
+            if (!label) {
+              unlabeledLiveOverlayCount += 1;
+              continue;
+            }
+            if (getComputedStyle(el).pointerEvents === 'none') continue;
+            el.click();
+            return {
+              clicked: true,
+              label: label,
+              control_kind: 'live_overlay',
+              player_root_count: roots.size,
+              live_overlay_count: visibleLiveOverlayCount
+            };
           }
         }
-        const accepted = /^(play|play video|resume|resume video|watch live|view live|live)$/i;
+
+        // Retain support for semantically marked controls, but never click
+        // arbitrary divs/spans just because they contain the word "Live".
         for (const root of roots) {
           const controls = Array.from(root.querySelectorAll('button, [role="button"]'));
           for (const el of controls) {
             if (!visible(el) || el.disabled || el.getAttribute('aria-disabled') === 'true') continue;
-            const label = [
-              el.innerText || '', el.getAttribute('aria-label') || '',
-              el.getAttribute('title') || ''
-            ].map(v => String(v).replace(/\s+/g, ' ').trim()).filter(Boolean);
-            const match = label.find(value => accepted.test(value));
-            if (!match) continue;
+            const label = labelsFor(el).find(value => accepted.test(value));
+            if (!label) continue;
             el.click();
-            return {clicked:true, label:match};
+            return {
+              clicked: true,
+              label: label,
+              control_kind: 'semantic_control',
+              player_root_count: roots.size,
+              live_overlay_count: visibleLiveOverlayCount
+            };
           }
         }
-        return {clicked:false, reason: roots.size ? 'play_or_live_control_not_found' : 'player_container_not_found'};
+        return {
+          clicked: false,
+          reason: roots.size
+            ? (unlabeledLiveOverlayCount ? 'live_overlay_without_explicit_label' : 'play_or_live_control_not_found')
+            : 'player_container_not_found',
+          player_root_count: roots.size,
+          live_overlay_count: visibleLiveOverlayCount
+        };
         """;
         try:
             raw = context.driver.execute_script(script) or {}
@@ -945,6 +987,9 @@ class StripchatAdapter(PlatformAdapter):
         return {
             "clicked": bool(raw.get("clicked")),
             "label": str(raw.get("label") or "")[:80],
+            "control_kind": str(raw.get("control_kind") or "")[:40],
+            "player_root_count": int(raw.get("player_root_count") or 0),
+            "live_overlay_count": int(raw.get("live_overlay_count") or 0),
             "status": "clicked" if raw.get("clicked") else str(raw.get("reason") or "control_not_found"),
         }
 

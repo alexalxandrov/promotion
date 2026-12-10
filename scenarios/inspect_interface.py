@@ -467,16 +467,21 @@ class InspectInterfaceScenario:
                                             getattr(inspection, "video_control_wait_seconds", 6.0)
                                         )
                                         context.logger.info(
-                                            "[VIDEO] Clicked explicit player control %r; waiting for decoded frame",
+                                            "[VIDEO] Clicked explicit player control %r (kind=%s player_roots=%s live_overlays=%s); waiting for decoded frame",
                                             control.get("label"),
+                                            control.get("control_kind") or "semantic_control",
+                                            control.get("player_root_count", 0),
+                                            control.get("live_overlay_count", 0),
                                         )
                                     else:
                                         skip_current_room = True
                                         skip_reason = "video_missing_no_play_live_control"
                                         context.logger.info(
-                                            "[ROOM FILTER] No video or explicit Play/Live control %.1fs after document readiness (%s); skipping room",
+                                            "[ROOM FILTER] No video or explicit Play/Live control %.1fs after document readiness (%s; player_roots=%s live_overlays=%s); skipping room",
                                             elapsed_in_room,
                                             control.get("status") or "not_found",
+                                            control.get("player_root_count", 0),
+                                            control.get("live_overlay_count", 0),
                                         )
                                         break
                                 elif (
