@@ -310,12 +310,15 @@ class InspectInterfaceScenario:
             )
             room_inspected = False
             last_known_url = str(result.get("room_navigation_url") or last_known_url)
+
+            # Each untried mirror receives a complete room-load budget. Retry is
+            # finite because the adapter records every attempted mirror host.
             while not room_inspected and "room_inspection" not in result and not browser_session_lost:
-                    room_deadline = time.monotonic() + room_load_timeout
-                base_url = str(getattr(platform, "base_url", "")).rstrip("/")
+                room_deadline = time.monotonic() + room_load_timeout
                 last_status_log = 0.0
                 last_chat_toggle = 0.0
-                    while time.monotonic() < room_deadline:
+
+                while time.monotonic() < room_deadline:
                     try:
                         if platform.handle_page_keyword_match(context):
                             self._wait_for_document(
@@ -323,12 +326,11 @@ class InspectInterfaceScenario:
                                 timeout=min(room_load_timeout, 10),
                             )
                             continue
+
                         current_url = context.driver.current_url
                         last_known_url = current_url
-                        normalized_url = current_url.rstrip("/")
 
                         # A regional host may briefly redirect through its site root.
-                        # Wait there instead of misclassifying it as a restricted route.
                         if platform.is_allowed_public_landing_url(current_url):
                             pass
                         elif not platform.is_allowed_public_room_url(current_url):
@@ -373,8 +375,7 @@ class InspectInterfaceScenario:
                                 break
 
                             now = time.monotonic()
-                            # Public chat may be behind a collapsed Chat tab. Retry
-                            # occasionally because the control can appear after rendering.
+                            # Public chat may be behind a collapsed Chat tab.
                             if now - last_chat_toggle >= 8.0:
                                 if platform.open_public_chat_panel(context):
                                     context.logger.info(
@@ -432,72 +433,71 @@ class InspectInterfaceScenario:
 
                     time.sleep(0.5)
 
-                if not room_inspected and "room_inspection" not in result and not browser_session_lost:
-                    try:
-                        final_url = context.driver.current_url
-                        last_known_url = final_url
-                    except InvalidSessionIdException:
-                        browser_session_lost = True
-                        break
+                if room_inspected or "room_inspection" in result or browser_session_lost:
+                    break
 
-                    if platform.has_manual_gate(context):
-                        result["room_inspection"] = {
-                            "status": "manual_protective_gate_detected",
-                            "url": final_url,
-                            "chat_ui": None,
-                            "manual_action_required": True,
-                            "message_contents_read": False,
-                            "messages_sent": 0,
-                        }
-                        context.logger.warning(
-                            "[SAFETY] Stopped mirror retry: the page requires manual review "
-                            "or a protective verification step"
-                        )
-                        break
+                try:
+                    final_url = context.driver.current_url
+                    last_known_url = final_url
+                except InvalidSessionIdException:
+                    browser_session_lost = True
+                    break
 
-                    if (
-                        platform.is_allowed_public_room_url(final_url)
-                        and platform.switch_to_next_mirror_for_chat_retry(context)
-                    ):
-                        context.logger.info(
-                            "[MIRROR] Chat UI was not detected; retrying the same public room "
-                            "on the next untried mirror"
-                        )
-                        self._wait_for_document(
-                            context, "public room after chat-UI mirror retry",
-                            timeout=min(room_load_timeout, 10),
-                        )
-                        continue
-
-                if not room_inspected and "room_inspection" not in result and not browser_session_lost:
-                    try:
-                        final_url = context.driver.current_url
-                        last_known_url = final_url
-                        final_chat = platform.inspect_chat_interface(context)
-                    except InvalidSessionIdException:
-                        browser_session_lost = True
-                        final_url = last_known_url
-                        final_chat = None
-                    if platform.is_allowed_public_landing_url(final_url):
-                        status = "room_navigation_not_completed_within_timeout"
-                        context.logger.warning(
-                            "[NAVIGATION] Room URL was not reached within the %s-second budget",
-                            room_load_timeout,
-                        )
-                    else:
-                        status = "chat_ui_not_detected_within_room_load_timeout"
-                        context.logger.warning(
-                            "[CHAT] Room loaded, but public chat UI was not detected "
-                            "within the %s-second budget",
-                            room_load_timeout,
-                        )
+                # Never rotate mirrors to get around CAPTCHA, age, login, or
+                # other protective gates. Those require an operator's action.
+                if platform.has_manual_gate(context):
                     result["room_inspection"] = {
-                        "status": status,
+                        "status": "manual_protective_gate_detected",
                         "url": final_url,
-                        "chat_ui": final_chat,
+                        "chat_ui": None,
+                        "manual_action_required": True,
                         "message_contents_read": False,
                         "messages_sent": 0,
                     }
+                    context.logger.warning(
+                        "[SAFETY] Stopped mirror retry: the page requires manual review "
+                        "or a protective verification step"
+                    )
+                    break
+
+                if (
+                    platform.is_allowed_public_room_url(final_url)
+                    and platform.switch_to_next_mirror_for_chat_retry(context)
+                ):
+                    context.logger.info(
+                        "[MIRROR] Chat UI was not detected; retrying the same public room "
+                        "on the next untried mirror"
+                    )
+                    self._wait_for_document(
+                        context, "public room after chat-UI mirror retry",
+                        timeout=min(room_load_timeout, 10),
+                    )
+                    continue
+
+                try:
+                    final_chat = platform.inspect_chat_interface(context)
+                except InvalidSessionIdException:
+                    browser_session_lost = True
+                    final_url = last_known_url
+                    final_chat = None
+                if platform.is_allowed_public_landing_url(final_url):
+                    status = "room_navigation_not_completed_within_timeout"
+                    context.logger.warning(
+                        "[NAVIGATION] Room URL was not reached within the %s-second budget",
+                        room_load_timeout,
+                    )
+                else:
+                    status = "chat_ui_not_detected_on_available_mirrors"
+                    context.logger.warning(
+                        "[CHAT] Public chat UI was not detected; no untried eligible mirror remains"
+                    )
+                result["room_inspection"] = {
+                    "status": status,
+                    "url": final_url,
+                    "chat_ui": final_chat,
+                    "message_contents_read": False,
+                    "messages_sent": 0,
+                }
 
         result["landing_page_budget_seconds"] = landing_timeout
         result["room_discovery_budget_seconds"] = discovery_timeout
