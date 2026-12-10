@@ -7,7 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from collectors.diagnostics import DiagnosticsCollector
-from core.config import DiagnosticsConfig
+from core.config import DiagnosticsConfig, load_config
 
 
 class DiagnosticsPublicationPolicyTests(unittest.TestCase):
@@ -40,6 +40,9 @@ class DiagnosticsPublicationPolicyTests(unittest.TestCase):
             DiagnosticsCollector._safe_stage("../room 01/player"),
             "room-01-player",
         )
+
+    def test_publication_is_disabled_in_project_settings(self):
+        self.assertFalse(load_config().diagnostics.publish_player_diagnostics)
 
     def test_publication_is_disabled_by_default_in_dataclass(self):
         self.assertFalse(DiagnosticsConfig().publish_player_diagnostics)
