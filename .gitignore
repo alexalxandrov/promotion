@@ -13,4 +13,6 @@ venv/
 htmlcov/
 logs/*
 !logs/.gitkeep
+diagnostics/runs/
+diagnostics/private/
 .DS_Store
