@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import unittest
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import ANY, Mock
 
 from platforms.bongacams.adapter import BongaCamsAdapter
 
@@ -88,7 +88,7 @@ class PageKeywordMirrorSwitchTests(unittest.TestCase):
             self.adapter.handle_page_keyword_match(self._context())
         )
         self.adapter._switch_to_next_mirror.assert_called_once_with(
-            unittest.mock.ANY, "room offline"
+            ANY, "room offline"
         )
 
     def test_any_configured_phrase_can_trigger(self) -> None:
