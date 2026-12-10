@@ -19,4 +19,5 @@ platforms:
         - '"BongaCams" new domain Russia'
         - 'site:bongacash.com "BongaCams" domain'
       official_sources:
+        - https://bongacash.com/news
         - https://bongacash.com/news?page=3
