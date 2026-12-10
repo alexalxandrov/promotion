@@ -910,18 +910,6 @@ class StripchatAdapter(PlatformAdapter):
             roots.add(root);
           }
         }
-        for (const video of document.querySelectorAll('video')) {
-          for (let node = video, depth = 0; node && depth < 8; node = node.parentElement, depth++) {
-            if (
-              node !== document.body && node !== document.documentElement &&
-              visible(node) && !node.closest(excludedChat)
-            ) {
-              const r = node.getBoundingClientRect();
-              if (r.width >= 120 && r.height >= 80) roots.add(node);
-            }
-          }
-        }
-
         const accepted = /^(play|play video|resume|resume video|watch live|view live|live)$/i;
         const labelsFor = (el) => Array.from(new Set([
           el.innerText || '', el.textContent || '',
