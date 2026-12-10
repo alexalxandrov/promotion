@@ -55,7 +55,7 @@ Screenshots, raw inspection data, logs, browser-console entries, and the mirror 
 
 The mirror discovery module uses only the Python standard library; no additional package is required.
 
-On Parrot OS, install chromium, chromium-driver and git using apt, then verify browser and driver versions.
+On Parrot OS, install chromium, chromium-driver, git, and `iputils-ping` using apt, then verify browser and driver versions. The script falls back to TCP/443 timing if the `ping` executable is unavailable or ICMP replies are filtered.
 
 ## Run
 
@@ -69,7 +69,8 @@ The mirror settings are under `platforms.bongacams.mirror_discovery` in `config/
 - `request_timeout`: timeout per direct HTTP request.
 - `search_engines` and `search_queries`: sources checked at each run (Yandex, DuckDuckGo, and Bing are configured by default).
 - `official_sources`: BongaCash pages used to identify operator-mentioned domains.
-- `max_candidates` and `max_probe_candidates`: bounds on stored candidates and live latency checks.
+- `max_candidates`: number of recent domains shown in the run summary; every discovered domain and source is still saved.
+- `max_probe_candidates`: maximum number of mirror candidates actively pinged/probed on each run; fresh search results are checked before older saved candidates.
 - `max_latency_ms`: maximum acceptable network latency for automatic host selection (default 1500 ms). The fastest reachable branded host below the threshold is selected. If every valid host is slower, the fastest valid host is selected and reported as degraded.
 - `ping_timeout_seconds`: per-host ICMP timeout before TCP/443 fallback (default 1.5 seconds).
 
