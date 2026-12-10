@@ -313,6 +313,29 @@ class PublicChatMessageTests(unittest.TestCase):
 
 
 class PublicRoomNavigationFallbackTests(unittest.TestCase):
+    def test_reopens_configured_official_listing_without_browser_history(self):
+        adapter = StripchatAdapter()
+        adapter.base_url = "https://stripchat.com/"
+        adapter.allowed_hosts = {"stripchat.com"}
+        driver = SimpleNamespace(get=Mock(), current_url="https://stripchat.com/")
+        context = SimpleNamespace(driver=driver, logger=Mock())
+
+        adapter.open_public_landing(context)
+
+        driver.get.assert_called_once_with("https://stripchat.com/")
+
+    def test_rejects_a_non_official_listing_url(self):
+        adapter = StripchatAdapter()
+        adapter.base_url = "https://stripchat.example/"
+        adapter.allowed_hosts = {"stripchat.com"}
+        driver = SimpleNamespace(get=Mock(), current_url="https://stripchat.com/")
+        context = SimpleNamespace(driver=driver, logger=Mock())
+
+        with self.assertRaises(PermissionError):
+            adapter.open_public_landing(context)
+
+        driver.get.assert_not_called()
+
     def test_uses_direct_official_url_when_listing_card_is_missing(self):
         adapter = StripchatAdapter()
         adapter.allowed_hosts = {"stripchat.com"}
