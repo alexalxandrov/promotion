@@ -9,6 +9,7 @@ The first implementation stage provides:
 - `main.py` as the only application entry point and orchestrator starter;
 - YAML-based runtime configuration;
 - Selenium WebDriver lifecycle management;
+- automatic detection of Chrome/Chromium binaries and a local `chromedriver`;
 - a registry for platform adapters and scenarios;
 - a BongaCams adapter limited to the public landing page;
 - an inspection scenario that records page title, URL, public links and visible form controls.
@@ -18,10 +19,24 @@ This initial build does **not** log in, register accounts, enter rooms, send mes
 ## Requirements
 
 - Python 3.10+
-- Google Chrome or Mozilla Firefox
+- Google Chrome or Chromium, or Mozilla Firefox
 - A network connection to the configured public website
 
-Selenium Manager normally resolves the matching browser driver automatically. If your environment blocks driver downloads, install a compatible driver using your distribution's package manager.
+For Chrome/Chromium, Selenium Manager can resolve a driver automatically when downloads are available. On Parrot OS, using the distribution's matching Chromium and ChromeDriver packages is usually more predictable:
+
+```bash
+sudo apt update
+sudo apt install chromium chromium-driver
+```
+
+Check that both commands are available and report compatible versions:
+
+```bash
+chromium --version
+chromedriver --version
+```
+
+The application automatically searches PATH for common Chrome/Chromium binary names and for `chromedriver`. Optional absolute-path overrides are available as `runtime.browser_binary` and `runtime.driver_path` in `config/settings.yaml`.
 
 ## Install
 
@@ -47,6 +62,7 @@ Default settings:
 - scenario: `inspect`
 - browser: `chrome`
 - headless: `false`
+- browser_binary / driver_path: `null` (automatic detection)
 
 Change these values in `config/settings.yaml`. Platform URLs and enablement are defined in `config/platforms.yaml`.
 
