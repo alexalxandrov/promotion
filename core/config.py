@@ -33,13 +33,13 @@ class InspectionConfig:
     max_links: int
     max_controls: int
     save_screenshot: bool
-    dynamic_wait: int = 25
+    dynamic_wait: int = 60
     max_room_candidates: int = 60
     allow_single_room_open: bool = True
     preferred_room_url: str | None = None
-    landing_page_timeout: int = 180
-    room_discovery_timeout: int = 180
-    room_load_timeout: int = 300
+    landing_page_timeout: int = 60
+    room_discovery_timeout: int = 60
+    room_load_timeout: int = 60
 
 
 @dataclass(frozen=True)
