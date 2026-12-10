@@ -29,6 +29,7 @@ class Orchestrator:
             diagnostics=diagnostics,
         )
 
+        completed = False
         try:
             diagnostics.start()
             self.logger.info(
@@ -39,6 +40,7 @@ class Orchestrator:
             platform.initialize(context)
             result = scenario.execute(context, platform)
             self.logger.info("Scenario completed")
+            completed = True
 
             report_info = diagnostics.finish(context, result=result)
             if report_info:
@@ -48,4 +50,15 @@ class Orchestrator:
             diagnostics.finish(context, error=exc)
             raise
         finally:
+            if completed and runtime.manual_review_pause:
+                try:
+                    print(
+                        "\\nInspection finished. The browser is still open "
+                        "for visual review. Press Enter to close it."
+                    )
+                    input()
+                except EOFError:
+                    self.logger.warning(
+                        "No interactive terminal available; closing browser automatically"
+                    )
             self.browser_manager.close()
