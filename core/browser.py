@@ -22,7 +22,6 @@ class BrowserManager:
 
     @staticmethod
     def _find_chromium_binary() -> str | None:
-        """Find Chrome or Chromium on PATH; Selenium Manager handles other locations."""
         for name in (
             "google-chrome",
             "google-chrome-stable",
@@ -37,6 +36,7 @@ class BrowserManager:
 
     def _start_chrome(self) -> WebDriver:
         options = ChromeOptions()
+        options.page_load_strategy = self.config.page_load_strategy
         if self.config.headless:
             options.add_argument("--headless=new")
         options.add_argument("--window-size=1440,1000")
@@ -71,9 +71,7 @@ class BrowserManager:
             raise RuntimeError(
                 "Selenium could not obtain ChromeDriver. On Parrot OS, install "
                 "the browser and its matching driver with: "
-                "'sudo apt update && sudo apt install chromium chromium-driver'. "
-                "Then verify them with 'chromium --version' and "
-                "'chromedriver --version'."
+                "'sudo apt update && sudo apt install chromium chromium-driver'."
             ) from exc
 
     def start(self) -> WebDriver:
@@ -84,6 +82,7 @@ class BrowserManager:
             driver = self._start_chrome()
         else:
             options = FirefoxOptions()
+            options.page_load_strategy = self.config.page_load_strategy
             if self.config.headless:
                 options.add_argument("-headless")
             driver = webdriver.Firefox(options=options)
@@ -91,7 +90,11 @@ class BrowserManager:
         driver.set_page_load_timeout(self.config.page_load_timeout)
         driver.implicitly_wait(self.config.implicit_wait)
         self.driver = driver
-        self.logger.info("Browser started: %s", self.config.browser)
+        self.logger.info(
+            "Browser started: %s (page_load_strategy=%s)",
+            self.config.browser,
+            self.config.page_load_strategy,
+        )
         return driver
 
     def close(self) -> None:
