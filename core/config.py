@@ -39,7 +39,7 @@ class InspectionConfig:
 @dataclass(frozen=True)
 class DiagnosticsConfig:
     enabled: bool = True
-    publish_safe_report: bool = True
+    publish_safe_report: bool = False
     retain_local_runs: int = 5
 
 
