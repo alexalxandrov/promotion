@@ -81,11 +81,14 @@ class SecurityVerificationDetectionTests(unittest.TestCase):
                 "The site's SECURITY section is currently unavailable."
             )
         )
-        self.assertFalse(
+        self.assertTrue(
             self.adapter.is_security_verification_text(
                 "Checking your browser before accessing the site"
             )
         )
+        self.assertTrue(self.adapter.is_security_verification_text("CAPTCHA required"))
+        self.assertTrue(self.adapter.is_security_verification_text("Cloudflare challenge"))
+        self.assertTrue(self.adapter.is_security_verification_text("cf_chl_rt_tk"))
 
     def test_russian_page_triggers_only_when_security_word_is_present(self) -> None:
         self.assertFalse(
