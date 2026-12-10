@@ -862,7 +862,15 @@ class BongaCamsAdapter(PlatformAdapter):
           chat_controls: controls,
           message_node_count: root.querySelectorAll(
             '[class*="message" i], [data-testid*="message" i]'
-          ).length
+          ).length,
+          login_control_visible: Array.from(document.querySelectorAll(
+            'button, a, [role="button"]'
+          )).some(el => {
+            if (!visible(el)) return false;
+            const label = (el.innerText || el.getAttribute('aria-label') ||
+              el.getAttribute('title') || '').replace(/\\s+/g, ' ').trim().toLowerCase();
+            return /^(log in|login|sign in|войти|авторизация)$/.test(label);
+          })
         };
         """;
 
@@ -886,5 +894,9 @@ class BongaCamsAdapter(PlatformAdapter):
             "visible_chat_control_count": int(raw.get("visible_chat_control_count") or 0),
             "chat_controls": raw.get("chat_controls", []),
             "message_node_count": int(raw.get("message_node_count") or 0),
+            "login_control_visible": bool(raw.get("login_control_visible")),
+            "composer_enabled": any(
+                bool(field.get("enabled")) for field in raw.get("chat_composers", [])
+            ),
             "message_contents_read": False,
         }
