@@ -7,14 +7,14 @@ A modular Selenium framework with a single, no-argument entry point.
 1. Open the repository in VS Code and press F5.
 2. At startup, the mirror discovery module searches the configured web search engines and the BongaCash affiliate announcements over a direct connection.
 3. Every discovered BongaCams-like domain and its source is saved to the local SQLite registry at `data/mirrors.sqlite3`.
-4. The inspector checks the configured primary domain. If it is unavailable, it may fall back only to an HTTPS domain explicitly mentioned by BongaCash whose returned page also contains BongaCams branding.
+4. Every run probes the primary domain and current search-result candidates (plus recent saved candidates). It measures HTTPS response latency and selects the fastest reachable page with BongaCams branding under the configured latency threshold. Mirror directories and pages without the brand are rejected.
 5. Chromium opens the selected public landing page. A configured room path is remapped to the selected host.
 6. The inspector detects visible controls and media-backed public-room link candidates.
 7. The operator reviews the page manually if a normal public landing-page prompt appears.
 8. The script prints candidate public rooms. It remains one-room-at-a-time and does not iterate through or randomly join rooms.
 9. In the selected room, the inspector detects visible chat containers, chat-related controls, and composer fields.
 
-Search-engine results are treated as unverified leads: they are stored with their sources but are not opened automatically. A branded page, HTTPS, or a search-result listing alone does not prove that a domain is operated by BongaCams.
+Search-engine results are actively used as candidate inputs on every run, not merely archived. Candidates are opened only after an HTTPS probe confirms a reachable page, BongaCams branding, and acceptable response latency. This is still not cryptographic proof of ownership: a lookalike site can copy branding. Do not enter credentials or payment data on discovered mirror domains.
 
 ## Mirror registry
 
@@ -68,7 +68,8 @@ The mirror settings are under `platforms.bongacams.mirror_discovery` in `config/
 - `request_timeout`: timeout per direct HTTP request.
 - `search_engines` and `search_queries`: sources checked at each run (Yandex, DuckDuckGo, and Bing are configured by default).
 - `official_sources`: BongaCash pages used to identify operator-mentioned domains.
-- `max_candidates` and `max_probe_candidates`: bounds on stored candidates and fallback checks.
+- `max_candidates` and `max_probe_candidates`: bounds on stored candidates and live latency checks.
+- `max_latency_ms`: maximum acceptable HTTPS response time for automatic host selection (default 2500 ms). The fastest eligible host is selected; if none pass, the configured primary URL remains the fallback.
 
 Inspection settings remain in `config/settings.yaml`, including the selected preferred room path and page/room time budgets.
 
