@@ -9,6 +9,7 @@ runtime:
   headless: false
   browser_binary: null
   driver_path: null
+  chrome_user_data_dir: "~/.local/share/promotion/chrome-profile"
   page_load_strategy: none
   manual_review_pause: true
   page_load_timeout: 60
