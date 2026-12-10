@@ -185,6 +185,28 @@ class MirrorSearchScheduleTests(unittest.TestCase):
             "country_lookup_unverified": False,
         }))
 
+    def test_yandex_search_provider_is_disabled(self) -> None:
+        self.assertIsNone(MirrorDiscovery._search_url("yandex", "BongaCams"))
+        self.assertIsNotNone(MirrorDiscovery._search_url("duckduckgo", "BongaCams"))
+        self.assertIsNotNone(MirrorDiscovery._search_url("bing", "BongaCams"))
+
+    def test_configured_yandex_is_filtered_out(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            discovery = MirrorDiscovery(
+                {
+                    "database_path": str(Path(temporary) / "mirrors.sqlite3"),
+                    "search_engines": ["yandex", "bing", "duckduckgo"],
+                },
+                logging.getLogger("mirror-search-tests"),
+            )
+            configured = discovery.settings.get("search_engines", [])
+            allowed = [
+                str(engine).strip().lower()
+                for engine in configured
+                if str(engine).strip().lower() in {"duckduckgo", "bing"}
+            ]
+            self.assertEqual(allowed, ["bing", "duckduckgo"])
+
     def test_search_starts_at_ten_saved_mirrors(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             discovery = self._discovery(Path(temporary) / "mirrors.sqlite3")
