@@ -1,0 +1,26 @@
+[
+  {
+    "level": "SEVERE",
+    "message": "https://bongacams.com/manifest.json?20240227 - Failed to load resource: the server responded with a status of 403 ()",
+    "source": "network",
+    "timestamp": 1796907096728
+  },
+  {
+    "level": "SEVERE",
+    "message": "https://bongacams.com/ - Manifest fetch from https://bongacams.com/manifest.json?20240227 failed, code 403",
+    "source": "other",
+    "timestamp": 1796907096798
+  },
+  {
+    "level": "SEVERE",
+    "message": "https://bongacams.com/manifest.json?20240227 - Failed to load resource: the server responded with a status of 403 ()",
+    "source": "network",
+    "timestamp": 1796907127164
+  },
+  {
+    "level": "SEVERE",
+    "message": "https://bongacams.com/ - Manifest fetch from https://bongacams.com/manifest.json?20240227 failed, code 403",
+    "source": "other",
+    "timestamp": 1796907127633
+  }
+]
