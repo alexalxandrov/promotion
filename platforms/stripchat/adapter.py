@@ -356,6 +356,7 @@ class StripchatAdapter(PlatformAdapter):
             visible: hasMedia && isVisible(card) && isVisible(a),
             in_navigation: Boolean(a.closest('header, nav, footer, [role="navigation"]')),
             has_media: hasMedia,
+            unlock_present: /\\bunlock\\b/i.test(String(card.innerText || '')),
             image_count: card.querySelectorAll('img, picture').length,
             video_count: card.querySelectorAll('video').length,
             width: Math.round(rect.width),
@@ -396,6 +397,7 @@ class StripchatAdapter(PlatformAdapter):
                 "href": href,
                 "image_count": int(item.get("image_count") or 0),
                 "video_count": int(item.get("video_count") or 0),
+                "unlock_present": bool(item.get("unlock_present")),
                 "width": int(item.get("width") or 0),
                 "height": int(item.get("height") or 0),
                 "card_class": str(item.get("card_class") or "")[:240],
@@ -805,6 +807,110 @@ class StripchatAdapter(PlatformAdapter):
             context.logger.info("Clicked public chat panel control: %s", outcome.get("label"))
             return True
         return False
+
+    def inspect_room_unlock(self, context) -> dict:
+        """Detect a visible Unlock offer without clicking or reading chat contents."""
+        script = r"""
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && s.display !== 'none' &&
+            s.visibility !== 'hidden' && Number(s.opacity) !== 0;
+        };
+        const controls = Array.from(document.querySelectorAll(
+          'button, [role="button"], a, [class*="unlock" i]'
+        ));
+        const found = controls.find((el) => {
+          if (!visible(el) || el.closest(
+            'header, nav, footer, [role="navigation"], ' +
+            '.model-chat-container, .model-chat-public, [class*="chat" i]'
+          )) return false;
+          const label = [
+            el.innerText || '', el.getAttribute('aria-label') || '',
+            el.getAttribute('title') || ''
+          ].join(' ').replace(/\\s+/g, ' ').trim();
+          return /^unlock(?:\\b.*)?$/i.test(label);
+        });
+        return {
+          unlock_visible: Boolean(found),
+          label: found ? String(found.innerText || found.getAttribute('aria-label') || found.getAttribute('title') || '').replace(/\\s+/g, ' ').trim().slice(0, 100) : ''
+        };
+        """;
+        try:
+            raw = context.driver.execute_script(script) or {}
+        except InvalidSessionIdException:
+            raise
+        except WebDriverException as exc:
+            return {
+                "available": False,
+                "unlock_visible": False,
+                "error_type": type(exc).__name__,
+            }
+        return {
+            "available": True,
+            "unlock_visible": bool(raw.get("unlock_visible")),
+            "label": str(raw.get("label") or "")[:100],
+        }
+
+    def activate_public_video_control(self, context) -> dict:
+        """Click only an explicit Play/Live control inside the visible public player."""
+        script = r"""
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && s.display !== 'none' &&
+            s.visibility !== 'hidden' && Number(s.opacity) !== 0;
+        };
+        const roots = new Set();
+        const rootSelector = [
+          '[class*="player" i]', '[id*="player" i]',
+          '[data-testid*="player" i]', '[class*="video" i]',
+          '[data-testid*="video" i]'
+        ].join(',');
+        for (const root of Array.from(document.querySelectorAll(rootSelector)).slice(0, 80)) {
+          const r = root.getBoundingClientRect();
+          if (visible(root) && r.width >= 120 && r.height >= 80 &&
+              !root.closest('.model-chat-container, .model-chat-public, [class*="chat" i]')) {
+            roots.add(root);
+          }
+        }
+        for (const video of document.querySelectorAll('video')) {
+          for (let node = video, depth = 0; node && depth < 5; node = node.parentElement, depth++) {
+            if (visible(node)) roots.add(node);
+          }
+        }
+        const accepted = /^(play|play video|resume|resume video|watch live|view live|live)$/i;
+        for (const root of roots) {
+          const controls = Array.from(root.querySelectorAll('button, [role="button"]'));
+          for (const el of controls) {
+            if (!visible(el) || el.disabled || el.getAttribute('aria-disabled') === 'true') continue;
+            const label = [
+              el.innerText || '', el.getAttribute('aria-label') || '',
+              el.getAttribute('title') || ''
+            ].map(v => String(v).replace(/\\s+/g, ' ').trim()).filter(Boolean);
+            const match = label.find(value => accepted.test(value));
+            if (!match) continue;
+            el.click();
+            return {clicked:true, label:match};
+          }
+        }
+        return {clicked:false, reason: roots.size ? 'play_or_live_control_not_found' : 'player_container_not_found'};
+        """;
+        try:
+            raw = context.driver.execute_script(script) or {}
+        except InvalidSessionIdException:
+            raise
+        except WebDriverException as exc:
+            return {
+                "clicked": False,
+                "status": "webdriver_error",
+                "error_type": type(exc).__name__,
+            }
+        return {
+            "clicked": bool(raw.get("clicked")),
+            "label": str(raw.get("label") or "")[:80],
+            "status": "clicked" if raw.get("clicked") else str(raw.get("reason") or "control_not_found"),
+        }
 
     def inspect_video_player(self, context) -> dict:
         """Check whether the public room exposes a visible video with a decoded frame."""
