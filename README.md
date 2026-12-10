@@ -6,9 +6,9 @@ A modular Selenium framework with a single, no-argument entry point.
 
 1. Open the repository in VS Code and press F5.
 2. The browser requests English UI text using the `en-US` locale and Accept-Language preferences. The site-entry button detector prefers `Continue`; localized `Продолжить` is only a fallback.
-3. At startup, the mirror discovery module searches the configured web search engines and the BongaCash affiliate announcements over a direct connection.
-4. Every discovered BongaCams-like domain and its source is saved to the local SQLite registry at `data/mirrors.sqlite3`.
-5. Every run probes the primary domain and current search-result candidates (plus recent saved candidates). It sends ICMP ping to each candidate and selects the fastest reachable page with BongaCams branding under the configured network-latency threshold. If ICMP is filtered, it falls back to TCP connection time on port 443, then HTTPS response time. Mirror directories and pages without the brand are rejected.
+3. At startup, the mirror discovery module searches the configured web search engines and BongaCash affiliate announcements over a direct connection. Ukrainian mirror domains (`.ua` and `.укр`) are excluded, including legacy entries already stored in SQLite.
+4. The local SQLite registry keeps at most 20 non-primary mirror candidates. Every run refreshes search evidence and probes the saved/current candidates; ICMP is preferred, with TCP/443 and HTTPS response-time fallbacks when ICMP is filtered.
+5. Candidates that are unreachable, fail the BongaCams page check, or exceed the configured latency threshold are removed while the registry has more than 10 mirrors. The pool is never pruned below 10; when it reaches that floor, the next startup search replenishes it toward 20. The configured primary domain is tracked separately and does not count toward the mirror pool.
 6. Chromium opens the selected public landing page and enters through the site's ordinary Continue control when present.
 7. The inspector scrolls the public room listing, accumulates unique visible public-room cards, and selects one at random after the configured collection delay.
 8. Selenium clicks that public room card and waits for the room page to load.
@@ -18,12 +18,14 @@ Search-engine results are actively used as candidate inputs on every run, not me
 
 ## Mirror registry
 
-The local database keeps:
+The local database keeps up to 20 non-primary mirror candidates and their provenance:
 - Domain and first/last discovery timestamps.
 - Search query or official-source URL that produced the candidate.
 - Latest HTTP status, final URL, page title, and classification.
 - ICMP ping, TCP/443 connect time, HTTPS response time, and the selected latency source.
 - A timestamped history of individual health checks and ping measurements.
+
+Ukrainian `.ua` and `.укр` domains are rejected at discovery and removed from older databases. The health pass deletes bad/slow mirror entries only while more than 10 remain; fresh discovery runs on every startup so the pool can be replenished.
 
 The registry is local and is excluded from Git. It is not uploaded to diagnostics or GitHub. Remove `data/mirrors.sqlite3` to reset the local history.
 
@@ -33,7 +35,9 @@ The discovery module does not configure Tor, OnionHop, SOCKS, or HTTP proxies. I
 
 The chat inspector records DOM structure only: element tag, role, class, ID, input type, visibility, enabled state, and counts of chat containers/composer fields. It does not read message text, usernames from messages, conversation history, or message contents. It never fills a chat field or sends a message.
 
-Automated room navigation is limited to one randomly selected, visible public room card per run on the selected host. It rejects known login, registration, private, premium, payment, and checkout routes. Age verification, CAPTCHA, login barriers, paid rooms, and other access controls remain manual and are not bypassed.
+Automated room navigation is limited to one randomly selected, visible public room card per run on the selected host. It rejects known login, registration, private, premium, payment, and checkout routes. Age verification, CAPTCHA, login barriers, paid rooms, and other access controls are not solved or bypassed.
+
+When a page visibly reports a security verification/check (English or Russian), the inspector uses an explicit page Back/Назад control, falling back to browser history Back if no such control exists. If the verification interstitial appears again after the browser has left it, the adapter switches to the next already-probed healthy mirror, preserving the selected public-room path where possible. If no alternate mirror is available, it backs out and stops rather than attempting to defeat the verification.
 
 ## Local diagnostics
 
