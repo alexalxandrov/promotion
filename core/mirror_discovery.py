@@ -620,12 +620,19 @@ class MirrorDiscovery:
     def _run_search(self, engine: str, query: str) -> list[tuple[str, str]]:
         search_url = self._search_url(engine, query)
         if not search_url:
+            self.logger.warning("[SEARCH] Unsupported provider: %s", engine)
             return []
+        started = time.perf_counter()
+        self.logger.info(
+            "[SEARCH] Starting provider=%s query=%r url=%s",
+            engine, query, search_url,
+        )
         response = _fetch_html(search_url, self.timeout)
         if not response.get("body"):
-            self.logger.debug(
-                "Mirror search provider %s failed for query %r: %s",
-                engine, query, response.get("error"),
+            elapsed_ms = (time.perf_counter() - started) * 1000
+            self.logger.warning(
+                "[SEARCH] Provider=%s failed after %.1f ms: %s",
+                engine, elapsed_ms, response.get("error"),
             )
             return []
 
@@ -666,12 +673,31 @@ class MirrorDiscovery:
         for domain in _domains_in_text(response["body"]):
             found.setdefault(domain, search_url)
 
-        return list(found.items())[: self.max_search_results]
+        results = list(found.items())[: self.max_search_results]
+        elapsed_ms = (time.perf_counter() - started) * 1000
+        self.logger.info(
+            "[SEARCH] Completed provider=%s query=%r results=%d elapsed=%.1f ms",
+            engine, query, len(results), elapsed_ms,
+        )
+        for domain, source_url in results:
+            self.logger.debug(
+                "[SEARCH RESULT] provider=%s domain=%s source=%s",
+                engine, domain, source_url,
+            )
+        return results
 
     def _fetch_official_references(self) -> list[tuple[str, str]]:
         sources = self.settings.get("official_sources", DEFAULT_OFFICIAL_SOURCES)
         found: dict[str, str] = {}
-        for source_url in sources:
+        self.logger.info(
+            "[OFFICIAL SOURCES] Checking %d BongaCash page(s)", len(sources)
+        )
+        for index, source_url in enumerate(sources, start=1):
+            source_started = time.perf_counter()
+            self.logger.info(
+                "[OFFICIAL SOURCES] (%d/%d) Fetching %s",
+                index, len(sources), source_url,
+            )
             parsed_source = urlsplit(str(source_url))
             source_host = (parsed_source.hostname or "").lower()
             if parsed_source.scheme != "https" or not (
@@ -693,16 +719,36 @@ class MirrorDiscovery:
                     source_url, response.get("error"),
                 )
                 continue
-            for domain in _domains_in_text(response["body"]):
+            page_domains = _domains_in_text(response["body"])
+            self.logger.info(
+                "[OFFICIAL SOURCES] (%d/%d) Complete: domains=%d elapsed=%.1f ms",
+                index, len(sources), len(page_domains),
+                (time.perf_counter() - source_started) * 1000,
+            )
+            for domain in page_domains:
                 found.setdefault(domain, str(source_url))
+        self.logger.info(
+            "[OFFICIAL SOURCES] Finished: %d unique candidate(s)", len(found)
+        )
         return list(found.items())
 
     def _probe(
         self, domain: str, metadata: dict[str, Any] | None = None
     ) -> tuple[dict[str, Any], str]:
         metadata = metadata or {}
+        source_label = (
+            "current search result" if metadata.get("current_search_result")
+            else "official/configured source" if metadata.get("official_reference")
+            else "saved history"
+        )
+        self.logger.info("[PROBE] Starting domain=%s source=%s", domain, source_label)
+        dns_started = time.perf_counter()
         resolved_addresses, dns_error = _resolve_public_host(domain)
         if not resolved_addresses:
+            self.logger.warning(
+                "[DNS] REJECTED domain=%s reason=%s elapsed=%.1f ms",
+                domain, dns_error, (time.perf_counter() - dns_started) * 1000,
+            )
             return {
                 "status_code": None,
                 "final_url": None,
@@ -723,15 +769,42 @@ class MirrorDiscovery:
                 "error": f"Candidate skipped by public-DNS guard: {dns_error}",
             }, "unresolved_or_non_public_dns"
 
+        self.logger.info(
+            "[DNS] OK domain=%s addresses=%s elapsed=%.1f ms",
+            domain, ", ".join(resolved_addresses),
+            (time.perf_counter() - dns_started) * 1000,
+        )
+        self.logger.info(
+            "[PING] Sending ICMP echo domain=%s timeout=%.1f s",
+            domain, self.ping_timeout_seconds,
+        )
         ping = _icmp_ping(domain, self.ping_timeout_seconds)
         tcp_latency_ms = None
         tcp_error = None
-        if ping.get("latency_ms") is None:
+        if ping.get("latency_ms") is not None:
+            self.logger.info(
+                "[PING] REPLY domain=%s latency=%.1f ms",
+                domain, ping["latency_ms"],
+            )
+        else:
+            self.logger.warning(
+                "[PING] No ICMP reply domain=%s state=%s detail=%s",
+                domain, ping.get("state"), ping.get("error"),
+            )
+            self.logger.info("[PING] Falling back to TCP/443 domain=%s", domain)
             tcp_latency_ms, tcp_error = _tcp_connect_latency_ms(
                 domain, self.timeout
             )
+            if tcp_latency_ms is not None:
+                self.logger.info(
+                    "[TCP] CONNECTED domain=%s latency=%.1f ms",
+                    domain, tcp_latency_ms,
+                )
+            else:
+                self.logger.warning("[TCP] Failed domain=%s error=%s", domain, tcp_error)
 
         allowed_hosts = {domain, "bongacams.com"}
+        self.logger.info("[HTTPS] Checking public landing page https://%s/", domain)
         response = _fetch_html(
             f"https://{domain}/",
             self.timeout,
@@ -772,6 +845,24 @@ class MirrorDiscovery:
         else:
             classification = "unavailable"
 
+        self.logger.info(
+            "[HTTPS] domain=%s status=%s elapsed=%s ms brand_match=%s directory=%s",
+            domain, status, response.get("elapsed_ms"), brand_match, directory_match,
+        )
+        self.logger.info(
+            "[PROBE] Finished domain=%s classification=%s effective_latency=%s ms via=%s",
+            domain, classification, latency_ms, latency_source,
+        )
+        self.logger.debug(
+            "[PROBE DEBUG] domain=%s title=%r final_url=%s icmp=%s tcp=%s https=%s "
+            "official_reference=%s search_engine_count=%s dns=%s ping_error=%s "
+            "tcp_error=%s http_error=%s",
+            domain, title, response.get("final_url"), ping.get("latency_ms"),
+            tcp_latency_ms, response.get("elapsed_ms"), official_reference,
+            search_engine_count, resolved_addresses, ping.get("error"),
+            tcp_error, response.get("error"),
+        )
+
         info = {
             "status_code": status,
             "final_url": response.get("final_url"),
@@ -798,7 +889,7 @@ class MirrorDiscovery:
     def discover(self, primary_url: str) -> dict[str, Any]:
         """Search every run, save all leads, ping them, and choose the fastest usable host."""
         self.logger.info(
-            "Searching for current BongaCams mirrors on every run over a direct connection "
+            "[DISCOVERY] Searching for current BongaCams mirrors over a direct connection "
             "(Tor and HTTP proxies are disabled)"
         )
         primary = urlsplit(primary_url)
@@ -811,6 +902,11 @@ class MirrorDiscovery:
             "search_engines", ["yandex", "duckduckgo", "bing"]
         )
         jobs = [(str(engine), str(query)) for engine in engines for query in queries]
+        self.logger.info(
+            "[DISCOVERY] Search plan: providers=%s queries=%d requests=%d",
+            ", ".join(str(engine) for engine in engines),
+            len(queries), len(jobs),
+        )
 
         discovered: dict[str, dict[str, Any]] = {}
         official_refs = self._fetch_official_references()
@@ -850,6 +946,21 @@ class MirrorDiscovery:
                     })
 
         discovered.pop(primary_domain, None)
+        self.logger.info(
+            "[DISCOVERY] Search completed: %d unique non-primary candidate(s)",
+            len(discovered),
+        )
+        for domain, item in sorted(discovered.items()):
+            engines_found = sorted({
+                str(source["source_type"]).split(":", 1)[1]
+                for source in item["sources"]
+                if str(source["source_type"]).startswith("search_engine:")
+            })
+            self.logger.info(
+                "[CANDIDATE] domain=%s providers=%s official_reference=%s sources=%d",
+                domain, ",".join(engines_found) or "official-source",
+                item["official_reference"], len(item["sources"]),
+            )
 
         def source_engine_names(item: dict[str, Any]) -> set[str]:
             return {
@@ -870,6 +981,7 @@ class MirrorDiscovery:
         # Save every current lead and its provenance, including candidates outside
         # this run's network-probe budget.
         for domain, item in sorted_discovered:
+            self.logger.debug("[REGISTRY] Saving domain=%s", domain)
             for source in item["sources"]:
                 self.registry.record_discovery(
                     domain=domain,
@@ -879,6 +991,9 @@ class MirrorDiscovery:
                     official_reference=item["official_reference"],
                 )
 
+        self.logger.info(
+            "[PING] Checking configured primary domain first: %s", primary_domain
+        )
         primary_info, primary_classification = self._probe(
             primary_domain,
             {
@@ -941,8 +1056,8 @@ class MirrorDiscovery:
         ]
 
         self.logger.info(
-            "ICMP ping threshold: %.0f ms; ping timeout: %.1fs; "
-            "checking %d current/history mirror candidates (fresh search results first)",
+            "[PING QUEUE] Threshold=%.0f ms timeout=%.1f s candidates=%d "
+            "(fresh search results first)",
             self.max_latency_ms,
             self.ping_timeout_seconds,
             len(probe_targets),
@@ -1038,9 +1153,8 @@ class MirrorDiscovery:
 
         history = self.registry.summary(self.max_candidates)
         self.logger.info(
-            "Mirror discovery completed: search_results=%d official_references=%d "
-            "primary_ping_ms=%s primary_latency_source=%s selected=%s "
-            "selected_latency_ms=%s selected_reason=%s",
+            "[SELECTION] Search results=%d official references=%d "
+            "primary_ping=%s ms via=%s selected=%s latency=%s ms reason=%s",
             len(discovered),
             len(official_refs),
             primary_info.get("icmp_ping_ms"),
@@ -1051,8 +1165,8 @@ class MirrorDiscovery:
         )
         for item in latency_report:
             self.logger.info(
-                "Mirror probe: domain=%s ping=%sms (%s) tcp=%sms https=%sms "
-                "effective=%sms via=%s status=%s usable=%s",
+                "[PING SUMMARY] domain=%s ICMP=%sms (%s) TCP443=%sms HTTPS=%sms "
+                "effective=%sms via=%s HTTP=%s usable=%s",
                 item["domain"],
                 item["icmp_ping_ms"],
                 item["ping_state"],
