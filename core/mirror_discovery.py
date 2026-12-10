@@ -543,10 +543,12 @@ class MirrorDiscovery:
         official_refs = self._fetch_official_references()
         for domain, source_url in official_refs:
             discovered[domain] = {
-                "source_type": "official_affiliate_reference",
-                "source_url": source_url,
-                "query": "",
                 "official_reference": True,
+                "sources": [{
+                    "source_type": "official_affiliate_reference",
+                    "source_url": source_url,
+                    "query": "",
+                }],
             }
 
         with ThreadPoolExecutor(max_workers=min(6, max(1, len(jobs)))) as pool:
@@ -564,27 +566,26 @@ class MirrorDiscovery:
                     )
                     continue
                 for domain, source_url in results:
-                    current = discovered.get(domain)
-                    if current is None:
-                        discovered[domain] = {
-                            "source_type": "search_result",
-                            "source_url": source_url,
-                            "query": query,
-                            "official_reference": False,
-                        }
-                    elif not current["official_reference"]:
-                        current["source_url"] = source_url
-                        current["query"] = query
+                    current = discovered.setdefault(
+                        domain,
+                        {"official_reference": False, "sources": []},
+                    )
+                    current["sources"].append({
+                        "source_type": "search_result",
+                        "source_url": source_url,
+                        "query": query,
+                    })
 
         discovered.pop(primary_domain, None)
         for domain, item in list(discovered.items())[: self.max_candidates]:
-            self.registry.record_discovery(
-                domain=domain,
-                source_type=item["source_type"],
-                source_url=item["source_url"],
-                search_query=item["query"],
-                official_reference=item["official_reference"],
-            )
+            for source in item["sources"]:
+                self.registry.record_discovery(
+                    domain=domain,
+                    source_type=source["source_type"],
+                    source_url=source["source_url"],
+                    search_query=source["query"],
+                    official_reference=item["official_reference"],
+                )
 
         primary_info, primary_classification = self._probe(primary_domain)
         self.registry.record_discovery(
@@ -636,7 +637,7 @@ class MirrorDiscovery:
                 "Mirror candidates (unverified search results are stored but never "
                 "opened automatically): %s",
                 ", ".join(
-                    f"{domain}[{item['source_type']}]"
+                    f"{domain}[{'+'.join(sorted({s['source_type'] for s in item['sources']}))}]"
                     for domain, item in list(discovered.items())[: self.max_candidates]
                 ),
             )
