@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 import ipaddress
+import json
 import math
 import re
 import shutil
@@ -307,6 +308,36 @@ def _icmp_ping(host: str, timeout_seconds: float) -> dict[str, Any]:
     }
 
 
+def _lookup_ip_country_code(
+    ip: str, timeout_seconds: float = 4.0
+) -> tuple[str | None, str | None]:
+    """Resolve an IP's ISO country code using the HTTPS ipwho.is endpoint."""
+    try:
+        address = ipaddress.ip_address(ip)
+    except ValueError:
+        return None, "invalid IP address"
+    request = Request(
+        f"https://ipwho.is/{address.compressed}",
+        headers={
+            "User-Agent": "promotion-mirror-check/1.0",
+            "Accept": "application/json",
+        },
+        method="GET",
+    )
+    opener = build_opener(ProxyHandler({}))
+    try:
+        with opener.open(request, timeout=max(1.0, float(timeout_seconds))) as response:
+            payload = json.loads(response.read(128_000).decode("utf-8", errors="replace"))
+        if not payload.get("success"):
+            return None, str(payload.get("message") or "GeoIP lookup was unsuccessful")
+        country_code = str(payload.get("country_code") or "").strip().upper()
+        if not re.fullmatch(r"[A-Z]{2}", country_code):
+            return None, "GeoIP response did not include a valid country_code"
+        return country_code, None
+    except Exception as exc:
+        return None, f"{type(exc).__name__}: {exc}"
+
+
 def _tcp_connect_latency_ms(host: str, timeout_seconds: float) -> tuple[float | None, str | None]:
     """Measure TCP connect time to HTTPS when ICMP is filtered."""
     started = time.perf_counter()
@@ -379,6 +410,12 @@ class MirrorRegistry:
                     final_url TEXT,
                     page_title TEXT,
                     classification TEXT NOT NULL,
+                    error TEXT
+                );
+                CREATE TABLE IF NOT EXISTS ip_country_cache (
+                    ip TEXT PRIMARY KEY,
+                    country_code TEXT,
+                    checked_at TEXT NOT NULL,
                     error TEXT
                 );
                 CREATE INDEX IF NOT EXISTS idx_mirror_sources_domain
@@ -462,6 +499,53 @@ class MirrorRegistry:
         connection.execute("DELETE FROM mirror_checks WHERE domain=?", (domain,))
         connection.execute("DELETE FROM mirror_sources WHERE domain=?", (domain,))
         connection.execute("DELETE FROM mirrors WHERE domain=?", (domain,))
+
+    def cached_ip_country(
+        self, ip: str, max_age_days: float = 30
+    ) -> tuple[bool, str | None, str | None]:
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT country_code, checked_at, error FROM ip_country_cache WHERE ip=?",
+                (ip,),
+            ).fetchone()
+        if not row:
+            return False, None, None
+        try:
+            checked_at = datetime.fromisoformat(row["checked_at"])
+            age_days = (datetime.now(timezone.utc) - checked_at).total_seconds() / 86400
+        except (TypeError, ValueError):
+            return False, None, None
+        if age_days > max(0, float(max_age_days)):
+            return False, None, None
+        return True, row["country_code"], row["error"]
+
+    def record_ip_country(
+        self, ip: str, country_code: str | None, error: str | None = None
+    ) -> None:
+        with self._connect() as connection:
+            connection.execute(
+                """
+                INSERT INTO ip_country_cache(ip, country_code, checked_at, error)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(ip) DO UPDATE SET
+                    country_code=excluded.country_code,
+                    checked_at=excluded.checked_at,
+                    error=excluded.error
+                """,
+                (ip, (country_code or "").upper() or None, utc_now(), error),
+            )
+
+    def remove_domains(self, domains: list[str]) -> list[str]:
+        removed: list[str] = []
+        with self._connect() as connection:
+            for domain in dict.fromkeys(domains):
+                exists = connection.execute(
+                    "SELECT 1 FROM mirrors WHERE domain=?", (domain,)
+                ).fetchone()
+                if exists:
+                    self._delete_domain(connection, domain)
+                    removed.append(domain)
+        return removed
 
     def remove_ukrainian_domains(self) -> list[str]:
         """Remove legacy Ukrainian mirror entries from all local registry tables."""
@@ -697,6 +781,18 @@ class MirrorDiscovery:
         self.ping_timeout_seconds = max(
             0.5, float(self.settings.get("ping_timeout_seconds", 1.5))
         )
+        self.geoip_timeout_seconds = max(
+            1.0, float(self.settings.get("geoip_timeout_seconds", 4.0))
+        )
+        self.geoip_cache_days = max(
+            1.0, float(self.settings.get("geoip_cache_days", 30))
+        )
+        self.geoip_timeout_seconds = max(
+            1.0, float(self.settings.get("geoip_timeout_seconds", 4.0))
+        )
+        self.geoip_cache_days = max(
+            1.0, float(self.settings.get("geoip_cache_days", 30))
+        )
 
     @staticmethod
     def _search_url(engine: str, query: str) -> str | None:
@@ -845,6 +941,22 @@ class MirrorDiscovery:
         )
         return list(found.items())
 
+    def _country_code_for_ip(self, ip: str) -> tuple[str | None, str | None]:
+        cached, country_code, cached_error = self.registry.cached_ip_country(
+            ip, self.geoip_cache_days
+        )
+        if cached:
+            return country_code, cached_error
+        country_code, error = _lookup_ip_country_code(
+            ip, self.geoip_timeout_seconds
+        )
+        self.registry.record_ip_country(ip, country_code, error)
+        if country_code:
+            self.logger.info("[GEOIP] ip=%s country=%s", ip, country_code)
+        else:
+            self.logger.warning("[GEOIP] ip=%s country=unknown error=%s", ip, error)
+        return country_code, error
+
     def _probe(
         self, domain: str, metadata: dict[str, Any] | None = None
     ) -> tuple[dict[str, Any], str]:
@@ -855,6 +967,20 @@ class MirrorDiscovery:
             else "saved history"
         )
         self.logger.info("[PROBE] Starting domain=%s source=%s", domain, source_label)
+        if _is_ukrainian_domain(domain):
+            self.logger.warning("[GEOIP] REJECTED Ukrainian country-code domain: %s", domain)
+            return {
+                "status_code": None, "final_url": None, "title": "",
+                "brand_match": False, "directory_match": False, "reachable": False,
+                "icmp_ping_ms": None, "ping_state": "ukrainian_domain",
+                "tcp_connect_ms": None, "http_response_ms": None, "latency_ms": None,
+                "latency_source": None, "country_code": "UA", "country_codes": ["UA"],
+                "error": "Ukrainian mirror domain excluded",
+                "official_reference": bool(metadata.get("official_reference")),
+                "search_engine_count": int(metadata.get("search_engine_count") or 0),
+                "current_search_result": bool(metadata.get("current_search_result")),
+                "configured_primary": bool(metadata.get("configured_primary")),
+            }, "ukrainian_mirror_excluded"
         dns_started = time.perf_counter()
         resolved_addresses, dns_error = _resolve_public_host(domain)
         if not resolved_addresses:
@@ -887,6 +1013,38 @@ class MirrorDiscovery:
             domain, ", ".join(resolved_addresses),
             (time.perf_counter() - dns_started) * 1000,
         )
+        country_codes: list[str] = []
+        geo_errors: list[str] = []
+        for address in resolved_addresses:
+            country_code, geo_error = self._country_code_for_ip(address)
+            if country_code:
+                country_codes.append(country_code)
+            elif geo_error:
+                geo_errors.append(f"{address}: {geo_error}")
+        unique_country_codes = sorted(set(country_codes))
+        if "UA" in unique_country_codes:
+            self.logger.warning(
+                "[GEOIP] REJECTED mirror=%s resolved_country_codes=%s",
+                domain, ",".join(unique_country_codes),
+            )
+            return {
+                "status_code": None, "final_url": None, "title": "",
+                "brand_match": False, "directory_match": False, "reachable": False,
+                "icmp_ping_ms": None, "ping_state": "ukrainian_ip",
+                "tcp_connect_ms": None, "http_response_ms": None, "latency_ms": None,
+                "latency_source": None, "country_code": "UA",
+                "country_codes": unique_country_codes, "resolved_addresses": resolved_addresses,
+                "error": "At least one resolved mirror IP is geolocated to Ukraine",
+                "official_reference": bool(metadata.get("official_reference")),
+                "search_engine_count": int(metadata.get("search_engine_count") or 0),
+                "current_search_result": bool(metadata.get("current_search_result")),
+                "configured_primary": bool(metadata.get("configured_primary")),
+            }, "ukrainian_hosting_excluded"
+        if geo_errors:
+            self.logger.warning(
+                "[GEOIP] Country lookup incomplete for domain=%s: %s",
+                domain, "; ".join(geo_errors),
+            )
         self.logger.info(
             "[PING] Sending ICMP echo domain=%s timeout=%.1f s",
             domain, self.ping_timeout_seconds,
@@ -980,6 +1138,10 @@ class MirrorDiscovery:
             "status_code": status,
             "final_url": response.get("final_url"),
             "title": title,
+            "country_code": unique_country_codes[0] if len(unique_country_codes) == 1 else None,
+            "country_codes": unique_country_codes,
+            "resolved_addresses": resolved_addresses,
+            "country_lookup_unverified": bool(geo_errors),
             "brand_match": brand_match,
             "directory_match": directory_match,
             "reachable": reachable,
