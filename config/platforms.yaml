@@ -14,6 +14,8 @@ platforms:
       max_probe_candidates: 20
       max_latency_ms: 1500
       ping_timeout_seconds: 1.5
+      geoip_timeout_seconds: 4
+      geoip_cache_days: 30
       search_engines:
         - yandex
         - duckduckgo
