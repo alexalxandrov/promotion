@@ -11,8 +11,13 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
+import math
 import re
+import shutil
+import socket
 import sqlite3
+import subprocess
+import sys
 import time
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -32,7 +37,9 @@ DEFAULT_OFFICIAL_SOURCES = [
 ]
 DEFAULT_SEARCH_QUERIES = [
     '"BongaCams" mirror domain',
+    '"BongaCams" зеркало сайт',
     '"BongaCams" new domain Russia',
+    '"BongaCams4.com" OR "BongaCams" mirror',
     'site:bongacash.com "BongaCams" domain',
 ]
 DOMAIN_RE = re.compile(
@@ -148,6 +155,7 @@ def _fetch_html(
     url: str,
     timeout: float,
     allowed_redirect_hosts: set[str] | None = None,
+    max_bytes: int = 1_500_000,
 ) -> dict[str, Any]:
     """Fetch a small HTML response directly, ignoring configured HTTP proxies."""
     headers = {
@@ -166,7 +174,7 @@ def _fetch_html(
     started = time.perf_counter()
     try:
         with opener.open(request, timeout=timeout) as response:
-            raw = response.read(1_500_000)
+            raw = response.read(max(16_384, int(max_bytes)))
             elapsed_ms = round((time.perf_counter() - started) * 1000, 1)
             charset = response.headers.get_content_charset() or "utf-8"
             return {
@@ -197,6 +205,87 @@ def _fetch_html(
             "body": "",
             "error": f"{type(exc).__name__}: {exc}",
         }
+
+
+def _icmp_ping(host: str, timeout_seconds: float) -> dict[str, Any]:
+    """Measure ICMP echo latency where the local OS permits it."""
+    ping_binary = shutil.which("ping")
+    if not ping_binary:
+        return {
+            "latency_ms": None,
+            "state": "ping_binary_missing",
+            "error": "ping executable is not installed",
+        }
+
+    timeout_seconds = max(0.5, float(timeout_seconds))
+    if sys.platform.startswith("win"):
+        command = [ping_binary, "-n", "1", "-w", str(int(timeout_seconds * 1000)), host]
+    elif sys.platform == "darwin":
+        command = [ping_binary, "-n", "-c", "1", "-W", str(int(timeout_seconds * 1000)), host]
+    else:
+        command = [
+            ping_binary, "-n", "-c", "1", "-W",
+            str(max(1, int(math.ceil(timeout_seconds)))), host,
+        ]
+
+    try:
+        completed = subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            timeout=timeout_seconds + 1.5,
+            check=False,
+        )
+        output = (completed.stdout or "") + "\n" + (completed.stderr or "")
+    except subprocess.TimeoutExpired:
+        return {
+            "latency_ms": None,
+            "state": "timeout",
+            "error": f"ICMP ping exceeded {timeout_seconds:.1f}s",
+        }
+    except OSError as exc:
+        return {
+            "latency_ms": None,
+            "state": "error",
+            "error": f"{type(exc).__name__}: {exc}",
+        }
+
+    match = re.search(r"time[=<]\s*([\d]+(?:[.,][\d]+)?)\s*ms", output, re.IGNORECASE)
+    if match:
+        return {
+            "latency_ms": float(match.group(1).replace(",", ".")),
+            "state": "reply",
+            "error": None,
+        }
+
+    summary = re.search(
+        r"=\s*[\d.]+/([\d.]+)/[\d.]+(?:/[\d.]+)?\s*ms",
+        output,
+        re.IGNORECASE,
+    )
+    if completed.returncode == 0 and summary:
+        return {
+            "latency_ms": float(summary.group(1)),
+            "state": "reply",
+            "error": None,
+        }
+
+    detail = " ".join(output.split())[:240]
+    return {
+        "latency_ms": None,
+        "state": "no_reply" if completed.returncode else "unparsed_reply",
+        "error": detail or f"ping exit code {completed.returncode}",
+    }
+
+
+def _tcp_connect_latency_ms(host: str, timeout_seconds: float) -> tuple[float | None, str | None]:
+    """Measure TCP connect time to HTTPS when ICMP is filtered."""
+    started = time.perf_counter()
+    try:
+        with socket.create_connection((host, 443), timeout=max(0.5, timeout_seconds)):
+            return round((time.perf_counter() - started) * 1000, 1), None
+    except OSError as exc:
+        return None, f"{type(exc).__name__}: {exc}"
 
 
 def _page_metadata(body: str) -> tuple[str, str]:
@@ -281,6 +370,35 @@ class MirrorRegistry:
                         f"ALTER TABLE {table} ADD COLUMN latency_ms REAL"
                     )
 
+            extra_columns = {
+                "mirrors": {
+                    "icmp_ping_ms": "REAL",
+                    "tcp_connect_ms": "REAL",
+                    "http_response_ms": "REAL",
+                    "latency_source": "TEXT",
+                    "ping_state": "TEXT",
+                },
+                "mirror_checks": {
+                    "icmp_ping_ms": "REAL",
+                    "tcp_connect_ms": "REAL",
+                    "http_response_ms": "REAL",
+                    "latency_source": "TEXT",
+                    "ping_state": "TEXT",
+                },
+            }
+            for table, columns_to_add in extra_columns.items():
+                existing_columns = {
+                    row[1]
+                    for row in connection.execute(
+                        f"PRAGMA table_info({table})"
+                    ).fetchall()
+                }
+                for column, definition in columns_to_add.items():
+                    if column not in existing_columns:
+                        connection.execute(
+                            f"ALTER TABLE {table} ADD COLUMN {column} {definition}"
+                        )
+
     @contextmanager
     def _connect(self):
         connection = sqlite3.connect(self.database_path, timeout=15)
@@ -344,26 +462,33 @@ class MirrorRegistry:
                 """
                 UPDATE mirrors SET
                     last_checked=?, status_code=?, latency_ms=?, final_url=?, page_title=?,
-                    classification=?, check_count=check_count+1, last_error=?
+                    classification=?, check_count=check_count+1, last_error=?,
+                    icmp_ping_ms=?, tcp_connect_ms=?, http_response_ms=?,
+                    latency_source=?, ping_state=?
                 WHERE domain=?
                 """,
                 (
                     now, info.get("status_code"), info.get("latency_ms"),
                     info.get("final_url"), info.get("title"), classification,
-                    info.get("error"), domain,
+                    info.get("error"), info.get("icmp_ping_ms"),
+                    info.get("tcp_connect_ms"), info.get("http_response_ms"),
+                    info.get("latency_source"), info.get("ping_state"), domain,
                 ),
             )
             connection.execute(
                 """
                 INSERT INTO mirror_checks
                     (domain, checked_at, status_code, latency_ms, final_url,
-                     page_title, classification, error)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                     page_title, classification, error, icmp_ping_ms,
+                     tcp_connect_ms, http_response_ms, latency_source, ping_state)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     domain, now, info.get("status_code"), info.get("latency_ms"),
                     info.get("final_url"), info.get("title"), classification,
-                    info.get("error"),
+                    info.get("error"), info.get("icmp_ping_ms"),
+                    info.get("tcp_connect_ms"), info.get("http_response_ms"),
+                    info.get("latency_source"), info.get("ping_state"),
                 ),
             )
 
@@ -372,7 +497,12 @@ class MirrorRegistry:
         with self._connect() as connection:
             rows = connection.execute(
                 """
-                SELECT domain, official_reference, last_seen, classification
+                SELECT domain, official_reference, last_seen, classification,
+                       (SELECT COUNT(DISTINCT source_type)
+                        FROM mirror_sources
+                        WHERE mirror_sources.domain=mirrors.domain
+                          AND source_type LIKE 'search_engine:%') AS search_engine_count,
+                       latency_ms, icmp_ping_ms, latency_source
                 FROM mirrors
                 ORDER BY last_seen DESC
                 LIMIT ?
@@ -399,7 +529,8 @@ class MirrorRegistry:
                 """
                 SELECT domain, first_seen, last_seen, last_checked, status_code,
                        latency_ms, final_url, page_title, classification, official_reference,
-                       check_count, last_error
+                       check_count, last_error, icmp_ping_ms, tcp_connect_ms,
+                       http_response_ms, latency_source, ping_state
                 FROM mirrors
                 ORDER BY official_reference DESC, last_seen DESC
                 LIMIT ?
@@ -430,7 +561,10 @@ class MirrorDiscovery:
             1, int(self.settings.get("max_probe_candidates", 24))
         )
         self.max_latency_ms = max(
-            100, float(self.settings.get("max_latency_ms", 2500))
+            100, float(self.settings.get("max_latency_ms", 1500))
+        )
+        self.ping_timeout_seconds = max(
+            0.5, float(self.settings.get("ping_timeout_seconds", 1.5))
         )
 
     @staticmethod
@@ -526,15 +660,24 @@ class MirrorDiscovery:
                 found.setdefault(domain, str(source_url))
         return list(found.items())
 
-    def _probe(self, domain: str) -> tuple[dict[str, Any], str]:
-        allowed_hosts = {
-            domain,
-            "bongacams.com",
-        }
+    def _probe(
+        self, domain: str, metadata: dict[str, Any] | None = None
+    ) -> tuple[dict[str, Any], str]:
+        metadata = metadata or {}
+        ping = _icmp_ping(domain, self.ping_timeout_seconds)
+        tcp_latency_ms = None
+        tcp_error = None
+        if ping.get("latency_ms") is None:
+            tcp_latency_ms, tcp_error = _tcp_connect_latency_ms(
+                domain, self.timeout
+            )
+
+        allowed_hosts = {domain, "bongacams.com"}
         response = _fetch_html(
             f"https://{domain}/",
             self.timeout,
             allowed_hosts,
+            max_bytes=350_000,
         )
         title, page_text = _page_metadata(response.get("body") or "")
         visible_text = f"{title} {page_text}".lower()
@@ -545,10 +688,26 @@ class MirrorDiscovery:
         status = response.get("status_code")
         reachable = status is not None and 200 <= int(status) < 400
 
+        if ping.get("latency_ms") is not None:
+            latency_ms = float(ping["latency_ms"])
+            latency_source = "icmp_ping"
+        elif tcp_latency_ms is not None:
+            latency_ms = float(tcp_latency_ms)
+            latency_source = "tcp_connect_443"
+        else:
+            latency_ms = response.get("elapsed_ms")
+            latency_source = "https_response"
+
+        official_reference = bool(metadata.get("official_reference"))
+        search_engine_count = int(metadata.get("search_engine_count") or 0)
         if directory_match:
             classification = "directory_not_mirror"
+        elif reachable and brand_match and official_reference:
+            classification = "officially_referenced_brand_match"
+        elif reachable and brand_match and search_engine_count >= 2:
+            classification = "multi_engine_brand_match_unverified"
         elif reachable and brand_match:
-            classification = "brand_match_unverified"
+            classification = "single_source_brand_match_unverified"
         elif reachable:
             classification = "reachable_unverified"
         else:
@@ -561,16 +720,27 @@ class MirrorDiscovery:
             "brand_match": brand_match,
             "directory_match": directory_match,
             "reachable": reachable,
-            "latency_ms": response.get("elapsed_ms"),
+            "icmp_ping_ms": ping.get("latency_ms"),
+            "ping_state": ping.get("state"),
+            "ping_error": ping.get("error"),
+            "tcp_connect_ms": tcp_latency_ms,
+            "tcp_connect_error": tcp_error,
+            "http_response_ms": response.get("elapsed_ms"),
+            "latency_ms": latency_ms,
+            "latency_source": latency_source,
+            "official_reference": official_reference,
+            "search_engine_count": search_engine_count,
+            "current_search_result": bool(metadata.get("current_search_result")),
+            "configured_primary": bool(metadata.get("configured_primary")),
             "error": response.get("error"),
         }
         return info, classification
 
     def discover(self, primary_url: str) -> dict[str, Any]:
-        """Search on each run, persist every candidate, then choose a safe entry."""
+        """Search every run, save all leads, ping them, and choose the fastest usable host."""
         self.logger.info(
-            "Searching for current BongaCams mirror domains over a direct connection "
-            "(Tor and HTTP proxies are not configured)"
+            "Searching for current BongaCams mirrors on every run over a direct connection "
+            "(Tor and HTTP proxies are disabled)"
         )
         primary = urlsplit(primary_url)
         primary_domain = _normalize_domain(primary.hostname or "")
@@ -595,7 +765,7 @@ class MirrorDiscovery:
                 }],
             }
 
-        with ThreadPoolExecutor(max_workers=min(6, max(1, len(jobs)))) as pool:
+        with ThreadPoolExecutor(max_workers=min(8, max(1, len(jobs)))) as pool:
             futures = {
                 pool.submit(self._run_search, engine, query): (engine, query)
                 for engine, query in jobs
@@ -615,13 +785,32 @@ class MirrorDiscovery:
                         {"official_reference": False, "sources": []},
                     )
                     current["sources"].append({
-                        "source_type": "search_result",
+                        "source_type": f"search_engine:{engine}",
                         "source_url": source_url,
                         "query": query,
                     })
 
         discovered.pop(primary_domain, None)
-        for domain, item in list(discovered.items())[: self.max_candidates]:
+
+        def source_engine_names(item: dict[str, Any]) -> set[str]:
+            return {
+                str(source.get("source_type", "")).split(":", 1)[1]
+                for source in item.get("sources", [])
+                if str(source.get("source_type", "")).startswith("search_engine:")
+            }
+
+        sorted_discovered = sorted(
+            discovered.items(),
+            key=lambda pair: (
+                not bool(pair[1].get("official_reference")),
+                -len(source_engine_names(pair[1])),
+                -len(pair[1].get("sources", [])),
+                pair[0],
+            ),
+        )
+        # Save every current lead and its provenance, including candidates outside
+        # this run's network-probe budget.
+        for domain, item in sorted_discovered:
             for source in item["sources"]:
                 self.registry.record_discovery(
                     domain=domain,
@@ -631,7 +820,14 @@ class MirrorDiscovery:
                     official_reference=item["official_reference"],
                 )
 
-        primary_info, primary_classification = self._probe(primary_domain)
+        primary_info, primary_classification = self._probe(
+            primary_domain,
+            {
+                "configured_primary": True,
+                "official_reference": True,
+                "current_search_result": False,
+            },
+        )
         self.registry.record_discovery(
             primary_domain, "configured_primary", primary_url, ""
         )
@@ -639,42 +835,62 @@ class MirrorDiscovery:
             primary_domain, primary_info, primary_classification
         )
 
-        # Probe the configured domain plus domains found in THIS run's search
-        # results. Previously discovered domains are retained as a fallback pool.
-        candidate_rows: dict[str, dict[str, Any]] = {
-            item["domain"]: item for item in self.registry.candidate_domains(
-                max(self.max_candidates * 3, self.max_probe_candidates)
-            )
-        }
-        for domain, item in discovered.items():
-            candidate_rows[domain] = {
+        current_targets: list[dict[str, Any]] = []
+        for domain, item in sorted_discovered:
+            engines_for_domain = source_engine_names(item)
+            current_targets.append({
                 "domain": domain,
-                "official_reference": bool(item["official_reference"]),
-                "last_seen": utc_now(),
-                "classification": "new_search_result",
-            }
-        candidate_rows.pop(primary_domain, None)
+                "official_reference": bool(item.get("official_reference")),
+                "search_engine_count": len(engines_for_domain),
+                "current_search_result": True,
+                "source_engines": sorted(engines_for_domain),
+            })
 
-        probe_targets = list(candidate_rows.values())[: self.max_probe_candidates]
-        probe_results: list[tuple[str, dict[str, Any], str, bool]] = []
-        primary_usable = (
-            primary_info.get("reachable")
-            and primary_info.get("brand_match")
-            and not primary_info.get("directory_match")
-            and primary_info.get("latency_ms") is not None
-            and float(primary_info["latency_ms"]) <= self.max_latency_ms
-        )
-        probe_results.append((
-            primary_domain, primary_info, primary_classification, primary_usable
-        ))
+        current_domains = {item["domain"] for item in current_targets}
+        history_targets = [
+            {
+                **item,
+                "current_search_result": False,
+                "source_engines": [],
+            }
+            for item in self.registry.candidate_domains(
+                max(self.max_candidates * 4, self.max_probe_candidates)
+            )
+            if item["domain"] not in current_domains
+            and item["domain"] != primary_domain
+        ]
+        # Fresh search results are always probed before older stored candidates.
+        probe_targets = (
+            current_targets + history_targets
+        )[: self.max_probe_candidates]
+
+        def usable(info: dict[str, Any]) -> bool:
+            return bool(
+                info.get("reachable")
+                and info.get("brand_match")
+                and not info.get("directory_match")
+                and info.get("latency_ms") is not None
+            )
+
+        probe_results: list[tuple[str, dict[str, Any], str, bool]] = [
+            (
+                primary_domain,
+                primary_info,
+                primary_classification,
+                usable(primary_info),
+            )
+        ]
 
         self.logger.info(
-            "Latency threshold: %.0f ms; checking up to %d mirror candidates",
-            self.max_latency_ms, len(probe_targets),
+            "ICMP ping threshold: %.0f ms; ping timeout: %.1fs; "
+            "checking %d current/history mirror candidates (fresh search results first)",
+            self.max_latency_ms,
+            self.ping_timeout_seconds,
+            len(probe_targets),
         )
-        with ThreadPoolExecutor(max_workers=min(8, max(1, len(probe_targets)))) as pool:
+        with ThreadPoolExecutor(max_workers=min(12, max(1, len(probe_targets)))) as pool:
             futures = {
-                pool.submit(self._probe, item["domain"]): item
+                pool.submit(self._probe, item["domain"], item): item
                 for item in probe_targets
             }
             for future in as_completed(futures):
@@ -684,44 +900,75 @@ class MirrorDiscovery:
                     info, classification = future.result()
                 except Exception as exc:
                     info = {
-                        "status_code": None, "final_url": None, "title": "",
-                        "latency_ms": None, "reachable": False,
-                        "brand_match": False, "directory_match": False,
+                        "status_code": None,
+                        "final_url": None,
+                        "title": "",
+                        "reachable": False,
+                        "brand_match": False,
+                        "directory_match": False,
+                        "icmp_ping_ms": None,
+                        "ping_state": "probe_error",
+                        "tcp_connect_ms": None,
+                        "http_response_ms": None,
+                        "latency_ms": None,
+                        "latency_source": None,
+                        "official_reference": bool(item.get("official_reference")),
+                        "search_engine_count": int(item.get("search_engine_count") or 0),
+                        "current_search_result": bool(item.get("current_search_result")),
                         "error": f"{type(exc).__name__}: {exc}",
                     }
                     classification = "unavailable"
                 self.registry.record_check(domain, info, classification)
-                usable = (
-                    info.get("reachable")
-                    and info.get("brand_match")
-                    and not info.get("directory_match")
-                    and info.get("latency_ms") is not None
-                    and float(info["latency_ms"]) <= self.max_latency_ms
-                )
-                probe_results.append((domain, info, classification, bool(usable)))
+                probe_results.append((domain, info, classification, usable(info)))
 
-        usable_results = [item for item in probe_results if item[3]]
-        usable_results.sort(key=lambda item: float(item[1]["latency_ms"]))
-        if usable_results:
-            best_domain, best_info, best_classification, _ = usable_results[0]
-            selected_url = f"https://{best_domain}/"
-            selected_reason = (
-                "lowest_https_response_latency_with_bongacams_brand_match"
+        latency_sorted = sorted(
+            (item for item in probe_results if item[3]),
+            key=lambda item: float(item[1]["latency_ms"]),
+        )
+        below_threshold = [
+            item for item in latency_sorted
+            if float(item[1]["latency_ms"]) <= self.max_latency_ms
+        ]
+        if below_threshold:
+            selected = below_threshold[0]
+            selected_reason = "fastest_valid_host_below_latency_threshold"
+        elif latency_sorted:
+            selected = latency_sorted[0]
+            selected_reason = "fastest_valid_host_all_hosts_above_latency_threshold"
+        else:
+            selected = None
+            selected_reason = "no_reachable_brand_match"
+
+        if selected:
+            selected_domain, selected_info, _, _ = selected
+            selected_url = (
+                primary_url.rstrip("/") + "/"
+                if selected_domain == primary_domain
+                else f"https://{selected_domain}/"
             )
         else:
+            selected_domain = primary_domain
+            selected_info = primary_info
             selected_url = primary_url.rstrip("/") + "/"
-            selected_reason = "no_verified_brand_match_below_latency_threshold"
 
         latency_report = [
             {
                 "domain": domain,
                 "status_code": info.get("status_code"),
+                "icmp_ping_ms": info.get("icmp_ping_ms"),
+                "ping_state": info.get("ping_state"),
+                "tcp_connect_ms": info.get("tcp_connect_ms"),
+                "http_response_ms": info.get("http_response_ms"),
                 "latency_ms": info.get("latency_ms"),
+                "latency_source": info.get("latency_source"),
                 "classification": classification,
-                "usable": usable,
+                "official_reference": info.get("official_reference", False),
+                "search_engine_count": info.get("search_engine_count", 0),
+                "current_search_result": info.get("current_search_result", False),
+                "usable": is_usable,
                 "error": info.get("error"),
             }
-            for domain, info, classification, usable in sorted(
+            for domain, info, classification, is_usable in sorted(
                 probe_results,
                 key=lambda item: (
                     item[1].get("latency_ms") is None,
@@ -732,22 +979,30 @@ class MirrorDiscovery:
 
         history = self.registry.summary(self.max_candidates)
         self.logger.info(
-            "Mirror discovery completed: found=%d official_references=%d "
-            "primary_status=%s primary_latency_ms=%s selected=%s selected_reason=%s",
+            "Mirror discovery completed: search_results=%d official_references=%d "
+            "primary_ping_ms=%s primary_latency_source=%s selected=%s "
+            "selected_latency_ms=%s selected_reason=%s",
             len(discovered),
             len(official_refs),
-            primary_info.get("status_code"),
-            primary_info.get("latency_ms"),
+            primary_info.get("icmp_ping_ms"),
+            primary_info.get("latency_source"),
             selected_url,
+            selected_info.get("latency_ms"),
             selected_reason,
         )
-        if discovered:
+        for item in latency_report:
             self.logger.info(
-                "Mirror candidates discovered in current search results: %s",
-                ", ".join(
-                    f"{domain}[{'+'.join(sorted({s['source_type'] for s in item['sources']}))}]"
-                    for domain, item in list(discovered.items())[: self.max_candidates]
-                ),
+                "Mirror probe: domain=%s ping=%sms (%s) tcp=%sms https=%sms "
+                "effective=%sms via=%s status=%s usable=%s",
+                item["domain"],
+                item["icmp_ping_ms"],
+                item["ping_state"],
+                item["tcp_connect_ms"],
+                item["http_response_ms"],
+                item["latency_ms"],
+                item["latency_source"],
+                item["status_code"],
+                item["usable"],
             )
 
         return {
@@ -756,21 +1011,47 @@ class MirrorDiscovery:
             "searched_at": utc_now(),
             "primary_url": primary_url,
             "primary_status_code": primary_info.get("status_code"),
+            "primary_icmp_ping_ms": primary_info.get("icmp_ping_ms"),
+            "primary_ping_state": primary_info.get("ping_state"),
+            "primary_tcp_connect_ms": primary_info.get("tcp_connect_ms"),
+            "primary_http_response_ms": primary_info.get("http_response_ms"),
             "primary_latency_ms": primary_info.get("latency_ms"),
+            "primary_latency_source": primary_info.get("latency_source"),
             "primary_classification": primary_classification,
             "latency_threshold_ms": self.max_latency_ms,
+            "ping_timeout_seconds": self.ping_timeout_seconds,
             "latency_report": latency_report,
             "selected_url": selected_url,
+            "selected_domain": selected_domain,
+            "selected_latency_ms": selected_info.get("latency_ms"),
+            "selected_latency_source": selected_info.get("latency_source"),
             "selected_reason": selected_reason,
             "candidate_count": len(discovered),
+            "probed_candidate_count": len(probe_targets),
             "official_reference_count": len(official_refs),
+            "current_search_results": [
+                {
+                    "domain": domain,
+                    "official_reference": bool(item.get("official_reference")),
+                    "source_engines": sorted(source_engine_names(item)),
+                    "source_urls": sorted({
+                        str(source.get("source_url") or "")
+                        for source in item.get("sources", [])
+                    }),
+                }
+                for domain, item in sorted_discovered
+            ],
             "candidates": history,
             "automatic_fallback_policy": (
-                "Search-engine and BongaCash candidates are probed on every run. "
-                "A candidate is eligible only when HTTPS responds, its page contains "
-                "BongaCams branding, it is not a mirror directory, and measured "
-                "response latency is at or below the configured threshold. The "
-                "fastest eligible host is selected. Branding is not cryptographic "
-                "proof of ownership; do not enter credentials on mirror domains."
+                "Every run searches configured public search engines and BongaCash "
+                "sources. All discovered domains and their source URLs are saved in "
+                "SQLite. Fresh search results are pinged/probed before historical "
+                "candidates. ICMP is preferred; when ICMP is filtered, TCP 443 latency "
+                "is used, then HTTPS response time as a last fallback. A candidate "
+                "must answer over HTTPS and return BongaCams branding; the fastest "
+                "valid host below the configured latency threshold is selected. "
+                "If all valid hosts exceed the threshold, the fastest valid host is "
+                "selected and the high latency is reported. Search results and page "
+                "branding are indicators, not cryptographic proof of domain ownership."
             ),
         }
