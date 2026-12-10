@@ -51,10 +51,11 @@ class InspectInterfaceScenario:
             )
 
     def execute(self, context, platform) -> dict:
-        # One shared three-minute discovery budget for the landing page,
-        # public-room discovery, navigation, and chat-shell detection.
+        # One shared three-minute budget starts at scenario entry.
         deadline = time.monotonic() + 180.0
-        self._wait_for_document(context, "landing page", timeout=180.0)
+        self._wait_for_document(
+            context, "landing page", timeout=max(0.1, deadline - time.monotonic())
+        )
 
         result = platform.inspect_public_page(context)
         candidates = []
