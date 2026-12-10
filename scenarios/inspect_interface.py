@@ -142,6 +142,7 @@ class InspectInterfaceScenario:
         discovery_started = time.monotonic()
         discovery_deadline = discovery_started + discovery_timeout
         room_started = None
+        room_total_budget = room_load_timeout
         last_discovery_status = 0.0
         last_scroll_at = discovery_started
         last_scan_at = 0.0
@@ -312,7 +313,8 @@ class InspectInterfaceScenario:
             # The overall deadline remains finite: one configured timeout per
             # unvisited mirror plus the currently selected mirror.
             remaining_mirrors = platform.untried_mirror_count()
-            room_deadline = room_started + room_load_timeout * (remaining_mirrors + 1)
+            room_total_budget = room_load_timeout * (remaining_mirrors + 1)
+            room_deadline = room_started + room_total_budget
             mirror_deadline = room_started + room_load_timeout
             last_status_log = 0.0
             last_chat_toggle = 0.0
@@ -322,7 +324,7 @@ class InspectInterfaceScenario:
             context.logger.info(
                 "[MIRROR] Room/chat phase budget: %s seconds per mirror, "
                 "%d untried mirror(s), total budget=%s seconds",
-                room_load_timeout, remaining_mirrors, room_load_timeout * (remaining_mirrors + 1),
+                room_load_timeout, remaining_mirrors, room_total_budget,
             )
             while time.monotonic() < room_deadline:
                 try:
@@ -475,7 +477,7 @@ class InspectInterfaceScenario:
                         context.logger.info(
                             "[ROOM LOAD] elapsed=%.1fs/%ss url=%s ready_state=%s "
                             "body=%s links=%s images=%s",
-                            elapsed, room_load_timeout, context.driver.current_url,
+                            elapsed, room_total_budget, context.driver.current_url,
                             page_state.get("ready_state"),
                             page_state.get("body_present"),
                             page_state.get("link_count"),
@@ -516,15 +518,15 @@ class InspectInterfaceScenario:
                 if platform.is_allowed_public_landing_url(final_url):
                     status = "room_navigation_not_completed_within_timeout"
                     context.logger.warning(
-                        "[NAVIGATION] Room URL was not reached within the %s-second budget",
-                        room_load_timeout,
+                        "[NAVIGATION] Room URL was not reached within the %s-second mirror budget",
+                        room_total_budget,
                     )
                 else:
                     status = "chat_ui_not_detected_within_room_load_timeout"
                     context.logger.warning(
                         "[CHAT] Room loaded, but public chat UI was not detected "
-                        "within the %s-second budget",
-                        room_load_timeout,
+                        "within the %s-second total mirror budget",
+                        room_total_budget,
                     )
                 result["room_inspection"] = {
                     "status": status,
@@ -536,7 +538,8 @@ class InspectInterfaceScenario:
 
         result["landing_page_budget_seconds"] = landing_timeout
         result["room_discovery_budget_seconds"] = discovery_timeout
-        result["room_load_budget_seconds"] = room_load_timeout
+        result["room_load_budget_seconds"] = room_total_budget
+        result["room_load_budget_per_mirror_seconds"] = room_load_timeout
         result["room_load_elapsed_seconds"] = (
             round(time.monotonic() - room_started, 2) if room_started else 0.0
         )
