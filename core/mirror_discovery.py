@@ -787,12 +787,6 @@ class MirrorDiscovery:
         self.geoip_cache_days = max(
             1.0, float(self.settings.get("geoip_cache_days", 30))
         )
-        self.geoip_timeout_seconds = max(
-            1.0, float(self.settings.get("geoip_timeout_seconds", 4.0))
-        )
-        self.geoip_cache_days = max(
-            1.0, float(self.settings.get("geoip_cache_days", 30))
-        )
 
     @staticmethod
     def _search_url(engine: str, query: str) -> str | None:
