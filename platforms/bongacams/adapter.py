@@ -288,18 +288,19 @@ class BongaCamsAdapter(PlatformAdapter):
           if (!['continue', 'continue to site', 'продолжить'].includes(label)) continue;
 
           let scope = el;
+          let unsafe = false;
+          let scopeLabel = '';
           for (let depth = 0; scope && depth < 5; depth++, scope = scope.parentElement) {
             const text = (scope.innerText || '').replace(/\\s+/g, ' ').slice(0, 3000);
-            if (ageTerms.test(text)) {
-              scope = null;
+            if (ageTerms.test(text)) { unsafe = true; break; }
+            if (scope.matches('[role="dialog"], dialog, [class*="modal" i], [class*="popup" i], [class*="overlay" i]')) {
+              scopeLabel = scope.tagName.toLowerCase() + '.' + String(scope.className || '').slice(0,180);
               break;
             }
-            if (scope.matches('[role="dialog"], dialog, [class*="modal" i], [class*="popup" i], [class*="overlay" i]')) break;
           }
-          if (!scope) continue;
+          if (unsafe) continue;
           el.click();
-          return {clicked:true, label, scope_tag:scope.tagName.toLowerCase(),
-            scope_class:String(scope.className || '').slice(0,180)};
+          return {clicked:true, label, scope:scopeLabel || 'explicit_continue_control'};
         }
         return {clicked:false};
         """;
@@ -412,6 +413,8 @@ class BongaCamsAdapter(PlatformAdapter):
                 continue
         if target is None:
             raise RuntimeError("Detected room anchor is not currently clickable")
+        if context.diagnostics:
+            context.diagnostics.capture_screenshot(context, "selected_room_card_before_click")
         target.click()
         context.logger.info("Public room card click dispatched; waiting for browser navigation")
 
