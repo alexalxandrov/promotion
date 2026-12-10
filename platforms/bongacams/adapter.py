@@ -585,7 +585,7 @@ class BongaCamsAdapter(PlatformAdapter):
             self._security_page_active = False
             return False
         if self._security_page_active:
-            return False
+            return True
 
         self._security_page_active = True
         self.security_verification_count += 1
