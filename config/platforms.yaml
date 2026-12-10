@@ -8,8 +8,10 @@ platforms:
       database_path: data/mirrors.sqlite3
       request_timeout: 8
       max_search_results: 12
-      max_candidates: 60
-      max_probe_candidates: 40
+      max_mirrors: 20
+      min_mirrors: 10
+      max_candidates: 20
+      max_probe_candidates: 20
       max_latency_ms: 1500
       ping_timeout_seconds: 1.5
       search_engines:
