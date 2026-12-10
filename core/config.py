@@ -45,7 +45,7 @@ class InspectionConfig:
     scan_interval_seconds: float = 0.5
     scroll_interval_seconds: float = 1.5
     room_poll_interval_seconds: float = 0.35
-    video_probe_after_seconds: float = 2.0
+    video_probe_after_seconds: float = 5.0
     video_control_wait_seconds: float = 6.0
     max_room_attempts: int = 12
 
@@ -151,7 +151,7 @@ def load_config() -> AppConfig:
             scan_interval_seconds=max(0.1, float(inspection.get("scan_interval_seconds", 0.5))),
             scroll_interval_seconds=max(0.5, float(inspection.get("scroll_interval_seconds", 1.5))),
             room_poll_interval_seconds=max(0.1, float(inspection.get("room_poll_interval_seconds", 0.35))),
-            video_probe_after_seconds=max(0.5, float(inspection.get("video_probe_after_seconds", 2.0))),
+            video_probe_after_seconds=max(0.5, float(inspection.get("video_probe_after_seconds", 5.0))),
             video_control_wait_seconds=max(1.0, float(inspection.get("video_control_wait_seconds", 6.0))),
             max_room_attempts=max(1, int(inspection.get("max_room_attempts", 12))),
         ),
