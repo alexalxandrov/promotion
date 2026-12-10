@@ -10,18 +10,19 @@ runtime:
   browser_binary: null
   driver_path: null
   page_load_strategy: none
-  manual_review_pause: true
-  page_load_timeout: 45
+  manual_review_pause: false
+  page_load_timeout: 20
   implicit_wait: 0
-  explicit_wait: 12
+  explicit_wait: 8
 
 inspection:
   max_links: 120
   max_controls: 150
-  dynamic_wait: 25
+  dynamic_wait: 10
   save_screenshot: true
   max_room_candidates: 60
   allow_single_room_open: true
+  preferred_room_url: "https://bongacams.com/auroraduval"
 
 diagnostics:
   enabled: true
