@@ -268,6 +268,57 @@ class BongaCamsAdapter(PlatformAdapter):
         context.logger.info("Detected %d visible public room candidates", len(output))
         return output
 
+    def click_continue_interstitial(self, context) -> bool:
+        """Click an explicit Continue control, but never an age/identity gate."""
+        script = r"""
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && s.display !== 'none' &&
+            s.visibility !== 'hidden' && Number(s.opacity) !== 0;
+        };
+        const ageTerms = /\\b(age|18\\+|over 18|adult|date of birth|birth date|verify|verification|identity|моложе|совершеннолет|возраст|дата рождения)\\b/i;
+        const controls = Array.from(document.querySelectorAll(
+          'button, [role="button"], a, input[type="button"], input[type="submit"]'
+        ));
+        for (const el of controls) {
+          if (!visible(el) || el.disabled) continue;
+          const label = (el.innerText || el.getAttribute('aria-label') ||
+            el.getAttribute('title') || el.value || '').replace(/\\s+/g, ' ').trim().toLowerCase();
+          if (!['continue', 'continue to site', 'продолжить'].includes(label)) continue;
+
+          let scope = el;
+          for (let depth = 0; scope && depth < 5; depth++, scope = scope.parentElement) {
+            const text = (scope.innerText || '').replace(/\\s+/g, ' ').slice(0, 3000);
+            if (ageTerms.test(text)) {
+              scope = null;
+              break;
+            }
+            if (scope.matches('[role="dialog"], dialog, [class*="modal" i], [class*="popup" i], [class*="overlay" i]')) break;
+          }
+          if (!scope) continue;
+          el.click();
+          return {clicked:true, label, scope_tag:scope.tagName.toLowerCase(),
+            scope_class:String(scope.className || '').slice(0,180)};
+        }
+        return {clicked:false};
+        """;
+        try:
+            outcome = context.driver.execute_script(script) or {"clicked": False}
+        except WebDriverException as exc:
+            context.logger.warning("Continue control inspection failed: %s", type(exc).__name__)
+            return False
+        if outcome.get("clicked"):
+            context.logger.info(
+                "Clicked non-age Continue control: label=%r scope=%s.%s",
+                outcome.get("label"), outcome.get("scope_tag"), outcome.get("scope_class")
+            )
+            return True
+        context.logger.info(
+            "No safe, explicit Continue control found; no age/identity gate was clicked"
+        )
+        return False
+
     def accept_cookie_consent(self, context) -> bool:
         """Accept only an explicitly identified cookie-consent control."""
         script = r"""
