@@ -159,6 +159,30 @@ class PublicRoomAccessAndVideoControlTests(unittest.TestCase):
         self.assertEqual(result["label"], "Play")
         self.assertEqual(result["status"], "clicked")
 
+    def test_recognizes_stripchat_live_overlay_only_inside_a_video_player(self):
+        adapter = StripchatAdapter()
+        driver = SimpleNamespace(execute_script=Mock(return_value={
+            "clicked": True,
+            "label": "LIVE",
+            "control_kind": "live_overlay",
+            "player_root_count": 2,
+            "live_overlay_count": 1,
+        }))
+        result = adapter.activate_public_video_control(SimpleNamespace(driver=driver))
+
+        self.assertTrue(result["clicked"])
+        self.assertEqual(result["label"], "LIVE")
+        self.assertEqual(result["control_kind"], "live_overlay")
+        self.assertEqual(result["player_root_count"], 2)
+        self.assertEqual(result["live_overlay_count"], 1)
+
+        script = driver.execute_script.call_args.args[0]
+        self.assertIn(".player-controls-layers__layer--toggle", script)
+        self.assertIn("root.matches('video') || Boolean(root.querySelector('video'))", script)
+        self.assertIn("button, [role=\"button\"]", script)
+        self.assertIn("excludedChat", script)
+        self.assertNotIn("[onclick]", script)
+
     def test_reports_missing_player_control_without_click(self):
         adapter = StripchatAdapter()
         driver = SimpleNamespace(execute_script=Mock(return_value={
