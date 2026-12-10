@@ -83,6 +83,23 @@ class InspectInterfaceScenario:
         platform.accept_cookie_consent(context)
         time.sleep(1.0)
 
+        try:
+            locale_info = context.driver.execute_script(
+                "return {navigator: navigator.language || '', "
+                "document: document.documentElement ? "
+                "(document.documentElement.lang || '') : ''};"
+            ) or {}
+            context.logger.info(
+                "[LOCALE] Browser language=%s page language=%s",
+                locale_info.get("navigator") or "unknown",
+                locale_info.get("document") or "not declared",
+            )
+        except WebDriverException as exc:
+            context.logger.debug(
+                "[LOCALE DEBUG] Could not inspect page language: %s",
+                type(exc).__name__,
+            )
+
         result = platform.inspect_public_page(context)
         candidates = []
         printed_candidates = False
