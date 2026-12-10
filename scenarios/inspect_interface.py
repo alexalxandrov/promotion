@@ -59,7 +59,7 @@ class InspectInterfaceScenario:
 
         # Handle the site's explicit Continue interstitial before discovering rooms.
         # The adapter refuses controls whose surrounding text indicates an age/identity gate.
-        platform.click_continue_interstitial(context)
+        continue_clicked = platform.click_continue_interstitial(context)
         platform.accept_cookie_consent(context)
         time.sleep(1.0)
 
@@ -78,6 +78,15 @@ class InspectInterfaceScenario:
         )
         while time.monotonic() < deadline:
             try:
+                if not continue_clicked:
+                    continue_clicked = platform.click_continue_interstitial(context)
+                    if continue_clicked:
+                        time.sleep(1.0)
+                        result = platform.inspect_public_page(context)
+                        if context.diagnostics:
+                            context.diagnostics.capture_screenshot(
+                                context, "rooms_listing_after_continue"
+                            )
                 if selected is None:
                     candidates = platform.find_public_room_candidates(context)
                     result["public_room_candidates"] = candidates
