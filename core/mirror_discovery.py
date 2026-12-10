@@ -1166,53 +1166,65 @@ class MirrorDiscovery:
         if not primary_domain:
             raise ValueError("Primary BongaCams URL has an invalid hostname")
 
+        saved_pool_before_search = self.registry.mirror_count()
+        search_required = saved_pool_before_search <= self.min_mirrors
+        discovered: dict[str, dict[str, Any]] = {}
+        official_refs: list[tuple[str, str]] = []
         queries = self.settings.get("search_queries", DEFAULT_SEARCH_QUERIES)
         engines = self.settings.get(
             "search_engines", ["yandex", "duckduckgo", "bing"]
         )
-        jobs = [(str(engine), str(query)) for engine in engines for query in queries]
-        self.logger.info(
-            "[DISCOVERY] Search plan: providers=%s queries=%d requests=%d",
-            ", ".join(str(engine) for engine in engines),
-            len(queries), len(jobs),
-        )
 
-        discovered: dict[str, dict[str, Any]] = {}
-        official_refs = self._fetch_official_references()
-        for domain, source_url in official_refs:
-            discovered[domain] = {
-                "official_reference": True,
-                "sources": [{
-                    "source_type": "official_affiliate_reference",
-                    "source_url": source_url,
-                    "query": "",
-                }],
-            }
-
-        with ThreadPoolExecutor(max_workers=min(8, max(1, len(jobs)))) as pool:
-            futures = {
-                pool.submit(self._run_search, engine, query): (engine, query)
-                for engine, query in jobs
-            }
-            for future in as_completed(futures):
-                engine, query = futures[future]
-                try:
-                    results = future.result()
-                except Exception as exc:
-                    self.logger.debug(
-                        "Search failed (%s, %r): %s", engine, query, exc
-                    )
-                    continue
-                for domain, source_url in results:
-                    current = discovered.setdefault(
-                        domain,
-                        {"official_reference": False, "sources": []},
-                    )
-                    current["sources"].append({
-                        "source_type": f"search_engine:{engine}",
+        if search_required:
+            jobs = [(str(engine), str(query)) for engine in engines for query in queries]
+            self.logger.info(
+                "[DISCOVERY] Pool=%d/%d reached low-water mark=%d; searching providers=%s "
+                "queries=%d requests=%d",
+                saved_pool_before_search, self.max_mirrors, self.min_mirrors,
+                ", ".join(str(engine) for engine in engines),
+                len(queries), len(jobs),
+            )
+            official_refs = self._fetch_official_references()
+            for domain, source_url in official_refs:
+                discovered[domain] = {
+                    "official_reference": True,
+                    "sources": [{
+                        "source_type": "official_affiliate_reference",
                         "source_url": source_url,
-                        "query": query,
-                    })
+                        "query": "",
+                    }],
+                }
+
+            with ThreadPoolExecutor(max_workers=min(8, max(1, len(jobs)))) as pool:
+                futures = {
+                    pool.submit(self._run_search, engine, query): (engine, query)
+                    for engine, query in jobs
+                }
+                for future in as_completed(futures):
+                    engine, query = futures[future]
+                    try:
+                        results = future.result()
+                    except Exception as exc:
+                        self.logger.debug(
+                            "Search failed (%s, %r): %s", engine, query, exc
+                        )
+                        continue
+                    for domain, source_url in results:
+                        current = discovered.setdefault(
+                            domain,
+                            {"official_reference": False, "sources": []},
+                        )
+                        current["sources"].append({
+                            "source_type": f"search_engine:{engine}",
+                            "source_url": source_url,
+                            "query": query,
+                        })
+        else:
+            self.logger.info(
+                "[DISCOVERY] Saved pool=%d/%d is above low-water mark=%d; "
+                "search engines and official sources are skipped",
+                saved_pool_before_search, self.max_mirrors, self.min_mirrors,
+            )
 
         discovered = {
             domain: item for domain, item in discovered.items()
@@ -1324,7 +1336,9 @@ class MirrorDiscovery:
 
         def usable(info: dict[str, Any]) -> bool:
             return bool(
-                info.get("reachable")
+                info.get("country_code") != "UA"
+                and "UA" not in (info.get("country_codes") or [])
+                and info.get("reachable")
                 and info.get("brand_match")
                 and not info.get("directory_match")
                 and info.get("latency_ms") is not None
@@ -1378,6 +1392,24 @@ class MirrorDiscovery:
                     classification = "unavailable"
                 self.registry.record_check(domain, info, classification)
                 probe_results.append((domain, info, classification, usable(info)))
+
+        ukrainian_host_domains = [
+            domain
+            for domain, info, classification, _ in probe_results
+            if domain != primary_domain and (
+                info.get("country_code") == "UA"
+                or "UA" in (info.get("country_codes") or [])
+                or classification in {
+                    "ukrainian_hosting_excluded", "ukrainian_mirror_excluded"
+                }
+            )
+        ]
+        removed_ukrainian = self.registry.remove_domains(ukrainian_host_domains)
+        if removed_ukrainian:
+            self.logger.warning(
+                "[REGISTRY] Permanently removed Ukrainian mirror(s), ignoring the 10-entry floor: %s",
+                ", ".join(removed_ukrainian),
+            )
 
         bad_mirrors = [
             (domain, info)
@@ -1459,6 +1491,9 @@ class MirrorDiscovery:
                 "latency_ms": info.get("latency_ms"),
                 "latency_source": info.get("latency_source"),
                 "classification": classification,
+                "country_code": info.get("country_code"),
+                "country_codes": info.get("country_codes", []),
+                "country_lookup_unverified": info.get("country_lookup_unverified", False),
                 "official_reference": info.get("official_reference", False),
                 "search_engine_count": info.get("search_engine_count", 0),
                 "current_search_result": info.get("current_search_result", False),
@@ -1516,6 +1551,10 @@ class MirrorDiscovery:
             "primary_classification": primary_classification,
             "latency_threshold_ms": self.max_latency_ms,
             "ping_timeout_seconds": self.ping_timeout_seconds,
+            "search_performed": search_required,
+            "saved_pool_before_search": saved_pool_before_search,
+            "geoip_cache_days": self.geoip_cache_days,
+            "removed_ukrainian_mirrors": removed_ukrainian,
             "latency_report": latency_report,
             "ranked_candidate_urls": [
                 {
@@ -1552,15 +1591,13 @@ class MirrorDiscovery:
             ],
             "candidates": history,
             "automatic_fallback_policy": (
-                "Every run searches configured public search engines and BongaCash "
-                "sources. All discovered domains and their source URLs are saved in "
-                "SQLite. Fresh search results are pinged/probed before historical "
-                "candidates. ICMP is preferred; when ICMP is filtered, TCP 443 latency "
-                "is used, then HTTPS response time as a last fallback. A candidate "
-                "must answer over HTTPS and return BongaCams branding; the fastest "
-                "valid host below the configured latency threshold is selected. "
-                "If all valid hosts exceed the threshold, the fastest valid host is "
-                "selected and the high latency is reported. Search results and page "
-                "branding are indicators, not cryptographic proof of domain ownership."
+                "The SQLite mirror pool is retained between runs and capped at 20. "
+                "Saved mirrors are re-probed on every run without search. Search engines "
+                "and official sources are contacted only when the saved pool reaches "
+                "the configured low-water mark of 10. Ukrainian country-code domains "
+                "and hosts whose resolved IPs are geolocated to UA are excluded. "
+                "IP country results are cached locally for the configured TTL. ICMP is "
+                "preferred; TCP 443 and HTTPS response time are fallbacks. A mirror "
+                "must be reachable over HTTPS and return BongaCams branding."
             ),
         }
