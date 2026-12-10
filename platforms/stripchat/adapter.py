@@ -442,12 +442,25 @@ class StripchatAdapter(PlatformAdapter):
         ].join(',');
         const nodes = Array.from(new Set(document.querySelectorAll(selectors)))
           .filter(visible).slice(0, 40);
+        const headings = Array.from(document.querySelectorAll(
+          'h1, h2, h3, [role="heading"]'
+        )).filter(visible).slice(0, 20).map(el =>
+          String(el.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 220)
+        );
+        const controls = Array.from(document.querySelectorAll(
+          'button, [role="button"], input[type="submit"], input[type="button"], a'
+        )).filter(visible).slice(0, 80).map(el => [
+          el.innerText || '', el.getAttribute('aria-label') || '',
+          el.getAttribute('title') || '', el.value || ''
+        ].join(' ').replace(/\s+/g, ' ').trim().slice(0, 220));
         return {
           title: document.title || '',
           captcha_frame_count: Array.from(document.querySelectorAll(
             'iframe[src*="captcha" i], iframe[src*="turnstile" i], ' +
             '[data-sitekey], [id*="captcha" i], [class*="captcha" i]'
           )).filter(visible).length,
+          headings,
+          controls,
           regions: nodes.map(el => ({
             id: String(el.id || '').slice(0, 100),
             class_name: String(el.className || '').slice(0, 180),
@@ -479,7 +492,11 @@ class StripchatAdapter(PlatformAdapter):
             str(item.get("text") or "")
             for item in raw.get("regions", [])
         ).casefold()
-        combined = title + " " + region_text
+        structural_text = " ".join(
+            str(item or "")
+            for item in (raw.get("headings") or []) + (raw.get("controls") or [])
+        ).casefold()
+        combined = title + " " + region_text + " " + structural_text
         marker = next((item for item in markers if item in combined), None)
         captcha_frames = int(raw.get("captcha_frame_count") or 0)
         detected = bool(captcha_frames or marker)
