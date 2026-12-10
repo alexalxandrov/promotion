@@ -1,20 +1,20 @@
 # promotion
 
-A modular Selenium automation framework with a single, no-argument entry point.
+A modular Selenium framework with a single, no-argument entry point.
 
 ## Current status
 
-The first implementation stage provides:
+The current inspection stage includes:
 
-- `main.py` as the only application entry point and orchestrator starter;
+- `main.py` as the only application entry point;
 - YAML-based runtime configuration;
-- Selenium WebDriver lifecycle management;
-- automatic detection of Chrome/Chromium binaries and a local `chromedriver`;
-- a registry for platform adapters and scenarios;
-- a BongaCams adapter limited to the public landing page;
-- an inspection scenario that records page title, URL, public links and visible form controls.
+- Selenium WebDriver with Chrome/Chromium or Firefox;
+- non-blocking page navigation (`page_load_strategy: none`) followed by bounded DOM-stability polling;
+- a read-only detector for links, buttons, inputs, ARIA roles and JavaScript click targets;
+- a manual review checkpoint so the operator can inspect the visible browser and handle ordinary public-page navigation themselves;
+- inspection details in the application log and an optional screenshot in `logs/public-page.png`.
 
-This initial build does **not** log in, register accounts, enter rooms, send messages, initiate private sessions, make purchases, or bypass age, CAPTCHA, authentication or other access controls.
+The detector identifies likely action types but does not execute them. It does not log in, register accounts, enter rooms automatically, send messages, initiate private sessions, make purchases, confirm age, solve CAPTCHA, or bypass authentication/access controls.
 
 ## Requirements
 
@@ -22,92 +22,36 @@ This initial build does **not** log in, register accounts, enter rooms, send mes
 - Google Chrome or Chromium, or Mozilla Firefox
 - A network connection to the configured public website
 
-For Chrome/Chromium, Selenium Manager can resolve a driver automatically when downloads are available. On Parrot OS, using the distribution's matching Chromium and ChromeDriver packages is usually more predictable:
+On Parrot OS, install Chromium and its matching driver:
 
 ```bash
 sudo apt update
 sudo apt install chromium chromium-driver
-```
-
-Check that both commands are available and report compatible versions:
-
-```bash
 chromium --version
 chromedriver --version
 ```
 
-The application automatically searches PATH for common Chrome/Chromium binary names and for `chromedriver`. Optional absolute-path overrides are available as `runtime.browser_binary` and `runtime.driver_path` in `config/settings.yaml`.
-
-## Install
+## Install and run
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-```
-
-## Run
-
-```bash
 python main.py
 ```
+
+Run from the VS Code integrated terminal if you want to use the interactive manual-review pause. After the initial DOM inspection, the script pauses while the visible Chromium window remains open. Review the page, perform any appropriate public-page action manually, then return to the terminal and press Enter. The script waits again and captures the resulting public DOM.
 
 There are no command-line flags. Platform and scenario selection are stored in `config/settings.yaml`.
 
 ## Configuration
 
-Default settings:
+- `runtime.headless`: set to `false` to display the browser.
+- `runtime.page_load_strategy`: `none`, `eager`, or `normal`. The default `none` avoids waiting for all third-party network requests.
+- `runtime.manual_review_pause`: pause for manual inspection between navigation and final capture.
+- `inspection.dynamic_wait`: maximum time to wait for DOM stability in each phase.
+- `inspection.save_screenshot`: save the final visible page to `logs/public-page.png`.
 
-- platform: `bongacams`
-- scenario: `inspect`
-- browser: `chrome`
-- headless: `false`
-- browser_binary / driver_path: `null` (automatic detection)
+## Safety boundary
 
-Change these values in `config/settings.yaml`. Platform URLs and enablement are defined in `config/platforms.yaml`.
-
-## Project layout
-
-```text
-main.py
-core/
-  browser.py
-  config.py
-  context.py
-  logger.py
-  orchestrator.py
-  registry.py
-  safety.py
-platforms/
-  base.py
-  bongacams/
-    adapter.py
-scenarios/
-  inspect_interface.py
-config/
-  settings.yaml
-  platforms.yaml
-logs/
-requirements.txt
-```
-
-## Logs
-
-Runtime logs are written to the console and `logs/promotion.log`. Optional page screenshots are disabled by default and can be enabled in `config/settings.yaml`.
-
-## Adding a platform
-
-1. Implement the `PlatformAdapter` contract in `platforms/<platform>/adapter.py`.
-2. Add the platform's HTTPS public entry URL to `config/platforms.yaml`.
-3. Register the adapter in `main.py`'s `build_registry()`.
-
-## Adding a scenario
-
-Create a scenario class with an `execute(context, platform)` method and register it in `build_registry()`. The current safety policy deliberately allows only the `inspect` scenario. Any future communication workflow must be restricted to test environments or recipients with documented, explicit opt-in.
-
-## Design notes
-
-- No Docker dependency.
-- No stealth or anti-detection modifications.
-- No automated interaction with age gates, CAPTCHA, login barriers or paid/private areas.
-- Explicit Selenium waits are used instead of fixed sleeps.
+The project is for read-only inspection of public pages. It does not automate age/identity checks, CAPTCHA, login barriers, paid/private areas, or unsolicited communication. Any future communication workflow must be limited to test environments or recipients with documented, explicit opt-in.
