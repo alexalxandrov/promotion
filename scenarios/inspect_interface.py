@@ -444,7 +444,7 @@ class InspectInterfaceScenario:
                                 if (
                                     not video_control_attempted
                                     and elapsed_in_room >= float(
-                                        getattr(inspection, "video_probe_after_seconds", 2.0)
+                                        getattr(inspection, "video_probe_after_seconds", 5.0)
                                     )
                                 ):
                                     video_control_attempted = True
