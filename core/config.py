@@ -54,6 +54,7 @@ class InspectionConfig:
 class DiagnosticsConfig:
     enabled: bool = True
     retain_local_runs: int = 5
+    publish_player_diagnostics: bool = False
 
 
 @dataclass(frozen=True)
@@ -158,6 +159,9 @@ def load_config() -> AppConfig:
         diagnostics=DiagnosticsConfig(
             enabled=bool(diagnostics.get("enabled", True)),
             retain_local_runs=max(1, int(diagnostics.get("retain_local_runs", 5))),
+            publish_player_diagnostics=bool(
+                diagnostics.get("publish_player_diagnostics", False)
+            ),
         ),
         platforms=platforms,
     )
