@@ -77,7 +77,7 @@ The mirror settings are under `platforms.bongacams.mirror_discovery` in `config/
 - `official_sources`: BongaCash pages used during a low-water refill to identify operator-mentioned domains.
 - `max_mirrors` / `min_mirrors`: pool capacity and search low-water mark (20 / 10).
 - `geoip_timeout_seconds` / `geoip_cache_days`: IP-country lookup timeout and successful-result cache lifetime.
-- `max_candidates`: number of recent domains shown in the run summary; every discovered domain and source is still saved.
+- `max_candidates`: number of recent domains shown in the run summary; the persistent registry itself is capped at 20 non-primary mirrors.
 - `max_probe_candidates`: maximum number of saved mirror candidates actively pinged/probed on each run (capped at 20).
 - `max_latency_ms`: maximum acceptable network latency for automatic host selection (default 1500 ms). The fastest reachable branded host below the threshold is selected. If every valid host is slower, the fastest valid host is selected and reported as degraded.
 - `ping_timeout_seconds`: per-host ICMP timeout before TCP/443 fallback (default 1.5 seconds).
@@ -86,4 +86,4 @@ Inspection settings remain in `config/settings.yaml`, including random room-sele
 
 ## Safety boundary
 
-This project is for read-only inspection of public pages and one operator-selected public room. It does not automate age/identity checks, CAPTCHA, login barriers, paid/private areas, direct messages, or unsolicited communication. Search results are actively used, probed, and ranked. A branded result can be opened automatically for read-only inspection, but its ownership is not cryptographically verified.
+This project is for read-only inspection of public pages and one operator-selected public room. It does not automate age/identity checks, CAPTCHA, login barriers, paid/private areas, direct messages, or unsolicited communication. Search is refreshed only at the 10-mirror low-water mark. Mirror country checks use resolved public IP addresses and do not establish the physical location of an origin hidden behind a CDN or reverse proxy.
