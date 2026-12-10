@@ -18,12 +18,9 @@ class TimeoutPolicyTests(unittest.TestCase):
         self.assertEqual(config.inspection.room_discovery_timeout, 60)
         self.assertEqual(config.inspection.room_load_timeout, 60)
 
-    def test_mirror_network_timeouts_are_exactly_one_minute(self):
+    def test_automatic_mirror_discovery_is_disabled(self):
         config = load_config()
-        settings = config.platforms["bongacams"]["mirror_discovery"]
-        self.assertEqual(settings["request_timeout"], 60)
-        self.assertEqual(settings["ping_timeout_seconds"], 60)
-        self.assertEqual(settings["geoip_timeout_seconds"], 60)
+        self.assertFalse(config.platforms["stripchat"]["mirror_discovery"]["enabled"])
 
 
 if __name__ == "__main__":
