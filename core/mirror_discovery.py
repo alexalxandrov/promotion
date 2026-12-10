@@ -529,6 +529,7 @@ class MirrorRegistry:
         return removed, count
 
     def record_discovery(
+        self,
         domain: str,
         source_type: str,
         source_url: str,
@@ -1234,7 +1235,7 @@ class MirrorDiscovery:
         bad_mirrors.sort(
             key=lambda item: (
                 item[1].get("latency_ms") is None,
-                -float(item[1].get("latency_ms") or 0),
+                float(item[1].get("latency_ms") or 0),
             ),
             reverse=True,
         )
