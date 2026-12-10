@@ -1,142 +1,170 @@
-2026-12-11 00:51:12 | INFO     | promotion | Starting promotion
-2026-12-11 00:51:12 | INFO     | promotion | [BROWSER] Persistent Chrome profile: /home/oleg/.local/share/promotion/chrome-profile
-2026-12-11 00:51:12 | INFO     | promotion | [BROWSER] Preferred interface language: English (en-US)
-2026-12-11 00:51:12 | INFO     | promotion | Using browser binary: /usr/bin/chromium
-2026-12-11 00:51:12 | INFO     | promotion | Using ChromeDriver: /usr/bin/chromedriver
-2026-12-11 00:51:13 | INFO     | promotion | [BROWSER] Started: chrome (page_load_strategy=none, locale=en-US)
-2026-12-11 00:51:13 | INFO     | promotion | Diagnostics collection started: 20261210T215113Z-d375e6
-2026-12-11 00:51:13 | INFO     | promotion | Starting platform=stripchat scenario=inspect
-2026-12-11 00:51:13 | INFO     | promotion | [NAVIGATION] Opening configured official Stripchat page: https://stripchat.com/
-2026-12-11 00:51:13 | INFO     | promotion | [NAVIGATION] Landing-page request dispatched: https://stripchat.com/
-2026-12-11 00:51:13 | INFO     | promotion | [STEP 1/5] Waiting for the selected landing page
-2026-12-11 00:51:13 | INFO     | promotion | [WAIT] Waiting up to 20.0 seconds for page readiness (landing page)
-2026-12-11 00:51:14 | INFO     | promotion | [PAGE] Ready: state=interactive phase=landing page
-2026-12-11 00:51:14 | INFO     | promotion | [STEP 2/5] Checking the site-entry Continue control
-2026-12-11 00:51:17 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
-2026-12-11 00:51:17 | INFO     | promotion | [NAVIGATION] Continue is not visible yet; discovery will keep checking
-2026-12-11 00:51:17 | INFO     | promotion | Accepted cookie consent control: label='accept all' region='Button#mJ ButtonBase#Bz Button_size_100#HR Button_variant_primary#DF Button_withLabel#R4 CookieReminderContentV2__accept#LY'
-2026-12-11 00:51:17 | INFO     | promotion | [LOCALE] Browser language=en-US page language=en
-2026-12-11 00:51:24 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261210T215113Z-d375e6/screenshots/page_before_continue_or_room_detection.png
-2026-12-11 00:51:24 | INFO     | promotion | [STEP 3/5] Discovering a random public room: budget=15 s
-2026-12-11 00:51:24 | INFO     | promotion | [DEBUG] Room-load budget after room click: 18 s
-2026-12-11 00:51:27 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
-2026-12-11 00:51:27 | INFO     | promotion | [DISCOVERY] Added 52 new public room(s); unique_pool=52
-2026-12-11 00:51:27 | INFO     | promotion | [SELECTION] Random public room selected from 52 eligible candidate(s): lilith20033 — https://stripchat.com/lilith20033
-2026-12-11 00:51:27 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/lilith20033
-2026-12-11 00:51:27 | INFO     | promotion | [NAVIGATION] Public room link clicked from fresh DOM: https://stripchat.com/lilith20033 label='unnamed'
-2026-12-11 00:51:27 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261210T215113Z-d375e6/screenshots/selected_room_card_after_click.png
-2026-12-11 00:51:27 | INFO     | promotion | [NAVIGATION] Random public room card clicked; starting 18-second room-load and chat-detection timer
-2026-12-11 00:51:27 | INFO     | promotion | [STEP 4/5] Waiting for the public room and its chat interface
-2026-12-11 00:51:27 | INFO     | promotion | [CHAT] root_found=false candidates=1 containers=0 composers=0 ready_state=complete; continuing structural detection
-2026-12-11 00:51:27 | INFO     | promotion | [ROOM LOAD] elapsed=0.2s/18s url=https://stripchat.com/lilith20033 ready_state=complete body=True links=130 images=18
-2026-12-11 00:51:29 | INFO     | promotion | [ROOM FILTER] No video and no explicit Play/Live control (play_or_live_control_not_found); skipping room
-2026-12-11 00:51:29 | INFO     | promotion | [ROOM FILTER] Returning to listing after video_missing_no_play_live_control; skipped=1 attempted=1
-2026-12-11 00:51:29 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room listing after skipped room)
-2026-12-11 00:51:30 | INFO     | promotion | [PAGE] Ready: state=complete phase=public room listing after skipped room
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/serenahall_
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/CaseyCumFace
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/cute_sarah3000
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Kate-Paul
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/lilith-Y-Asmodeo
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Lizzy_Mei
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Ebonykitty
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Threesome-no-mercy
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Yui-Ch06
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/GoalXCouple
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/HotCoupleVibes-
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/angelPOJA
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Laosilaisi-xx
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Icey_barbie
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Messy_pincesses
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/NAUGHTY_LITTLE_18
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Flexy_Tracy
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Gaby-Herrera
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Anal-Nymphomaniac-Couple
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Office_Naughty_Girl
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Whitebunnyyy
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Dulceyesi
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/annablisss
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/nataleecamagro
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Bigbuttbrooklynn
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/dirty_hard12
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Hotty_Nisha21
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/BARBIEsexyCOUPLE
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/you_and_i9
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Onix_couple
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/sweetlady01
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/partysex_hot
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Jessica_Paradise
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/maidengirls
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/biancasuger
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Canadian_BBW
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Maddy_Rouse_
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/kim_couple
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/jennybeen
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/nina_blazex
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/alicee16
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Destruction_no_mercy_
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/RavennaDArcy
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Doe3yes
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/AngelBlushXXX
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Danna_and_sam
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/ICrazyOneIRL
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/chachibeby
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Gothbabbi
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Mistyc_star
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/YoungSoul_
-2026-12-11 00:51:30 | WARNING  | promotion | [NAVIGATION] Could not open candidate; trying another one: RuntimeError
-2026-12-11 00:51:30 | INFO     | promotion | [STEP 5/5] Inspection complete: title='Live Sex Cams and Free Adult Chat with Nude Girls | Stripchat' url=https://stripchat.com/ links=120 controls=150 room_candidates=52
-2026-12-11 00:51:30 | INFO     | promotion | Inspection result:\n{
+2026-12-11 00:54:40 | INFO     | promotion | Starting promotion
+2026-12-11 00:54:40 | INFO     | promotion | [BROWSER] Persistent Chrome profile: /home/oleg/.local/share/promotion/chrome-profile
+2026-12-11 00:54:40 | INFO     | promotion | [BROWSER] Preferred interface language: English (en-US)
+2026-12-11 00:54:40 | INFO     | promotion | Using browser binary: /usr/bin/chromium
+2026-12-11 00:54:40 | INFO     | promotion | Using ChromeDriver: /usr/bin/chromedriver
+2026-12-11 00:54:41 | INFO     | promotion | [BROWSER] Started: chrome (page_load_strategy=none, locale=en-US)
+2026-12-11 00:54:41 | INFO     | promotion | Diagnostics collection started: 20261210T215441Z-ba94ff
+2026-12-11 00:54:41 | INFO     | promotion | Starting platform=stripchat scenario=inspect
+2026-12-11 00:54:41 | INFO     | promotion | [NAVIGATION] Opening configured official Stripchat page: https://stripchat.com/
+2026-12-11 00:54:41 | INFO     | promotion | [NAVIGATION] Landing-page request dispatched: https://stripchat.com/
+2026-12-11 00:54:41 | INFO     | promotion | [STEP 1/5] Waiting for the selected landing page
+2026-12-11 00:54:41 | INFO     | promotion | [WAIT] Waiting up to 20.0 seconds for page readiness (landing page)
+2026-12-11 00:54:42 | INFO     | promotion | [PAGE] Ready: state=interactive phase=landing page
+2026-12-11 00:54:42 | INFO     | promotion | [STEP 2/5] Checking the site-entry Continue control
+2026-12-11 00:54:44 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
+2026-12-11 00:54:44 | INFO     | promotion | [NAVIGATION] Continue is not visible yet; discovery will keep checking
+2026-12-11 00:54:44 | INFO     | promotion | Accepted cookie consent control: label='accept all' region='Button#mJ ButtonBase#Bz Button_size_100#HR Button_variant_primary#DF Button_withLabel#R4 CookieReminderContentV2__accept#LY'
+2026-12-11 00:54:45 | INFO     | promotion | [LOCALE] Browser language=en-US page language=en
+2026-12-11 00:54:52 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261210T215441Z-ba94ff/screenshots/page_before_continue_or_room_detection.png
+2026-12-11 00:54:52 | INFO     | promotion | [STEP 3/5] Discovering a random public room: budget=15 s
+2026-12-11 00:54:52 | INFO     | promotion | [DEBUG] Room-load budget after room click: 18 s
+2026-12-11 00:54:56 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
+2026-12-11 00:54:56 | INFO     | promotion | [DISCOVERY] Added 52 new public room(s); unique_pool=52
+2026-12-11 00:54:56 | INFO     | promotion | [SELECTION] Random public room selected from 52 eligible candidate(s): Yui-Ch06 — https://stripchat.com/Yui-Ch06
+2026-12-11 00:54:56 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Yui-Ch06
+2026-12-11 00:54:57 | INFO     | promotion | [NAVIGATION] Public room link clicked from fresh DOM: https://stripchat.com/Yui-Ch06 label='unnamed'
+2026-12-11 00:54:57 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261210T215441Z-ba94ff/screenshots/selected_room_card_after_click.png
+2026-12-11 00:54:57 | INFO     | promotion | [NAVIGATION] Random public room card clicked; starting 18-second room-load and chat-detection timer
+2026-12-11 00:54:57 | INFO     | promotion | [STEP 4/5] Waiting for the public room and its chat interface
+2026-12-11 00:54:57 | INFO     | promotion | [CHAT] root_found=false candidates=2 containers=0 composers=0 ready_state=complete; continuing structural detection
+2026-12-11 00:54:57 | INFO     | promotion | [ROOM LOAD] elapsed=0.1s/18s url=https://stripchat.com/Yui-Ch06 ready_state=complete body=True links=130 images=18
+2026-12-11 00:54:59 | INFO     | promotion | [ROOM FILTER] No video and no explicit Play/Live control (play_or_live_control_not_found); skipping room
+2026-12-11 00:54:59 | INFO     | promotion | [ROOM FILTER] Returning to listing after video_missing_no_play_live_control; skipped=1 attempted=1
+2026-12-11 00:54:59 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room listing after skipped room)
+2026-12-11 00:54:59 | INFO     | promotion | [PAGE] Ready: state=complete phase=public room listing after skipped room
+2026-12-11 00:54:59 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/dirty_hard12
+2026-12-11 00:54:59 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-11 00:54:59 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/dirty_hard12
+2026-12-11 00:54:59 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/dirty_hard12 current=https://stripchat.com/dirty_hard12
+2026-12-11 00:54:59 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-11 00:54:59 | INFO     | promotion | [NAVIGATION] Opened next public room (2/12): dirty_hard12 — https://stripchat.com/dirty_hard12
+2026-12-11 00:55:00 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
+2026-12-11 00:55:00 | INFO     | promotion | [ROOM LOAD] elapsed=0.1s/18s url=https://stripchat.com/dirty_hard12 ready_state=complete body=True links=0 images=0
+2026-12-11 00:55:02 | INFO     | promotion | [ROOM FILTER] No video and no explicit Play/Live control (play_or_live_control_not_found); skipping room
+2026-12-11 00:55:02 | INFO     | promotion | [ROOM FILTER] Returning to listing after video_missing_no_play_live_control; skipped=2 attempted=2
+2026-12-11 00:55:02 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room listing after skipped room)
+2026-12-11 00:55:02 | INFO     | promotion | [PAGE] Ready: state=interactive phase=public room listing after skipped room
+2026-12-11 00:55:02 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Dulceyesi
+2026-12-11 00:55:02 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-11 00:55:02 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/Dulceyesi
+2026-12-11 00:55:02 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/Dulceyesi current=https://stripchat.com/Dulceyesi
+2026-12-11 00:55:02 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-11 00:55:02 | INFO     | promotion | [NAVIGATION] Opened next public room (3/12): Dulceyesi — https://stripchat.com/Dulceyesi
+2026-12-11 00:55:02 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=loading; continuing structural detection
+2026-12-11 00:55:02 | INFO     | promotion | [ROOM LOAD] elapsed=0.0s/18s url=https://stripchat.com/Dulceyesi ready_state=loading body=False links=0 images=0
+2026-12-11 00:55:04 | INFO     | promotion | [ROOM FILTER] No video and no explicit Play/Live control (play_or_live_control_not_found); skipping room
+2026-12-11 00:55:04 | INFO     | promotion | [ROOM FILTER] Returning to listing after video_missing_no_play_live_control; skipped=3 attempted=3
+2026-12-11 00:55:04 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room listing after skipped room)
+2026-12-11 00:55:04 | INFO     | promotion | [PAGE] Ready: state=interactive phase=public room listing after skipped room
+2026-12-11 00:55:04 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Whitebunnyyy
+2026-12-11 00:55:04 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-11 00:55:04 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/Whitebunnyyy
+2026-12-11 00:55:05 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/Whitebunnyyy current=https://stripchat.com/Whitebunnyyy
+2026-12-11 00:55:05 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-11 00:55:05 | INFO     | promotion | [NAVIGATION] Opened next public room (4/12): Whitebunnyyy — https://stripchat.com/Whitebunnyyy
+2026-12-11 00:55:05 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=loading; continuing structural detection
+2026-12-11 00:55:05 | INFO     | promotion | [ROOM LOAD] elapsed=0.0s/18s url=https://stripchat.com/Whitebunnyyy ready_state=loading body=False links=0 images=0
+2026-12-11 00:55:07 | INFO     | promotion | [ROOM FILTER] No video and no explicit Play/Live control (play_or_live_control_not_found); skipping room
+2026-12-11 00:55:07 | INFO     | promotion | [ROOM FILTER] Returning to listing after video_missing_no_play_live_control; skipped=4 attempted=4
+2026-12-11 00:55:07 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room listing after skipped room)
+2026-12-11 00:55:07 | INFO     | promotion | [PAGE] Ready: state=interactive phase=public room listing after skipped room
+2026-12-11 00:55:07 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/ICrazyOneIRL
+2026-12-11 00:55:07 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-11 00:55:07 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/ICrazyOneIRL
+2026-12-11 00:55:08 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/ICrazyOneIRL current=https://stripchat.com/ICrazyOneIRL
+2026-12-11 00:55:08 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-11 00:55:08 | INFO     | promotion | [NAVIGATION] Opened next public room (5/12): ICrazyOneIRL — https://stripchat.com/ICrazyOneIRL
+2026-12-11 00:55:08 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=loading; continuing structural detection
+2026-12-11 00:55:08 | INFO     | promotion | [ROOM LOAD] elapsed=0.0s/18s url=https://stripchat.com/ICrazyOneIRL ready_state=loading body=False links=0 images=0
+2026-12-11 00:55:10 | INFO     | promotion | [ROOM FILTER] No video and no explicit Play/Live control (play_or_live_control_not_found); skipping room
+2026-12-11 00:55:10 | INFO     | promotion | [ROOM FILTER] Returning to listing after video_missing_no_play_live_control; skipped=5 attempted=5
+2026-12-11 00:55:10 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room listing after skipped room)
+2026-12-11 00:55:10 | INFO     | promotion | [PAGE] Ready: state=interactive phase=public room listing after skipped room
+2026-12-11 00:55:10 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/you_and_i9
+2026-12-11 00:55:10 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-11 00:55:10 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/you_and_i9
+2026-12-11 00:55:10 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/you_and_i9 current=https://stripchat.com/you_and_i9
+2026-12-11 00:55:10 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-11 00:55:10 | INFO     | promotion | [NAVIGATION] Opened next public room (6/12): you_and_i9 — https://stripchat.com/you_and_i9
+2026-12-11 00:55:11 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=loading; continuing structural detection
+2026-12-11 00:55:11 | INFO     | promotion | [ROOM LOAD] elapsed=0.0s/18s url=https://stripchat.com/you_and_i9 ready_state=loading body=False links=0 images=0
+2026-12-11 00:55:13 | INFO     | promotion | [ROOM FILTER] No video and no explicit Play/Live control (play_or_live_control_not_found); skipping room
+2026-12-11 00:55:13 | INFO     | promotion | [ROOM FILTER] Returning to listing after video_missing_no_play_live_control; skipped=6 attempted=6
+2026-12-11 00:55:13 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room listing after skipped room)
+2026-12-11 00:55:13 | INFO     | promotion | [PAGE] Ready: state=interactive phase=public room listing after skipped room
+2026-12-11 00:55:13 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/jennybeen
+2026-12-11 00:55:13 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-11 00:55:13 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/jennybeen
+2026-12-11 00:55:13 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/jennybeen current=https://stripchat.com/jennybeen
+2026-12-11 00:55:13 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-11 00:55:13 | INFO     | promotion | [NAVIGATION] Opened next public room (7/12): jennybeen — https://stripchat.com/jennybeen
+2026-12-11 00:55:13 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=loading; continuing structural detection
+2026-12-11 00:55:13 | INFO     | promotion | [ROOM LOAD] elapsed=0.0s/18s url=https://stripchat.com/jennybeen ready_state=loading body=False links=0 images=0
+2026-12-11 00:55:15 | INFO     | promotion | [ROOM FILTER] No video and no explicit Play/Live control (play_or_live_control_not_found); skipping room
+2026-12-11 00:55:15 | INFO     | promotion | [ROOM FILTER] Returning to listing after video_missing_no_play_live_control; skipped=7 attempted=7
+2026-12-11 00:55:15 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room listing after skipped room)
+2026-12-11 00:55:15 | INFO     | promotion | [PAGE] Ready: state=interactive phase=public room listing after skipped room
+2026-12-11 00:55:16 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/petitelatinateen
+2026-12-11 00:55:16 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-11 00:55:16 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/petitelatinateen
+2026-12-11 00:55:16 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/petitelatinateen current=https://stripchat.com/petitelatinateen
+2026-12-11 00:55:16 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-11 00:55:16 | INFO     | promotion | [NAVIGATION] Opened next public room (8/12): petitelatinateen — https://stripchat.com/petitelatinateen
+2026-12-11 00:55:16 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=loading; continuing structural detection
+2026-12-11 00:55:16 | INFO     | promotion | [ROOM LOAD] elapsed=0.0s/18s url=https://stripchat.com/petitelatinateen ready_state=loading body=False links=0 images=0
+2026-12-11 00:55:18 | INFO     | promotion | [ROOM FILTER] No video and no explicit Play/Live control (play_or_live_control_not_found); skipping room
+2026-12-11 00:55:18 | INFO     | promotion | [ROOM FILTER] Returning to listing after video_missing_no_play_live_control; skipped=8 attempted=8
+2026-12-11 00:55:18 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room listing after skipped room)
+2026-12-11 00:55:18 | INFO     | promotion | [PAGE] Ready: state=interactive phase=public room listing after skipped room
+2026-12-11 00:55:18 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/partysex_hot
+2026-12-11 00:55:18 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-11 00:55:18 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/partysex_hot
+2026-12-11 00:55:19 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/partysex_hot current=https://stripchat.com/partysex_hot
+2026-12-11 00:55:19 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-11 00:55:19 | INFO     | promotion | [NAVIGATION] Opened next public room (9/12): partysex_hot — https://stripchat.com/partysex_hot
+2026-12-11 00:55:19 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=loading; continuing structural detection
+2026-12-11 00:55:19 | INFO     | promotion | [ROOM LOAD] elapsed=0.0s/18s url=https://stripchat.com/partysex_hot ready_state=loading body=False links=0 images=0
+2026-12-11 00:55:21 | INFO     | promotion | [ROOM FILTER] No video and no explicit Play/Live control (play_or_live_control_not_found); skipping room
+2026-12-11 00:55:21 | INFO     | promotion | [ROOM FILTER] Returning to listing after video_missing_no_play_live_control; skipped=9 attempted=9
+2026-12-11 00:55:21 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room listing after skipped room)
+2026-12-11 00:55:21 | INFO     | promotion | [PAGE] Ready: state=interactive phase=public room listing after skipped room
+2026-12-11 00:55:21 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/nataleecamagro
+2026-12-11 00:55:21 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-11 00:55:21 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/nataleecamagro
+2026-12-11 00:55:21 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/nataleecamagro current=https://stripchat.com/nataleecamagro
+2026-12-11 00:55:21 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-11 00:55:21 | INFO     | promotion | [NAVIGATION] Opened next public room (10/12): nataleecamagro — https://stripchat.com/nataleecamagro
+2026-12-11 00:55:21 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
+2026-12-11 00:55:21 | INFO     | promotion | [ROOM LOAD] elapsed=0.1s/18s url=https://stripchat.com/nataleecamagro ready_state=complete body=True links=0 images=0
+2026-12-11 00:55:23 | INFO     | promotion | [ROOM FILTER] No video and no explicit Play/Live control (play_or_live_control_not_found); skipping room
+2026-12-11 00:55:23 | INFO     | promotion | [ROOM FILTER] Returning to listing after video_missing_no_play_live_control; skipped=10 attempted=10
+2026-12-11 00:55:23 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room listing after skipped room)
+2026-12-11 00:55:24 | INFO     | promotion | [PAGE] Ready: state=interactive phase=public room listing after skipped room
+2026-12-11 00:55:24 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/annablisss
+2026-12-11 00:55:24 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-11 00:55:24 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/annablisss
+2026-12-11 00:55:24 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/annablisss current=https://stripchat.com/annablisss
+2026-12-11 00:55:24 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-11 00:55:24 | INFO     | promotion | [NAVIGATION] Opened next public room (11/12): annablisss — https://stripchat.com/annablisss
+2026-12-11 00:55:24 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
+2026-12-11 00:55:24 | INFO     | promotion | [ROOM LOAD] elapsed=0.1s/18s url=https://stripchat.com/annablisss ready_state=complete body=True links=0 images=0
+2026-12-11 00:55:26 | INFO     | promotion | [ROOM FILTER] No video and no explicit Play/Live control (play_or_live_control_not_found); skipping room
+2026-12-11 00:55:26 | INFO     | promotion | [ROOM FILTER] Returning to listing after video_missing_no_play_live_control; skipped=11 attempted=11
+2026-12-11 00:55:26 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room listing after skipped room)
+2026-12-11 00:55:26 | INFO     | promotion | [PAGE] Ready: state=interactive phase=public room listing after skipped room
+2026-12-11 00:55:26 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/angelPOJA
+2026-12-11 00:55:26 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-11 00:55:26 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/angelPOJA
+2026-12-11 00:55:27 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/angelPOJA current=https://stripchat.com/angelPOJA
+2026-12-11 00:55:27 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-11 00:55:27 | INFO     | promotion | [NAVIGATION] Opened next public room (12/12): angelPOJA — https://stripchat.com/angelPOJA
+2026-12-11 00:55:27 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=loading; continuing structural detection
+2026-12-11 00:55:27 | INFO     | promotion | [ROOM LOAD] elapsed=0.0s/18s url=https://stripchat.com/angelPOJA ready_state=loading body=False links=0 images=0
+2026-12-11 00:55:29 | INFO     | promotion | [ROOM FILTER] No video and no explicit Play/Live control (play_or_live_control_not_found); skipping room
+2026-12-11 00:55:29 | INFO     | promotion | [ROOM FILTER] Returning to listing after video_missing_no_play_live_control; skipped=12 attempted=12
+2026-12-11 00:55:29 | INFO     | promotion | [STEP 5/5] Inspection complete: title='Live Sex Cams and Free Adult Chat with Nude Girls | Stripchat' url=https://stripchat.com/angelPOJA links=120 controls=150 room_candidates=52
+2026-12-11 00:55:29 | INFO     | promotion | Inspection result:\n{
   "platform": "stripchat",
   "mirror_discovery": {
     "enabled": false,
@@ -151,7 +179,7 @@
       "visible": true
     },
     {
-      "text": "13930 LIVE",
+      "text": "13935 LIVE",
       "href": "https://stripchat.com/",
       "visible": true
     },
@@ -261,12 +289,12 @@
       "visible": true
     },
     {
-      "text": "Ukrainian\n196",
+      "text": "Ukrainian\n191",
       "href": "https://stripchat.com/girls/ukrainian",
       "visible": true
     },
     {
-      "text": "New Models\n1669",
+      "text": "New Models\n1677",
       "href": "https://stripchat.com/girls/new",
       "visible": true
     },
@@ -276,12 +304,12 @@
       "visible": true
     },
     {
-      "text": "BDSM\n130",
+      "text": "BDSM\n137",
       "href": "https://stripchat.com/girls/bdsm",
       "visible": true
     },
     {
-      "text": "Ticket Shows\n195",
+      "text": "Ticket Shows\n203",
       "href": "https://stripchat.com/girls/ticket-and-group-shows",
       "visible": true
     },
@@ -386,147 +414,147 @@
       "visible": true
     },
     {
-      "text": "Teen 18+\n1974",
+      "text": "Teen 18+\n1966",
       "href": "https://stripchat.com/girls/teens",
       "visible": true
     },
     {
-      "text": "Young 22+\n5783",
+      "text": "Young 22+\n5759",
       "href": "https://stripchat.com/girls/young",
       "visible": true
     },
     {
-      "text": "MILF\n1790",
+      "text": "MILF\n1801",
       "href": "https://stripchat.com/girls/milfs",
       "visible": true
     },
     {
-      "text": "Mature\n306",
+      "text": "Mature\n315",
       "href": "https://stripchat.com/girls/mature",
       "visible": true
     },
     {
-      "text": "Granny\n65",
+      "text": "Granny\n64",
       "href": "https://stripchat.com/girls/grannies",
       "visible": true
     },
     {
-      "text": "Arab\n211",
+      "text": "Arab\n213",
       "href": "https://stripchat.com/girls/arab",
       "visible": true
     },
     {
-      "text": "Asian\n652",
+      "text": "Asian\n654",
       "href": "https://stripchat.com/girls/asian",
       "visible": true
     },
     {
-      "text": "Ebony\n1548",
+      "text": "Ebony\n1553",
       "href": "https://stripchat.com/girls/ebony",
       "visible": true
     },
     {
-      "text": "Indian\n446",
+      "text": "Indian\n432",
       "href": "https://stripchat.com/girls/indian",
       "visible": true
     },
     {
-      "text": "Latina\n4313",
+      "text": "Latina\n4335",
       "href": "https://stripchat.com/girls/latin",
       "visible": true
     },
     {
-      "text": "Mixed\n410",
+      "text": "Mixed\n409",
       "href": "https://stripchat.com/girls/mixed",
       "visible": true
     },
     {
-      "text": "White\n3144",
+      "text": "White\n3124",
       "href": "https://stripchat.com/girls/white",
       "visible": true
     },
     {
-      "text": "Skinny\n3726",
+      "text": "Skinny\n3730",
       "href": "https://stripchat.com/girls/petite",
       "visible": true
     },
     {
-      "text": "Athletic\n947",
+      "text": "Athletic\n956",
       "href": "https://stripchat.com/girls/athletic",
       "visible": true
     },
     {
-      "text": "Medium\n3368",
+      "text": "Medium\n3353",
       "href": "https://stripchat.com/girls/medium",
       "visible": true
     },
     {
-      "text": "Curvy\n2240",
+      "text": "Curvy\n2232",
       "href": "https://stripchat.com/girls/curvy",
       "visible": true
     },
     {
-      "text": "BBW\n435",
+      "text": "BBW\n440",
       "href": "https://stripchat.com/girls/bbw",
       "visible": true
     },
     {
-      "text": "Blonde\n1653",
+      "text": "Blonde\n1667",
       "href": "https://stripchat.com/girls/blondes",
       "visible": true
     },
     {
-      "text": "Black\n3274",
+      "text": "Black\n3270",
       "href": "https://stripchat.com/girls/black-hair",
       "visible": true
     },
     {
-      "text": "Brunette\n4672",
+      "text": "Brunette\n4649",
       "href": "https://stripchat.com/girls/brunettes",
       "visible": true
     },
     {
-      "text": "Redhead\n428",
+      "text": "Redhead\n431",
       "href": "https://stripchat.com/girls/redheads",
       "visible": true
     },
     {
-      "text": "Colorful\n528",
+      "text": "Colorful\n525",
       "href": "https://stripchat.com/girls/colorful",
       "visible": true
     },
     {
-      "text": "8-12 tk\n4703",
+      "text": "8-12 tk\n4707",
       "href": "https://stripchat.com/girls/cheapest-privates",
       "visible": true
     },
     {
-      "text": "16-24 tk\n3058",
+      "text": "16-24 tk\n3045",
       "href": "https://stripchat.com/girls/cheap-privates",
       "visible": true
     },
     {
-      "text": "32-60 tk\n2248",
+      "text": "32-60 tk\n2238",
       "href": "https://stripchat.com/girls/middle-priced-privates",
       "visible": true
     },
     {
-      "text": "90+ tk\n565",
+      "text": "90+ tk\n575",
       "href": "https://stripchat.com/girls/luxurious-privates",
       "visible": true
     },
     {
-      "text": "Recordable Privates\n7799",
+      "text": "Recordable Privates\n7794",
       "href": "https://stripchat.com/girls/recordable-privates",
       "visible": true
     },
     {
-      "text": "Spy on Shows\n487",
+      "text": "Spy on Shows\n477",
       "href": "https://stripchat.com/girls/spy",
       "visible": true
     },
     {
-      "text": "Video Call (Cam2Cam)\n9966",
+      "text": "Video Call (Cam2Cam)\n9968",
       "href": "https://stripchat.com/girls/cam2cam",
       "visible": true
     },
@@ -712,17 +740,17 @@
     },
     {
       "text": "",
-      "href": "https://stripchat.com/Icey_barbie",
-      "visible": true
-    },
-    {
-      "text": "",
       "href": "https://stripchat.com/kim_couple",
       "visible": true
     },
     {
       "text": "",
       "href": "https://stripchat.com/YoungSoul_",
+      "visible": true
+    },
+    {
+      "text": "",
+      "href": "https://stripchat.com/Maximox98",
       "visible": true
     },
     {
@@ -742,7 +770,7 @@
     },
     {
       "text": "",
-      "href": "https://stripchat.com/nataleecamagro",
+      "href": "https://stripchat.com/petitelatinateen",
       "visible": true
     }
   ],
@@ -792,14 +820,14 @@
       "class": "header-top__live-counter live-counter live-counter--interactive media-up-to-m-hidden",
       "aria_label": "",
       "title": "",
-      "text": "13930 LIVE",
+      "text": "13935 LIVE",
       "value": "",
       "href": "https://stripchat.com/",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"header-top__live-counter live-counter live-counter--interactive media-up-to-m-hidden\" href=\"/\"><svg class=\"icon icon-dot live-counter__dot\"><use xlink:href=\"#icons-dot\"></use></svg><span><span class=\"\"><span class=\"live-counter__accent\">13930</span> LIVE</span></span></a>"
+      "outer_html": "<a class=\"header-top__live-counter live-counter live-counter--interactive media-up-to-m-hidden\" href=\"/\"><svg class=\"icon icon-dot live-counter__dot\"><use xlink:href=\"#icons-dot\"></use></svg><span><span class=\"\"><span class=\"live-counter__accent\">13935</span> LIVE</span></span></a>"
     },
     {
       "tag": "a",
@@ -1404,14 +1432,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Ukrainian",
       "title": "",
-      "text": "Ukrainian\n196",
+      "text": "Ukrainian\n191",
       "value": "",
       "href": "https://stripchat.com/girls/ukrainian",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Ukrainian\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/ukrainian\"><span class=\"SidebarLink__icon#un\">​<span class=\"SidebarLink__icon-frame#Fy\"><span class=\"country-flag country-flag--medium\" style=\"background-image: url(&quot;https://assets.chapturist.com/assets/common/components/ui/CountryFlag/images/ua.svg&quot;);\"></span></span></span><span class=\"SidebarLink__text#gq\">Ukrainian</span><span class=\"SidebarLink__counter#AW\">196</span></a>"
+      "outer_html": "<a aria-label=\"Ukrainian\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/ukrainian\"><span class=\"SidebarLink__icon#un\">​<span class=\"SidebarLink__icon-frame#Fy\"><span class=\"country-flag country-flag--medium\" style=\"background-image: url(&quot;https://assets.chapturist.com/assets/common/components/ui/CountryFlag/images/ua.svg&quot;);\"></span></span></span><span class=\"SidebarLink__text#gq\">Ukrainian</span><span class=\"SidebarLink__counter#AW\">191</span></a>"
     },
     {
       "tag": "a",
@@ -1422,14 +1450,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "New Models",
       "title": "",
-      "text": "New Models\n1669",
+      "text": "New Models\n1677",
       "value": "",
       "href": "https://stripchat.com/girls/new",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"New Models\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/new\"><span class=\"SidebarLink__icon#un\">​<span class=\"SidebarLink__icon-frame#Fy\"><svg class=\"icon icon-lightning\"><use xlink:href=\"#icons-lightning\"></use></svg></span></span><span class=\"SidebarLink__text#gq\">New Models</span><span class=\"SidebarLink__counter#AW\">1669</span></a>"
+      "outer_html": "<a aria-label=\"New Models\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/new\"><span class=\"SidebarLink__icon#un\">​<span class=\"SidebarLink__icon-frame#Fy\"><svg class=\"icon icon-lightning\"><use xlink:href=\"#icons-lightning\"></use></svg></span></span><span class=\"SidebarLink__text#gq\">New Models</span><span class=\"SidebarLink__counter#AW\">1677</span></a>"
     },
     {
       "tag": "a",
@@ -1458,14 +1486,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "BDSM",
       "title": "",
-      "text": "BDSM\n130",
+      "text": "BDSM\n137",
       "value": "",
       "href": "https://stripchat.com/girls/bdsm",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"BDSM\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/bdsm\"><span class=\"SidebarLink__icon#un\">​<span class=\"SidebarLink__icon-frame#Fy\"><svg class=\"icon icon-bunny-mask\"><use xlink:href=\"#icons-bunny-mask\"></use></svg></span></span><span class=\"SidebarLink__text#gq\">BDSM</span><span class=\"SidebarLink__counter#AW\">130</span></a>"
+      "outer_html": "<a aria-label=\"BDSM\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/bdsm\"><span class=\"SidebarLink__icon#un\">​<span class=\"SidebarLink__icon-frame#Fy\"><svg class=\"icon icon-bunny-mask\"><use xlink:href=\"#icons-bunny-mask\"></use></svg></span></span><span class=\"SidebarLink__text#gq\">BDSM</span><span class=\"SidebarLink__counter#AW\">137</span></a>"
     },
     {
       "tag": "a",
@@ -1476,14 +1504,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Ticket Shows",
       "title": "",
-      "text": "Ticket Shows\n195",
+      "text": "Ticket Shows\n203",
       "value": "",
       "href": "https://stripchat.com/girls/ticket-and-group-shows",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Ticket Shows\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/ticket-and-group-shows\"><span class=\"SidebarLink__icon#un\">​<span class=\"SidebarLink__icon-frame#Fy\"><svg class=\"icon icon-ticket-ds\"><use xlink:href=\"#icons-ticket-ds\"></use></svg></span></span><span class=\"SidebarLink__text#gq\">Ticket Shows</span><span class=\"SidebarLink__counter#AW\">195</span></a>"
+      "outer_html": "<a aria-label=\"Ticket Shows\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/ticket-and-group-shows\"><span class=\"SidebarLink__icon#un\">​<span class=\"SidebarLink__icon-frame#Fy\"><svg class=\"icon icon-ticket-ds\"><use xlink:href=\"#icons-ticket-ds\"></use></svg></span></span><span class=\"SidebarLink__text#gq\">Ticket Shows</span><span class=\"SidebarLink__counter#AW\">203</span></a>"
     },
     {
       "tag": "button",
@@ -1890,14 +1918,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Teen 18+",
       "title": "",
-      "text": "Teen 18+\n1974",
+      "text": "Teen 18+\n1966",
       "value": "",
       "href": "https://stripchat.com/girls/teens",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Teen 18+\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/teens\"><span class=\"SidebarLink__text#gq\">Teen 18+</span><span class=\"SidebarLink__counter#AW\">1974</span></a>"
+      "outer_html": "<a aria-label=\"Teen 18+\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/teens\"><span class=\"SidebarLink__text#gq\">Teen 18+</span><span class=\"SidebarLink__counter#AW\">1966</span></a>"
     },
     {
       "tag": "a",
@@ -1908,14 +1936,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Young 22+",
       "title": "",
-      "text": "Young 22+\n5783",
+      "text": "Young 22+\n5759",
       "value": "",
       "href": "https://stripchat.com/girls/young",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Young 22+\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/young\"><span class=\"SidebarLink__text#gq\">Young 22+</span><span class=\"SidebarLink__counter#AW\">5783</span></a>"
+      "outer_html": "<a aria-label=\"Young 22+\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/young\"><span class=\"SidebarLink__text#gq\">Young 22+</span><span class=\"SidebarLink__counter#AW\">5759</span></a>"
     },
     {
       "tag": "a",
@@ -1926,14 +1954,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "MILF",
       "title": "",
-      "text": "MILF\n1790",
+      "text": "MILF\n1801",
       "value": "",
       "href": "https://stripchat.com/girls/milfs",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"MILF\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/milfs\"><span class=\"SidebarLink__text#gq\">MILF</span><span class=\"SidebarLink__counter#AW\">1790</span></a>"
+      "outer_html": "<a aria-label=\"MILF\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/milfs\"><span class=\"SidebarLink__text#gq\">MILF</span><span class=\"SidebarLink__counter#AW\">1801</span></a>"
     },
     {
       "tag": "a",
@@ -1944,14 +1972,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Mature",
       "title": "",
-      "text": "Mature\n306",
+      "text": "Mature\n315",
       "value": "",
       "href": "https://stripchat.com/girls/mature",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Mature\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/mature\"><span class=\"SidebarLink__text#gq\">Mature</span><span class=\"SidebarLink__counter#AW\">306</span></a>"
+      "outer_html": "<a aria-label=\"Mature\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/mature\"><span class=\"SidebarLink__text#gq\">Mature</span><span class=\"SidebarLink__counter#AW\">315</span></a>"
     },
     {
       "tag": "a",
@@ -1962,14 +1990,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Granny",
       "title": "",
-      "text": "Granny\n65",
+      "text": "Granny\n64",
       "value": "",
       "href": "https://stripchat.com/girls/grannies",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Granny\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/grannies\"><span class=\"SidebarLink__text#gq\">Granny</span><span class=\"SidebarLink__counter#AW\">65</span></a>"
+      "outer_html": "<a aria-label=\"Granny\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/grannies\"><span class=\"SidebarLink__text#gq\">Granny</span><span class=\"SidebarLink__counter#AW\">64</span></a>"
     },
     {
       "tag": "button",
@@ -1998,14 +2026,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Arab",
       "title": "",
-      "text": "Arab\n211",
+      "text": "Arab\n213",
       "value": "",
       "href": "https://stripchat.com/girls/arab",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Arab\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/arab\"><span class=\"SidebarLink__text#gq\">Arab</span><span class=\"SidebarLink__counter#AW\">211</span></a>"
+      "outer_html": "<a aria-label=\"Arab\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/arab\"><span class=\"SidebarLink__text#gq\">Arab</span><span class=\"SidebarLink__counter#AW\">213</span></a>"
     },
     {
       "tag": "a",
@@ -2016,14 +2044,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Asian",
       "title": "",
-      "text": "Asian\n652",
+      "text": "Asian\n654",
       "value": "",
       "href": "https://stripchat.com/girls/asian",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Asian\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/asian\"><span class=\"SidebarLink__text#gq\">Asian</span><span class=\"SidebarLink__counter#AW\">652</span></a>"
+      "outer_html": "<a aria-label=\"Asian\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/asian\"><span class=\"SidebarLink__text#gq\">Asian</span><span class=\"SidebarLink__counter#AW\">654</span></a>"
     },
     {
       "tag": "a",
@@ -2034,14 +2062,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Ebony",
       "title": "",
-      "text": "Ebony\n1548",
+      "text": "Ebony\n1553",
       "value": "",
       "href": "https://stripchat.com/girls/ebony",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Ebony\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/ebony\"><span class=\"SidebarLink__text#gq\">Ebony</span><span class=\"SidebarLink__counter#AW\">1548</span></a>"
+      "outer_html": "<a aria-label=\"Ebony\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/ebony\"><span class=\"SidebarLink__text#gq\">Ebony</span><span class=\"SidebarLink__counter#AW\">1553</span></a>"
     },
     {
       "tag": "a",
@@ -2052,14 +2080,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Indian",
       "title": "",
-      "text": "Indian\n446",
+      "text": "Indian\n432",
       "value": "",
       "href": "https://stripchat.com/girls/indian",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Indian\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/indian\"><span class=\"SidebarLink__text#gq\">Indian</span><span class=\"SidebarLink__counter#AW\">446</span></a>"
+      "outer_html": "<a aria-label=\"Indian\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/indian\"><span class=\"SidebarLink__text#gq\">Indian</span><span class=\"SidebarLink__counter#AW\">432</span></a>"
     },
     {
       "tag": "a",
@@ -2070,14 +2098,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Latina",
       "title": "",
-      "text": "Latina\n4313",
+      "text": "Latina\n4335",
       "value": "",
       "href": "https://stripchat.com/girls/latin",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Latina\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/latin\"><span class=\"SidebarLink__text#gq\">Latina</span><span class=\"SidebarLink__counter#AW\">4313</span></a>"
+      "outer_html": "<a aria-label=\"Latina\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/latin\"><span class=\"SidebarLink__text#gq\">Latina</span><span class=\"SidebarLink__counter#AW\">4335</span></a>"
     },
     {
       "tag": "a",
@@ -2088,14 +2116,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Mixed",
       "title": "",
-      "text": "Mixed\n410",
+      "text": "Mixed\n409",
       "value": "",
       "href": "https://stripchat.com/girls/mixed",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Mixed\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/mixed\"><span class=\"SidebarLink__text#gq\">Mixed</span><span class=\"SidebarLink__counter#AW\">410</span></a>"
+      "outer_html": "<a aria-label=\"Mixed\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/mixed\"><span class=\"SidebarLink__text#gq\">Mixed</span><span class=\"SidebarLink__counter#AW\">409</span></a>"
     },
     {
       "tag": "a",
@@ -2106,14 +2134,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "White",
       "title": "",
-      "text": "White\n3144",
+      "text": "White\n3124",
       "value": "",
       "href": "https://stripchat.com/girls/white",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"White\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/white\"><span class=\"SidebarLink__text#gq\">White</span><span class=\"SidebarLink__counter#AW\">3144</span></a>"
+      "outer_html": "<a aria-label=\"White\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/white\"><span class=\"SidebarLink__text#gq\">White</span><span class=\"SidebarLink__counter#AW\">3124</span></a>"
     },
     {
       "tag": "button",
@@ -2142,14 +2170,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Skinny",
       "title": "",
-      "text": "Skinny\n3726",
+      "text": "Skinny\n3730",
       "value": "",
       "href": "https://stripchat.com/girls/petite",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Skinny\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/petite\"><span class=\"SidebarLink__text#gq\">Skinny</span><span class=\"SidebarLink__counter#AW\">3726</span></a>"
+      "outer_html": "<a aria-label=\"Skinny\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/petite\"><span class=\"SidebarLink__text#gq\">Skinny</span><span class=\"SidebarLink__counter#AW\">3730</span></a>"
     },
     {
       "tag": "a",
@@ -2160,14 +2188,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Athletic",
       "title": "",
-      "text": "Athletic\n947",
+      "text": "Athletic\n956",
       "value": "",
       "href": "https://stripchat.com/girls/athletic",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Athletic\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/athletic\"><span class=\"SidebarLink__text#gq\">Athletic</span><span class=\"SidebarLink__counter#AW\">947</span></a>"
+      "outer_html": "<a aria-label=\"Athletic\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/athletic\"><span class=\"SidebarLink__text#gq\">Athletic</span><span class=\"SidebarLink__counter#AW\">956</span></a>"
     },
     {
       "tag": "a",
@@ -2178,14 +2206,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Medium",
       "title": "",
-      "text": "Medium\n3368",
+      "text": "Medium\n3353",
       "value": "",
       "href": "https://stripchat.com/girls/medium",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Medium\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/medium\"><span class=\"SidebarLink__text#gq\">Medium</span><span class=\"SidebarLink__counter#AW\">3368</span></a>"
+      "outer_html": "<a aria-label=\"Medium\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/medium\"><span class=\"SidebarLink__text#gq\">Medium</span><span class=\"SidebarLink__counter#AW\">3353</span></a>"
     },
     {
       "tag": "a",
@@ -2196,14 +2224,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Curvy",
       "title": "",
-      "text": "Curvy\n2240",
+      "text": "Curvy\n2232",
       "value": "",
       "href": "https://stripchat.com/girls/curvy",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Curvy\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/curvy\"><span class=\"SidebarLink__text#gq\">Curvy</span><span class=\"SidebarLink__counter#AW\">2240</span></a>"
+      "outer_html": "<a aria-label=\"Curvy\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/curvy\"><span class=\"SidebarLink__text#gq\">Curvy</span><span class=\"SidebarLink__counter#AW\">2232</span></a>"
     },
     {
       "tag": "a",
@@ -2214,14 +2242,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "BBW",
       "title": "",
-      "text": "BBW\n435",
+      "text": "BBW\n440",
       "value": "",
       "href": "https://stripchat.com/girls/bbw",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"BBW\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/bbw\"><span class=\"SidebarLink__text#gq\">BBW</span><span class=\"SidebarLink__counter#AW\">435</span></a>"
+      "outer_html": "<a aria-label=\"BBW\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/bbw\"><span class=\"SidebarLink__text#gq\">BBW</span><span class=\"SidebarLink__counter#AW\">440</span></a>"
     },
     {
       "tag": "button",
@@ -2250,14 +2278,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Blonde",
       "title": "",
-      "text": "Blonde\n1653",
+      "text": "Blonde\n1667",
       "value": "",
       "href": "https://stripchat.com/girls/blondes",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Blonde\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/blondes\"><span class=\"SidebarLink__text#gq\">Blonde</span><span class=\"SidebarLink__counter#AW\">1653</span></a>"
+      "outer_html": "<a aria-label=\"Blonde\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/blondes\"><span class=\"SidebarLink__text#gq\">Blonde</span><span class=\"SidebarLink__counter#AW\">1667</span></a>"
     },
     {
       "tag": "a",
@@ -2268,14 +2296,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Black",
       "title": "",
-      "text": "Black\n3274",
+      "text": "Black\n3270",
       "value": "",
       "href": "https://stripchat.com/girls/black-hair",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Black\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/black-hair\"><span class=\"SidebarLink__text#gq\">Black</span><span class=\"SidebarLink__counter#AW\">3274</span></a>"
+      "outer_html": "<a aria-label=\"Black\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/black-hair\"><span class=\"SidebarLink__text#gq\">Black</span><span class=\"SidebarLink__counter#AW\">3270</span></a>"
     },
     {
       "tag": "a",
@@ -2286,14 +2314,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Brunette",
       "title": "",
-      "text": "Brunette\n4672",
+      "text": "Brunette\n4649",
       "value": "",
       "href": "https://stripchat.com/girls/brunettes",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Brunette\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/brunettes\"><span class=\"SidebarLink__text#gq\">Brunette</span><span class=\"SidebarLink__counter#AW\">4672</span></a>"
+      "outer_html": "<a aria-label=\"Brunette\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/brunettes\"><span class=\"SidebarLink__text#gq\">Brunette</span><span class=\"SidebarLink__counter#AW\">4649</span></a>"
     },
     {
       "tag": "a",
@@ -2304,14 +2332,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Redhead",
       "title": "",
-      "text": "Redhead\n428",
+      "text": "Redhead\n431",
       "value": "",
       "href": "https://stripchat.com/girls/redheads",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Redhead\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/redheads\"><span class=\"SidebarLink__text#gq\">Redhead</span><span class=\"SidebarLink__counter#AW\">428</span></a>"
+      "outer_html": "<a aria-label=\"Redhead\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/redheads\"><span class=\"SidebarLink__text#gq\">Redhead</span><span class=\"SidebarLink__counter#AW\">431</span></a>"
     },
     {
       "tag": "a",
@@ -2322,14 +2350,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Colorful",
       "title": "",
-      "text": "Colorful\n528",
+      "text": "Colorful\n525",
       "value": "",
       "href": "https://stripchat.com/girls/colorful",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Colorful\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/colorful\"><span class=\"SidebarLink__text#gq\">Colorful</span><span class=\"SidebarLink__counter#AW\">528</span></a>"
+      "outer_html": "<a aria-label=\"Colorful\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/colorful\"><span class=\"SidebarLink__text#gq\">Colorful</span><span class=\"SidebarLink__counter#AW\">525</span></a>"
     },
     {
       "tag": "button",
@@ -2358,14 +2386,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "8-12 tk",
       "title": "",
-      "text": "8-12 tk\n4703",
+      "text": "8-12 tk\n4707",
       "value": "",
       "href": "https://stripchat.com/girls/cheapest-privates",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"8-12 tk\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/cheapest-privates\"><span class=\"SidebarLink__text#gq\">8-12 tk</span><span class=\"SidebarLink__counter#AW\">4703</span></a>"
+      "outer_html": "<a aria-label=\"8-12 tk\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/cheapest-privates\"><span class=\"SidebarLink__text#gq\">8-12 tk</span><span class=\"SidebarLink__counter#AW\">4707</span></a>"
     },
     {
       "tag": "a",
@@ -2376,14 +2404,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "16-24 tk",
       "title": "",
-      "text": "16-24 tk\n3058",
+      "text": "16-24 tk\n3045",
       "value": "",
       "href": "https://stripchat.com/girls/cheap-privates",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"16-24 tk\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/cheap-privates\"><span class=\"SidebarLink__text#gq\">16-24 tk</span><span class=\"SidebarLink__counter#AW\">3058</span></a>"
+      "outer_html": "<a aria-label=\"16-24 tk\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/cheap-privates\"><span class=\"SidebarLink__text#gq\">16-24 tk</span><span class=\"SidebarLink__counter#AW\">3045</span></a>"
     },
     {
       "tag": "a",
@@ -2394,14 +2422,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "32-60 tk",
       "title": "",
-      "text": "32-60 tk\n2248",
+      "text": "32-60 tk\n2238",
       "value": "",
       "href": "https://stripchat.com/girls/middle-priced-privates",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"32-60 tk\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/middle-priced-privates\"><span class=\"SidebarLink__text#gq\">32-60 tk</span><span class=\"SidebarLink__counter#AW\">2248</span></a>"
+      "outer_html": "<a aria-label=\"32-60 tk\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/middle-priced-privates\"><span class=\"SidebarLink__text#gq\">32-60 tk</span><span class=\"SidebarLink__counter#AW\">2238</span></a>"
     },
     {
       "tag": "a",
@@ -2412,14 +2440,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "90+ tk",
       "title": "",
-      "text": "90+ tk\n565",
+      "text": "90+ tk\n575",
       "value": "",
       "href": "https://stripchat.com/girls/luxurious-privates",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"90+ tk\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/luxurious-privates\"><span class=\"SidebarLink__text#gq\">90+ tk</span><span class=\"SidebarLink__counter#AW\">565</span></a>"
+      "outer_html": "<a aria-label=\"90+ tk\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/luxurious-privates\"><span class=\"SidebarLink__text#gq\">90+ tk</span><span class=\"SidebarLink__counter#AW\">575</span></a>"
     },
     {
       "tag": "a",
@@ -2430,14 +2458,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Recordable Privates",
       "title": "",
-      "text": "Recordable Privates\n7799",
+      "text": "Recordable Privates\n7794",
       "value": "",
       "href": "https://stripchat.com/girls/recordable-privates",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Recordable Privates\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/recordable-privates\"><span class=\"SidebarLink__text#gq\">Recordable Privates</span><span class=\"SidebarLink__counter#AW\">7799</span></a>"
+      "outer_html": "<a aria-label=\"Recordable Privates\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/recordable-privates\"><span class=\"SidebarLink__text#gq\">Recordable Privates</span><span class=\"SidebarLink__counter#AW\">7794</span></a>"
     },
     {
       "tag": "a",
@@ -2448,14 +2476,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Spy on Shows",
       "title": "",
-      "text": "Spy on Shows\n487",
+      "text": "Spy on Shows\n477",
       "value": "",
       "href": "https://stripchat.com/girls/spy",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Spy on Shows\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/spy\"><span class=\"SidebarLink__text#gq\">Spy on Shows</span><span class=\"SidebarLink__counter#AW\">487</span></a>"
+      "outer_html": "<a aria-label=\"Spy on Shows\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/spy\"><span class=\"SidebarLink__text#gq\">Spy on Shows</span><span class=\"SidebarLink__counter#AW\">477</span></a>"
     },
     {
       "tag": "a",
@@ -2466,14 +2494,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Video Call (Cam2Cam)",
       "title": "",
-      "text": "Video Call (Cam2Cam)\n9966",
+      "text": "Video Call (Cam2Cam)\n9968",
       "value": "",
       "href": "https://stripchat.com/girls/cam2cam",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Video Call (Cam2Cam)\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/cam2cam\"><span class=\"SidebarLink__text#gq\">Video Call (Cam2Cam)</span><span class=\"SidebarLink__counter#AW\">9966</span></a>"
+      "outer_html": "<a aria-label=\"Video Call (Cam2Cam)\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/cam2cam\"><span class=\"SidebarLink__text#gq\">Video Call (Cam2Cam)</span><span class=\"SidebarLink__counter#AW\">9968</span></a>"
     },
     {
       "tag": "a",
@@ -2959,7 +2987,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cznOyei\" data-model-id=\"244408891\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/Destruction_no_mercy_\"><img class=\"image-background\" alt=\"Destruction_no_mercy_'s Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/244408891/1796938694\" style=\"transform: translateZ(0px);\"></a>"
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"244408891\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/Destruction_no_mercy_\"><img class=\"image-background\" alt=\"Destruction_no_mercy_'s Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/244408891/1796939264\" style=\"transform: translateZ(0px);\"></a>"
     },
     {
       "tag": "a",
@@ -3013,7 +3041,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cznOyei\" data-model-id=\"292043868\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/Flexy_Tracy\"><img class=\"image-background\" alt=\"Flexy_Tracy's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/292043868/1796938902\" style=\"transform: translateZ(0px);\"></a>"
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"292043868\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/Flexy_Tracy\"><img class=\"image-background\" alt=\"Flexy_Tracy's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/292043868/1796939352\" style=\"transform: translateZ(0px);\"></a>"
     },
     {
       "tag": "a",
@@ -3067,7 +3095,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cznOyei\" data-model-id=\"104644454\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/Office_Naughty_Girl\"><img class=\"image-background\" alt=\"Office_Naughty_Girl's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/thumbs/1796939460/104644454\" style=\"transform: translateZ(0px);\"></a>"
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"104644454\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/Office_Naughty_Girl\"><img class=\"image-background\" alt=\"Office_Naughty_Girl's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/thumbs/1796939670/104644454\" style=\"transform: translateZ(0px);\"></a>"
     },
     {
       "tag": "a",
@@ -3085,7 +3113,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cznOyei\" data-model-id=\"293040117\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/Danna_and_sam\"><img class=\"image-background\" alt=\"Danna_and_sam's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/293040117/1796939426\" style=\"transform: translateZ(0px);\"></a>"
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"293040117\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/Danna_and_sam\"><img class=\"image-background\" alt=\"Danna_and_sam's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/293040117/1796939336\" style=\"transform: translateZ(0px);\"></a>"
     },
     {
       "tag": "a",
@@ -3103,7 +3131,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"261777582\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/Dulceyesi\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/261777582/1796939189\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" alt="
+      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"261777582\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/Dulceyesi\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/261777582/1796939369\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" alt="
     },
     {
       "tag": "a",
@@ -3121,7 +3149,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cznOyei\" data-model-id=\"293491667\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/HotCoupleVibes-\"><img class=\"image-background\" alt=\"HotCoupleVibes-'s Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/293491667/1796939247\" style=\"transform: translateZ(0px);\"></a>"
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"293491667\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/HotCoupleVibes-\"><img class=\"image-background\" alt=\"HotCoupleVibes-'s Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/293491667/1796939547\" style=\"transform: translateZ(0px);\"></a>"
     },
     {
       "tag": "a",
@@ -3139,7 +3167,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"293539488\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/sweetlady01\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/293539488/1796939131\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" al"
+      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"293539488\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/sweetlady01\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/293539488/1796939311\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" al"
     },
     {
       "tag": "a",
@@ -3157,7 +3185,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"150074312\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/NAUGHTY_LITTLE_18\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/blurred/1796939460/150074312\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" alt=\""
+      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"150074312\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/NAUGHTY_LITTLE_18\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/150074312/1796939460\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-conta"
     },
     {
       "tag": "a",
@@ -3165,7 +3193,7 @@
       "type": "",
       "id": "",
       "name": "",
-      "class": "cQuV4WY cznOyei",
+      "class": "cznOyei",
       "aria_label": "",
       "title": "",
       "text": "",
@@ -3175,7 +3203,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cQuV4WY cznOyei\" data-model-id=\"111265479\" data-model-list-link=\"true\" data-model-list-no-cover=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/GoalXCouple\"></a>"
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"111265479\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/GoalXCouple\"><img class=\"image-background\" alt=\"GoalXCouple's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/111265479/1796939044\" style=\"transform: translateZ(0px);\"></a>"
     },
     {
       "tag": "a",
@@ -3183,25 +3211,7 @@
       "type": "",
       "id": "",
       "name": "",
-      "class": "cQuV4WY cmBdC0r cznOyei",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://stripchat.com/Icey_barbie",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a class=\"cQuV4WY cmBdC0r cznOyei\" data-model-id=\"293622043\" data-model-list-link=\"true\" data-model-list-no-cover=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/Icey_barbie\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/293622043/1796939015\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div></a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "cQuV4WY cznOyei",
+      "class": "cznOyei",
       "aria_label": "",
       "title": "",
       "text": "",
@@ -3211,7 +3221,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cQuV4WY cznOyei\" data-model-id=\"252047085\" data-model-list-link=\"true\" data-model-list-no-cover=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/kim_couple\"></a>"
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"252047085\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/kim_couple\"><img class=\"image-background\" alt=\"kim_couple's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/252047085/1796939283\" style=\"transform: translateZ(0px);\"></a>"
     },
     {
       "tag": "a",
@@ -3230,6 +3240,24 @@
       "action_type": "navigation",
       "handling": "inspect_only",
       "outer_html": "<a class=\"cQuV4WY cznOyei\" data-model-id=\"291430122\" data-model-list-link=\"true\" data-model-list-no-cover=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/YoungSoul_\"></a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "cQuV4WY cmBdC0r cznOyei",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://stripchat.com/Maximox98",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a class=\"cQuV4WY cmBdC0r cznOyei\" data-model-id=\"275599368\" data-model-list-link=\"true\" data-model-list-no-cover=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/Maximox98\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/275599368/1796939018\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div></a>"
     },
     {
       "tag": "button",
@@ -3319,7 +3347,43 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"171911211\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/Maddy_Rouse_\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/171911211/1796939251\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" a"
+      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"171911211\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/Maddy_Rouse_\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/171911211/1796939401\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" a"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "cznOyei",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://stripchat.com/petitelatinateen",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"214899897\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/petitelatinateen\"><img class=\"image-background\" alt=\"petitelatinateen's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/214899897/1796939536\" style=\"transform: translateZ(0px);\"></a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "cmBdC0r cznOyei",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://stripchat.com/alicee16",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"97970164\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/alicee16\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/97970164/1796939670\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" alt=\"al"
     },
     {
       "tag": "a",
@@ -3345,42 +3409,6 @@
       "type": "",
       "id": "",
       "name": "",
-      "class": "cmBdC0r cznOyei",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://stripchat.com/alicee16",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"97970164\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/alicee16\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/97970164/1796939460\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" alt=\"al"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "cmBdC0r cznOyei",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://stripchat.com/nina_blazex",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"258888354\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/nina_blazex\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/258888354/1796938855\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" al"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
       "class": "cznOyei",
       "aria_label": "",
       "title": "",
@@ -3399,53 +3427,53 @@
       "type": "",
       "id": "",
       "name": "",
-      "class": "cznOyei",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://stripchat.com/chachibeby",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a class=\"cznOyei\" data-model-id=\"283745546\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/chachibeby\"><img class=\"image-background\" alt=\"chachibeby's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/283745546/1796938723\" style=\"transform: translateZ(0px);\"></a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "cznOyei",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://stripchat.com/Doe3yes",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a class=\"cznOyei\" data-model-id=\"263862297\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/Doe3yes\"><img class=\"image-background\" alt=\"Doe3yes' Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/263862297/1796939172\" style=\"transform: translateZ(0px);\"></a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
       "class": "cmBdC0r cznOyei",
       "aria_label": "",
       "title": "",
       "text": "",
       "value": "",
-      "href": "https://stripchat.com/annablisss",
+      "href": "https://stripchat.com/nina_blazex",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"79182041\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/annablisss\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/79182041/1796938719\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" alt=\""
+      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"258888354\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/nina_blazex\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/258888354/1796939425\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" al"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "cznOyei",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://stripchat.com/TheAngelHoney",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"283212324\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/TheAngelHoney\"><img class=\"image-background\" alt=\"TheAngelHoney's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/283212324/1796939199\" style=\"transform: translateZ(0px);\"></a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "cznOyei",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://stripchat.com/beginningrectangle",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"292267777\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/beginningrectangle\"><img class=\"image-background\" alt=\"beginningrectangle's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/292267777/1796938990\" style=\"transform: translateZ(0px);\"></a>"
     }
   ],
   "visible_action_candidates": [
@@ -3494,14 +3522,14 @@
       "class": "header-top__live-counter live-counter live-counter--interactive media-up-to-m-hidden",
       "aria_label": "",
       "title": "",
-      "text": "13930 LIVE",
+      "text": "13935 LIVE",
       "value": "",
       "href": "https://stripchat.com/",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"header-top__live-counter live-counter live-counter--interactive media-up-to-m-hidden\" href=\"/\"><svg class=\"icon icon-dot live-counter__dot\"><use xlink:href=\"#icons-dot\"></use></svg><span><span class=\"\"><span class=\"live-counter__accent\">13930</span> LIVE</span></span></a>"
+      "outer_html": "<a class=\"header-top__live-counter live-counter live-counter--interactive media-up-to-m-hidden\" href=\"/\"><svg class=\"icon icon-dot live-counter__dot\"><use xlink:href=\"#icons-dot\"></use></svg><span><span class=\"\"><span class=\"live-counter__accent\">13935</span> LIVE</span></span></a>"
     },
     {
       "tag": "a",
@@ -3872,14 +3900,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Ukrainian",
       "title": "",
-      "text": "Ukrainian\n196",
+      "text": "Ukrainian\n191",
       "value": "",
       "href": "https://stripchat.com/girls/ukrainian",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Ukrainian\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/ukrainian\"><span class=\"SidebarLink__icon#un\">​<span class=\"SidebarLink__icon-frame#Fy\"><span class=\"country-flag country-flag--medium\" style=\"background-image: url(&quot;https://assets.chapturist.com/assets/common/components/ui/CountryFlag/images/ua.svg&quot;);\"></span></span></span><span class=\"SidebarLink__text#gq\">Ukrainian</span><span class=\"SidebarLink__counter#AW\">196</span></a>"
+      "outer_html": "<a aria-label=\"Ukrainian\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/ukrainian\"><span class=\"SidebarLink__icon#un\">​<span class=\"SidebarLink__icon-frame#Fy\"><span class=\"country-flag country-flag--medium\" style=\"background-image: url(&quot;https://assets.chapturist.com/assets/common/components/ui/CountryFlag/images/ua.svg&quot;);\"></span></span></span><span class=\"SidebarLink__text#gq\">Ukrainian</span><span class=\"SidebarLink__counter#AW\">191</span></a>"
     },
     {
       "tag": "a",
@@ -3890,14 +3918,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "New Models",
       "title": "",
-      "text": "New Models\n1669",
+      "text": "New Models\n1677",
       "value": "",
       "href": "https://stripchat.com/girls/new",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"New Models\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/new\"><span class=\"SidebarLink__icon#un\">​<span class=\"SidebarLink__icon-frame#Fy\"><svg class=\"icon icon-lightning\"><use xlink:href=\"#icons-lightning\"></use></svg></span></span><span class=\"SidebarLink__text#gq\">New Models</span><span class=\"SidebarLink__counter#AW\">1669</span></a>"
+      "outer_html": "<a aria-label=\"New Models\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/new\"><span class=\"SidebarLink__icon#un\">​<span class=\"SidebarLink__icon-frame#Fy\"><svg class=\"icon icon-lightning\"><use xlink:href=\"#icons-lightning\"></use></svg></span></span><span class=\"SidebarLink__text#gq\">New Models</span><span class=\"SidebarLink__counter#AW\">1677</span></a>"
     },
     {
       "tag": "a",
@@ -3926,14 +3954,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "BDSM",
       "title": "",
-      "text": "BDSM\n130",
+      "text": "BDSM\n137",
       "value": "",
       "href": "https://stripchat.com/girls/bdsm",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"BDSM\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/bdsm\"><span class=\"SidebarLink__icon#un\">​<span class=\"SidebarLink__icon-frame#Fy\"><svg class=\"icon icon-bunny-mask\"><use xlink:href=\"#icons-bunny-mask\"></use></svg></span></span><span class=\"SidebarLink__text#gq\">BDSM</span><span class=\"SidebarLink__counter#AW\">130</span></a>"
+      "outer_html": "<a aria-label=\"BDSM\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/bdsm\"><span class=\"SidebarLink__icon#un\">​<span class=\"SidebarLink__icon-frame#Fy\"><svg class=\"icon icon-bunny-mask\"><use xlink:href=\"#icons-bunny-mask\"></use></svg></span></span><span class=\"SidebarLink__text#gq\">BDSM</span><span class=\"SidebarLink__counter#AW\">137</span></a>"
     },
     {
       "tag": "a",
@@ -3944,14 +3972,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Ticket Shows",
       "title": "",
-      "text": "Ticket Shows\n195",
+      "text": "Ticket Shows\n203",
       "value": "",
       "href": "https://stripchat.com/girls/ticket-and-group-shows",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Ticket Shows\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/ticket-and-group-shows\"><span class=\"SidebarLink__icon#un\">​<span class=\"SidebarLink__icon-frame#Fy\"><svg class=\"icon icon-ticket-ds\"><use xlink:href=\"#icons-ticket-ds\"></use></svg></span></span><span class=\"SidebarLink__text#gq\">Ticket Shows</span><span class=\"SidebarLink__counter#AW\">195</span></a>"
+      "outer_html": "<a aria-label=\"Ticket Shows\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/ticket-and-group-shows\"><span class=\"SidebarLink__icon#un\">​<span class=\"SidebarLink__icon-frame#Fy\"><svg class=\"icon icon-ticket-ds\"><use xlink:href=\"#icons-ticket-ds\"></use></svg></span></span><span class=\"SidebarLink__text#gq\">Ticket Shows</span><span class=\"SidebarLink__counter#AW\">203</span></a>"
     },
     {
       "tag": "button",
@@ -4358,14 +4386,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Teen 18+",
       "title": "",
-      "text": "Teen 18+\n1974",
+      "text": "Teen 18+\n1966",
       "value": "",
       "href": "https://stripchat.com/girls/teens",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Teen 18+\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/teens\"><span class=\"SidebarLink__text#gq\">Teen 18+</span><span class=\"SidebarLink__counter#AW\">1974</span></a>"
+      "outer_html": "<a aria-label=\"Teen 18+\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/teens\"><span class=\"SidebarLink__text#gq\">Teen 18+</span><span class=\"SidebarLink__counter#AW\">1966</span></a>"
     },
     {
       "tag": "a",
@@ -4376,14 +4404,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Young 22+",
       "title": "",
-      "text": "Young 22+\n5783",
+      "text": "Young 22+\n5759",
       "value": "",
       "href": "https://stripchat.com/girls/young",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Young 22+\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/young\"><span class=\"SidebarLink__text#gq\">Young 22+</span><span class=\"SidebarLink__counter#AW\">5783</span></a>"
+      "outer_html": "<a aria-label=\"Young 22+\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/young\"><span class=\"SidebarLink__text#gq\">Young 22+</span><span class=\"SidebarLink__counter#AW\">5759</span></a>"
     },
     {
       "tag": "a",
@@ -4394,14 +4422,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "MILF",
       "title": "",
-      "text": "MILF\n1790",
+      "text": "MILF\n1801",
       "value": "",
       "href": "https://stripchat.com/girls/milfs",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"MILF\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/milfs\"><span class=\"SidebarLink__text#gq\">MILF</span><span class=\"SidebarLink__counter#AW\">1790</span></a>"
+      "outer_html": "<a aria-label=\"MILF\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/milfs\"><span class=\"SidebarLink__text#gq\">MILF</span><span class=\"SidebarLink__counter#AW\">1801</span></a>"
     },
     {
       "tag": "a",
@@ -4412,14 +4440,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Mature",
       "title": "",
-      "text": "Mature\n306",
+      "text": "Mature\n315",
       "value": "",
       "href": "https://stripchat.com/girls/mature",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Mature\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/mature\"><span class=\"SidebarLink__text#gq\">Mature</span><span class=\"SidebarLink__counter#AW\">306</span></a>"
+      "outer_html": "<a aria-label=\"Mature\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/mature\"><span class=\"SidebarLink__text#gq\">Mature</span><span class=\"SidebarLink__counter#AW\">315</span></a>"
     },
     {
       "tag": "a",
@@ -4430,14 +4458,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Granny",
       "title": "",
-      "text": "Granny\n65",
+      "text": "Granny\n64",
       "value": "",
       "href": "https://stripchat.com/girls/grannies",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Granny\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/grannies\"><span class=\"SidebarLink__text#gq\">Granny</span><span class=\"SidebarLink__counter#AW\">65</span></a>"
+      "outer_html": "<a aria-label=\"Granny\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/grannies\"><span class=\"SidebarLink__text#gq\">Granny</span><span class=\"SidebarLink__counter#AW\">64</span></a>"
     },
     {
       "tag": "button",
@@ -4466,14 +4494,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Arab",
       "title": "",
-      "text": "Arab\n211",
+      "text": "Arab\n213",
       "value": "",
       "href": "https://stripchat.com/girls/arab",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Arab\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/arab\"><span class=\"SidebarLink__text#gq\">Arab</span><span class=\"SidebarLink__counter#AW\">211</span></a>"
+      "outer_html": "<a aria-label=\"Arab\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/arab\"><span class=\"SidebarLink__text#gq\">Arab</span><span class=\"SidebarLink__counter#AW\">213</span></a>"
     },
     {
       "tag": "a",
@@ -4484,14 +4512,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Asian",
       "title": "",
-      "text": "Asian\n652",
+      "text": "Asian\n654",
       "value": "",
       "href": "https://stripchat.com/girls/asian",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Asian\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/asian\"><span class=\"SidebarLink__text#gq\">Asian</span><span class=\"SidebarLink__counter#AW\">652</span></a>"
+      "outer_html": "<a aria-label=\"Asian\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/asian\"><span class=\"SidebarLink__text#gq\">Asian</span><span class=\"SidebarLink__counter#AW\">654</span></a>"
     },
     {
       "tag": "a",
@@ -4502,14 +4530,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Ebony",
       "title": "",
-      "text": "Ebony\n1548",
+      "text": "Ebony\n1553",
       "value": "",
       "href": "https://stripchat.com/girls/ebony",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Ebony\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/ebony\"><span class=\"SidebarLink__text#gq\">Ebony</span><span class=\"SidebarLink__counter#AW\">1548</span></a>"
+      "outer_html": "<a aria-label=\"Ebony\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/ebony\"><span class=\"SidebarLink__text#gq\">Ebony</span><span class=\"SidebarLink__counter#AW\">1553</span></a>"
     },
     {
       "tag": "a",
@@ -4520,14 +4548,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Indian",
       "title": "",
-      "text": "Indian\n446",
+      "text": "Indian\n432",
       "value": "",
       "href": "https://stripchat.com/girls/indian",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Indian\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/indian\"><span class=\"SidebarLink__text#gq\">Indian</span><span class=\"SidebarLink__counter#AW\">446</span></a>"
+      "outer_html": "<a aria-label=\"Indian\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/indian\"><span class=\"SidebarLink__text#gq\">Indian</span><span class=\"SidebarLink__counter#AW\">432</span></a>"
     },
     {
       "tag": "a",
@@ -4538,14 +4566,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Latina",
       "title": "",
-      "text": "Latina\n4313",
+      "text": "Latina\n4335",
       "value": "",
       "href": "https://stripchat.com/girls/latin",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Latina\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/latin\"><span class=\"SidebarLink__text#gq\">Latina</span><span class=\"SidebarLink__counter#AW\">4313</span></a>"
+      "outer_html": "<a aria-label=\"Latina\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/latin\"><span class=\"SidebarLink__text#gq\">Latina</span><span class=\"SidebarLink__counter#AW\">4335</span></a>"
     },
     {
       "tag": "a",
@@ -4556,14 +4584,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Mixed",
       "title": "",
-      "text": "Mixed\n410",
+      "text": "Mixed\n409",
       "value": "",
       "href": "https://stripchat.com/girls/mixed",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Mixed\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/mixed\"><span class=\"SidebarLink__text#gq\">Mixed</span><span class=\"SidebarLink__counter#AW\">410</span></a>"
+      "outer_html": "<a aria-label=\"Mixed\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/mixed\"><span class=\"SidebarLink__text#gq\">Mixed</span><span class=\"SidebarLink__counter#AW\">409</span></a>"
     },
     {
       "tag": "a",
@@ -4574,14 +4602,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "White",
       "title": "",
-      "text": "White\n3144",
+      "text": "White\n3124",
       "value": "",
       "href": "https://stripchat.com/girls/white",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"White\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/white\"><span class=\"SidebarLink__text#gq\">White</span><span class=\"SidebarLink__counter#AW\">3144</span></a>"
+      "outer_html": "<a aria-label=\"White\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/white\"><span class=\"SidebarLink__text#gq\">White</span><span class=\"SidebarLink__counter#AW\">3124</span></a>"
     },
     {
       "tag": "button",
@@ -4610,14 +4638,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Skinny",
       "title": "",
-      "text": "Skinny\n3726",
+      "text": "Skinny\n3730",
       "value": "",
       "href": "https://stripchat.com/girls/petite",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Skinny\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/petite\"><span class=\"SidebarLink__text#gq\">Skinny</span><span class=\"SidebarLink__counter#AW\">3726</span></a>"
+      "outer_html": "<a aria-label=\"Skinny\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/petite\"><span class=\"SidebarLink__text#gq\">Skinny</span><span class=\"SidebarLink__counter#AW\">3730</span></a>"
     },
     {
       "tag": "a",
@@ -4628,14 +4656,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Athletic",
       "title": "",
-      "text": "Athletic\n947",
+      "text": "Athletic\n956",
       "value": "",
       "href": "https://stripchat.com/girls/athletic",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Athletic\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/athletic\"><span class=\"SidebarLink__text#gq\">Athletic</span><span class=\"SidebarLink__counter#AW\">947</span></a>"
+      "outer_html": "<a aria-label=\"Athletic\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/athletic\"><span class=\"SidebarLink__text#gq\">Athletic</span><span class=\"SidebarLink__counter#AW\">956</span></a>"
     },
     {
       "tag": "a",
@@ -4646,14 +4674,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Medium",
       "title": "",
-      "text": "Medium\n3368",
+      "text": "Medium\n3353",
       "value": "",
       "href": "https://stripchat.com/girls/medium",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Medium\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/medium\"><span class=\"SidebarLink__text#gq\">Medium</span><span class=\"SidebarLink__counter#AW\">3368</span></a>"
+      "outer_html": "<a aria-label=\"Medium\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/medium\"><span class=\"SidebarLink__text#gq\">Medium</span><span class=\"SidebarLink__counter#AW\">3353</span></a>"
     },
     {
       "tag": "a",
@@ -4664,14 +4692,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Curvy",
       "title": "",
-      "text": "Curvy\n2240",
+      "text": "Curvy\n2232",
       "value": "",
       "href": "https://stripchat.com/girls/curvy",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Curvy\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/curvy\"><span class=\"SidebarLink__text#gq\">Curvy</span><span class=\"SidebarLink__counter#AW\">2240</span></a>"
+      "outer_html": "<a aria-label=\"Curvy\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/curvy\"><span class=\"SidebarLink__text#gq\">Curvy</span><span class=\"SidebarLink__counter#AW\">2232</span></a>"
     },
     {
       "tag": "a",
@@ -4682,14 +4710,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "BBW",
       "title": "",
-      "text": "BBW\n435",
+      "text": "BBW\n440",
       "value": "",
       "href": "https://stripchat.com/girls/bbw",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"BBW\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/bbw\"><span class=\"SidebarLink__text#gq\">BBW</span><span class=\"SidebarLink__counter#AW\">435</span></a>"
+      "outer_html": "<a aria-label=\"BBW\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/bbw\"><span class=\"SidebarLink__text#gq\">BBW</span><span class=\"SidebarLink__counter#AW\">440</span></a>"
     },
     {
       "tag": "button",
@@ -4718,14 +4746,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Blonde",
       "title": "",
-      "text": "Blonde\n1653",
+      "text": "Blonde\n1667",
       "value": "",
       "href": "https://stripchat.com/girls/blondes",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Blonde\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/blondes\"><span class=\"SidebarLink__text#gq\">Blonde</span><span class=\"SidebarLink__counter#AW\">1653</span></a>"
+      "outer_html": "<a aria-label=\"Blonde\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/blondes\"><span class=\"SidebarLink__text#gq\">Blonde</span><span class=\"SidebarLink__counter#AW\">1667</span></a>"
     },
     {
       "tag": "a",
@@ -4736,14 +4764,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Black",
       "title": "",
-      "text": "Black\n3274",
+      "text": "Black\n3270",
       "value": "",
       "href": "https://stripchat.com/girls/black-hair",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Black\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/black-hair\"><span class=\"SidebarLink__text#gq\">Black</span><span class=\"SidebarLink__counter#AW\">3274</span></a>"
+      "outer_html": "<a aria-label=\"Black\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/black-hair\"><span class=\"SidebarLink__text#gq\">Black</span><span class=\"SidebarLink__counter#AW\">3270</span></a>"
     },
     {
       "tag": "a",
@@ -4754,14 +4782,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Brunette",
       "title": "",
-      "text": "Brunette\n4672",
+      "text": "Brunette\n4649",
       "value": "",
       "href": "https://stripchat.com/girls/brunettes",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Brunette\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/brunettes\"><span class=\"SidebarLink__text#gq\">Brunette</span><span class=\"SidebarLink__counter#AW\">4672</span></a>"
+      "outer_html": "<a aria-label=\"Brunette\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/brunettes\"><span class=\"SidebarLink__text#gq\">Brunette</span><span class=\"SidebarLink__counter#AW\">4649</span></a>"
     },
     {
       "tag": "a",
@@ -4772,14 +4800,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Redhead",
       "title": "",
-      "text": "Redhead\n428",
+      "text": "Redhead\n431",
       "value": "",
       "href": "https://stripchat.com/girls/redheads",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Redhead\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/redheads\"><span class=\"SidebarLink__text#gq\">Redhead</span><span class=\"SidebarLink__counter#AW\">428</span></a>"
+      "outer_html": "<a aria-label=\"Redhead\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/redheads\"><span class=\"SidebarLink__text#gq\">Redhead</span><span class=\"SidebarLink__counter#AW\">431</span></a>"
     },
     {
       "tag": "a",
@@ -4790,14 +4818,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Colorful",
       "title": "",
-      "text": "Colorful\n528",
+      "text": "Colorful\n525",
       "value": "",
       "href": "https://stripchat.com/girls/colorful",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Colorful\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/colorful\"><span class=\"SidebarLink__text#gq\">Colorful</span><span class=\"SidebarLink__counter#AW\">528</span></a>"
+      "outer_html": "<a aria-label=\"Colorful\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/colorful\"><span class=\"SidebarLink__text#gq\">Colorful</span><span class=\"SidebarLink__counter#AW\">525</span></a>"
     },
     {
       "tag": "button",
@@ -4826,14 +4854,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "8-12 tk",
       "title": "",
-      "text": "8-12 tk\n4703",
+      "text": "8-12 tk\n4707",
       "value": "",
       "href": "https://stripchat.com/girls/cheapest-privates",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"8-12 tk\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/cheapest-privates\"><span class=\"SidebarLink__text#gq\">8-12 tk</span><span class=\"SidebarLink__counter#AW\">4703</span></a>"
+      "outer_html": "<a aria-label=\"8-12 tk\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/cheapest-privates\"><span class=\"SidebarLink__text#gq\">8-12 tk</span><span class=\"SidebarLink__counter#AW\">4707</span></a>"
     },
     {
       "tag": "a",
@@ -4844,14 +4872,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "16-24 tk",
       "title": "",
-      "text": "16-24 tk\n3058",
+      "text": "16-24 tk\n3045",
       "value": "",
       "href": "https://stripchat.com/girls/cheap-privates",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"16-24 tk\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/cheap-privates\"><span class=\"SidebarLink__text#gq\">16-24 tk</span><span class=\"SidebarLink__counter#AW\">3058</span></a>"
+      "outer_html": "<a aria-label=\"16-24 tk\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/cheap-privates\"><span class=\"SidebarLink__text#gq\">16-24 tk</span><span class=\"SidebarLink__counter#AW\">3045</span></a>"
     },
     {
       "tag": "a",
@@ -4862,14 +4890,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "32-60 tk",
       "title": "",
-      "text": "32-60 tk\n2248",
+      "text": "32-60 tk\n2238",
       "value": "",
       "href": "https://stripchat.com/girls/middle-priced-privates",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"32-60 tk\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/middle-priced-privates\"><span class=\"SidebarLink__text#gq\">32-60 tk</span><span class=\"SidebarLink__counter#AW\">2248</span></a>"
+      "outer_html": "<a aria-label=\"32-60 tk\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/middle-priced-privates\"><span class=\"SidebarLink__text#gq\">32-60 tk</span><span class=\"SidebarLink__counter#AW\">2238</span></a>"
     },
     {
       "tag": "a",
@@ -4880,14 +4908,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "90+ tk",
       "title": "",
-      "text": "90+ tk\n565",
+      "text": "90+ tk\n575",
       "value": "",
       "href": "https://stripchat.com/girls/luxurious-privates",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"90+ tk\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/luxurious-privates\"><span class=\"SidebarLink__text#gq\">90+ tk</span><span class=\"SidebarLink__counter#AW\">565</span></a>"
+      "outer_html": "<a aria-label=\"90+ tk\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/luxurious-privates\"><span class=\"SidebarLink__text#gq\">90+ tk</span><span class=\"SidebarLink__counter#AW\">575</span></a>"
     },
     {
       "tag": "a",
@@ -4898,14 +4926,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Recordable Privates",
       "title": "",
-      "text": "Recordable Privates\n7799",
+      "text": "Recordable Privates\n7794",
       "value": "",
       "href": "https://stripchat.com/girls/recordable-privates",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Recordable Privates\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/recordable-privates\"><span class=\"SidebarLink__text#gq\">Recordable Privates</span><span class=\"SidebarLink__counter#AW\">7799</span></a>"
+      "outer_html": "<a aria-label=\"Recordable Privates\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/recordable-privates\"><span class=\"SidebarLink__text#gq\">Recordable Privates</span><span class=\"SidebarLink__counter#AW\">7794</span></a>"
     },
     {
       "tag": "a",
@@ -4916,14 +4944,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Spy on Shows",
       "title": "",
-      "text": "Spy on Shows\n487",
+      "text": "Spy on Shows\n477",
       "value": "",
       "href": "https://stripchat.com/girls/spy",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Spy on Shows\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/spy\"><span class=\"SidebarLink__text#gq\">Spy on Shows</span><span class=\"SidebarLink__counter#AW\">487</span></a>"
+      "outer_html": "<a aria-label=\"Spy on Shows\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/spy\"><span class=\"SidebarLink__text#gq\">Spy on Shows</span><span class=\"SidebarLink__counter#AW\">477</span></a>"
     },
     {
       "tag": "a",
@@ -4934,14 +4962,14 @@
       "class": "SidebarLink#Ot SidebarLink__variant-regular#ET",
       "aria_label": "Video Call (Cam2Cam)",
       "title": "",
-      "text": "Video Call (Cam2Cam)\n9966",
+      "text": "Video Call (Cam2Cam)\n9968",
       "value": "",
       "href": "https://stripchat.com/girls/cam2cam",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a aria-label=\"Video Call (Cam2Cam)\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/cam2cam\"><span class=\"SidebarLink__text#gq\">Video Call (Cam2Cam)</span><span class=\"SidebarLink__counter#AW\">9966</span></a>"
+      "outer_html": "<a aria-label=\"Video Call (Cam2Cam)\" class=\"SidebarLink#Ot SidebarLink__variant-regular#ET\" href=\"/girls/cam2cam\"><span class=\"SidebarLink__text#gq\">Video Call (Cam2Cam)</span><span class=\"SidebarLink__counter#AW\">9968</span></a>"
     },
     {
       "tag": "a",
@@ -5301,7 +5329,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cznOyei\" data-model-id=\"244408891\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/Destruction_no_mercy_\"><img class=\"image-background\" alt=\"Destruction_no_mercy_'s Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/244408891/1796938694\" style=\"transform: translateZ(0px);\"></a>"
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"244408891\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/Destruction_no_mercy_\"><img class=\"image-background\" alt=\"Destruction_no_mercy_'s Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/244408891/1796939264\" style=\"transform: translateZ(0px);\"></a>"
     },
     {
       "tag": "a",
@@ -5355,7 +5383,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cznOyei\" data-model-id=\"292043868\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/Flexy_Tracy\"><img class=\"image-background\" alt=\"Flexy_Tracy's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/292043868/1796938902\" style=\"transform: translateZ(0px);\"></a>"
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"292043868\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/Flexy_Tracy\"><img class=\"image-background\" alt=\"Flexy_Tracy's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/292043868/1796939352\" style=\"transform: translateZ(0px);\"></a>"
     },
     {
       "tag": "a",
@@ -5409,7 +5437,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cznOyei\" data-model-id=\"104644454\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/Office_Naughty_Girl\"><img class=\"image-background\" alt=\"Office_Naughty_Girl's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/thumbs/1796939460/104644454\" style=\"transform: translateZ(0px);\"></a>"
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"104644454\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/Office_Naughty_Girl\"><img class=\"image-background\" alt=\"Office_Naughty_Girl's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/thumbs/1796939670/104644454\" style=\"transform: translateZ(0px);\"></a>"
     },
     {
       "tag": "a",
@@ -5427,7 +5455,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cznOyei\" data-model-id=\"293040117\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/Danna_and_sam\"><img class=\"image-background\" alt=\"Danna_and_sam's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/293040117/1796939426\" style=\"transform: translateZ(0px);\"></a>"
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"293040117\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/Danna_and_sam\"><img class=\"image-background\" alt=\"Danna_and_sam's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/293040117/1796939336\" style=\"transform: translateZ(0px);\"></a>"
     },
     {
       "tag": "a",
@@ -5445,7 +5473,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"261777582\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/Dulceyesi\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/261777582/1796939189\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" alt="
+      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"261777582\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/Dulceyesi\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/261777582/1796939369\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" alt="
     },
     {
       "tag": "a",
@@ -5463,7 +5491,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cznOyei\" data-model-id=\"293491667\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/HotCoupleVibes-\"><img class=\"image-background\" alt=\"HotCoupleVibes-'s Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/293491667/1796939247\" style=\"transform: translateZ(0px);\"></a>"
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"293491667\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/HotCoupleVibes-\"><img class=\"image-background\" alt=\"HotCoupleVibes-'s Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/293491667/1796939547\" style=\"transform: translateZ(0px);\"></a>"
     },
     {
       "tag": "a",
@@ -5481,7 +5509,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"293539488\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/sweetlady01\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/293539488/1796939131\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" al"
+      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"293539488\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/sweetlady01\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/293539488/1796939311\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" al"
     },
     {
       "tag": "a",
@@ -5499,7 +5527,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"150074312\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/NAUGHTY_LITTLE_18\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/blurred/1796939460/150074312\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" alt=\""
+      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"150074312\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/NAUGHTY_LITTLE_18\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/150074312/1796939460\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-conta"
     },
     {
       "tag": "a",
@@ -5507,7 +5535,7 @@
       "type": "",
       "id": "",
       "name": "",
-      "class": "cQuV4WY cznOyei",
+      "class": "cznOyei",
       "aria_label": "",
       "title": "",
       "text": "",
@@ -5517,7 +5545,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cQuV4WY cznOyei\" data-model-id=\"111265479\" data-model-list-link=\"true\" data-model-list-no-cover=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/GoalXCouple\"></a>"
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"111265479\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/GoalXCouple\"><img class=\"image-background\" alt=\"GoalXCouple's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/111265479/1796939044\" style=\"transform: translateZ(0px);\"></a>"
     },
     {
       "tag": "a",
@@ -5525,25 +5553,7 @@
       "type": "",
       "id": "",
       "name": "",
-      "class": "cQuV4WY cmBdC0r cznOyei",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://stripchat.com/Icey_barbie",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a class=\"cQuV4WY cmBdC0r cznOyei\" data-model-id=\"293622043\" data-model-list-link=\"true\" data-model-list-no-cover=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/Icey_barbie\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/293622043/1796939015\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div></a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "cQuV4WY cznOyei",
+      "class": "cznOyei",
       "aria_label": "",
       "title": "",
       "text": "",
@@ -5553,7 +5563,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cQuV4WY cznOyei\" data-model-id=\"252047085\" data-model-list-link=\"true\" data-model-list-no-cover=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/kim_couple\"></a>"
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"252047085\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/kim_couple\"><img class=\"image-background\" alt=\"kim_couple's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/252047085/1796939283\" style=\"transform: translateZ(0px);\"></a>"
     },
     {
       "tag": "a",
@@ -5572,6 +5582,24 @@
       "action_type": "navigation",
       "handling": "inspect_only",
       "outer_html": "<a class=\"cQuV4WY cznOyei\" data-model-id=\"291430122\" data-model-list-link=\"true\" data-model-list-no-cover=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/YoungSoul_\"></a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "cQuV4WY cmBdC0r cznOyei",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://stripchat.com/Maximox98",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a class=\"cQuV4WY cmBdC0r cznOyei\" data-model-id=\"275599368\" data-model-list-link=\"true\" data-model-list-no-cover=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/Maximox98\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/275599368/1796939018\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div></a>"
     },
     {
       "tag": "button",
@@ -5643,7 +5671,43 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"171911211\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/Maddy_Rouse_\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/171911211/1796939251\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" a"
+      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"171911211\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/Maddy_Rouse_\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/171911211/1796939401\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" a"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "cznOyei",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://stripchat.com/petitelatinateen",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"214899897\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/petitelatinateen\"><img class=\"image-background\" alt=\"petitelatinateen's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/214899897/1796939536\" style=\"transform: translateZ(0px);\"></a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "cmBdC0r cznOyei",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://stripchat.com/alicee16",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"97970164\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/alicee16\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/97970164/1796939670\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" alt=\"al"
     },
     {
       "tag": "a",
@@ -5669,42 +5733,6 @@
       "type": "",
       "id": "",
       "name": "",
-      "class": "cmBdC0r cznOyei",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://stripchat.com/alicee16",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"97970164\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/alicee16\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/97970164/1796939460\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" alt=\"al"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "cmBdC0r cznOyei",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://stripchat.com/nina_blazex",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"258888354\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/nina_blazex\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/258888354/1796938855\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" al"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
       "class": "cznOyei",
       "aria_label": "",
       "title": "",
@@ -5723,53 +5751,53 @@
       "type": "",
       "id": "",
       "name": "",
-      "class": "cznOyei",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://stripchat.com/chachibeby",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a class=\"cznOyei\" data-model-id=\"283745546\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/chachibeby\"><img class=\"image-background\" alt=\"chachibeby's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/283745546/1796938723\" style=\"transform: translateZ(0px);\"></a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "cznOyei",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://stripchat.com/Doe3yes",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a class=\"cznOyei\" data-model-id=\"263862297\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/Doe3yes\"><img class=\"image-background\" alt=\"Doe3yes' Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/263862297/1796939172\" style=\"transform: translateZ(0px);\"></a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
       "class": "cmBdC0r cznOyei",
       "aria_label": "",
       "title": "",
       "text": "",
       "value": "",
-      "href": "https://stripchat.com/annablisss",
+      "href": "https://stripchat.com/nina_blazex",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"79182041\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/annablisss\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/79182041/1796938719\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" alt=\""
+      "outer_html": "<a class=\"cmBdC0r cznOyei\" data-model-id=\"258888354\" data-model-list-link=\"true\" data-testid=\"model-list-item-link-mobile\" data-track-model-link-item=\"true\" href=\"/nina_blazex\"><div><img fetchpriority=\"high\" loading=\"eager\" class=\"ModelListImageLinkMobileBlur__image#Wn cHLM7y2 cxkSQJo\" src=\"https://img.doppiocdn.media/snapshot_blurred/258888354/1796939425\" alt=\"\"><div class=\"ModelListImageLinkMobileBlur__filter#ET\"></div></div><img class=\"image-background image-background--object-fit-contain\" al"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "cznOyei",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://stripchat.com/TheAngelHoney",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"283212324\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/TheAngelHoney\"><img class=\"image-background\" alt=\"TheAngelHoney's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/283212324/1796939199\" style=\"transform: translateZ(0px);\"></a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "cznOyei",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://stripchat.com/beginningrectangle",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a class=\"cznOyei\" data-model-id=\"292267777\" data-model-list-link=\"true\" data-testid=\"model-list-item-link\" data-track-model-link-item=\"true\" href=\"/beginningrectangle\"><img class=\"image-background\" alt=\"beginningrectangle's Live Sex Cam Show\" src=\"https://img.doppiocdn.media/snapshot/292267777/1796938990\" style=\"transform: translateZ(0px);\"></a>"
     }
   ],
   "protected_or_ambiguous_gates": [],
@@ -5933,29 +5961,29 @@
       "number": 15,
       "label": "GoalXCouple",
       "href": "https://stripchat.com/GoalXCouple",
-      "image_count": 0,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 179,
-      "height": 134,
-      "card_class": "ModelListItemThumbContainer__itemThumbContainer#ND"
-    },
-    {
-      "number": 16,
-      "label": "Icey_barbie",
-      "href": "https://stripchat.com/Icey_barbie",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
       "width": 179,
       "height": 134,
-      "card_class": "cQuV4WY cmBdC0r cznOyei"
+      "card_class": "cznOyei"
+    },
+    {
+      "number": 16,
+      "label": "kim_couple",
+      "href": "https://stripchat.com/kim_couple",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 179,
+      "height": 134,
+      "card_class": "cznOyei"
     },
     {
       "number": 17,
       "label": "Jessica_Paradise",
-      "href": "https://stripchat.com/kim_couple",
-      "image_count": 19,
+      "href": "https://stripchat.com/YoungSoul_",
+      "image_count": 21,
       "video_count": 0,
       "unlock_present": false,
       "width": 1178,
@@ -5964,14 +5992,14 @@
     },
     {
       "number": 18,
-      "label": "Jessica_Paradise",
-      "href": "https://stripchat.com/YoungSoul_",
-      "image_count": 19,
+      "label": "Maximox98",
+      "href": "https://stripchat.com/Maximox98",
+      "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
-      "width": 1178,
-      "height": 285,
-      "card_class": "SlidableCategorySegment__scrollable-container#j8"
+      "width": 179,
+      "height": 134,
+      "card_class": "cQuV4WY cmBdC0r cznOyei"
     },
     {
       "number": 19,
@@ -5986,8 +6014,8 @@
     },
     {
       "number": 20,
-      "label": "nataleecamagro",
-      "href": "https://stripchat.com/nataleecamagro",
+      "label": "petitelatinateen",
+      "href": "https://stripchat.com/petitelatinateen",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
@@ -6008,14 +6036,14 @@
     },
     {
       "number": 22,
-      "label": "nina_blazex",
-      "href": "https://stripchat.com/nina_blazex",
-      "image_count": 2,
+      "label": "nataleecamagro",
+      "href": "https://stripchat.com/nataleecamagro",
+      "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
       "width": 179,
       "height": 134,
-      "card_class": "cmBdC0r cznOyei"
+      "card_class": "cznOyei"
     },
     {
       "number": 23,
@@ -6030,19 +6058,19 @@
     },
     {
       "number": 24,
-      "label": "chachibeby",
-      "href": "https://stripchat.com/chachibeby",
-      "image_count": 1,
+      "label": "nina_blazex",
+      "href": "https://stripchat.com/nina_blazex",
+      "image_count": 2,
       "video_count": 0,
       "unlock_present": false,
       "width": 179,
       "height": 134,
-      "card_class": "cznOyei"
+      "card_class": "cmBdC0r cznOyei"
     },
     {
       "number": 25,
-      "label": "Doe3yes",
-      "href": "https://stripchat.com/Doe3yes",
+      "label": "TheAngelHoney",
+      "href": "https://stripchat.com/TheAngelHoney",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
@@ -6052,6 +6080,17 @@
     },
     {
       "number": 26,
+      "label": "beginningrectangle",
+      "href": "https://stripchat.com/beginningrectangle",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 179,
+      "height": 134,
+      "card_class": "cznOyei"
+    },
+    {
+      "number": 27,
       "label": "annablisss",
       "href": "https://stripchat.com/annablisss",
       "image_count": 2,
@@ -6062,7 +6101,7 @@
       "card_class": "cmBdC0r cznOyei"
     },
     {
-      "number": 27,
+      "number": 28,
       "label": "Whitebunnyyy",
       "href": "https://stripchat.com/Whitebunnyyy",
       "image_count": 2,
@@ -6073,7 +6112,7 @@
       "card_class": "cmBdC0r cznOyei"
     },
     {
-      "number": 28,
+      "number": 29,
       "label": "Yui-Ch06",
       "href": "https://stripchat.com/Yui-Ch06",
       "image_count": 2,
@@ -6084,7 +6123,7 @@
       "card_class": "cmBdC0r cznOyei"
     },
     {
-      "number": 29,
+      "number": 30,
       "label": "Kate-Paul",
       "href": "https://stripchat.com/Kate-Paul",
       "image_count": 2,
@@ -6095,7 +6134,18 @@
       "card_class": "cmBdC0r cznOyei"
     },
     {
-      "number": 30,
+      "number": 31,
+      "label": "milaa_sun",
+      "href": "https://stripchat.com/milaa_sun",
+      "image_count": 2,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 179,
+      "height": 134,
+      "card_class": "cmBdC0r cznOyei"
+    },
+    {
+      "number": 32,
       "label": "Lizzy_Mei",
       "href": "https://stripchat.com/Lizzy_Mei",
       "image_count": 2,
@@ -6106,7 +6156,7 @@
       "card_class": "cmBdC0r cznOyei"
     },
     {
-      "number": 31,
+      "number": 33,
       "label": "Canadian_BBW",
       "href": "https://stripchat.com/Canadian_BBW",
       "image_count": 2,
@@ -6117,7 +6167,7 @@
       "card_class": "cmBdC0r cznOyei"
     },
     {
-      "number": 32,
+      "number": 34,
       "label": "jennybeen",
       "href": "https://stripchat.com/jennybeen",
       "image_count": 2,
@@ -6128,7 +6178,7 @@
       "card_class": "cmBdC0r cznOyei"
     },
     {
-      "number": 33,
+      "number": 35,
       "label": "Gaby-Herrera",
       "href": "https://stripchat.com/Gaby-Herrera",
       "image_count": 1,
@@ -6139,31 +6189,9 @@
       "card_class": "cQuV4WY cmBdC0r cznOyei"
     },
     {
-      "number": 34,
-      "label": "Bigbuttbrooklynn",
-      "href": "https://stripchat.com/Bigbuttbrooklynn",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 179,
-      "height": 134,
-      "card_class": "cQuV4WY cmBdC0r cznOyei"
-    },
-    {
-      "number": 35,
+      "number": 36,
       "label": "biancasuger",
       "href": "https://stripchat.com/biancasuger",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 179,
-      "height": 134,
-      "card_class": "cQuV4WY cmBdC0r cznOyei"
-    },
-    {
-      "number": 36,
-      "label": "lilith20033",
-      "href": "https://stripchat.com/lilith20033",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
@@ -6250,17 +6278,6 @@
     },
     {
       "number": 44,
-      "label": "maidengirls",
-      "href": "https://stripchat.com/maidengirls",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 179,
-      "height": 134,
-      "card_class": "cznOyei"
-    },
-    {
-      "number": 45,
       "label": "dirty_hard12",
       "href": "https://stripchat.com/dirty_hard12",
       "image_count": 1,
@@ -6271,18 +6288,40 @@
       "card_class": "cznOyei"
     },
     {
-      "number": 46,
-      "label": "Hotty_Nisha21",
-      "href": "https://stripchat.com/Hotty_Nisha21",
-      "image_count": 2,
+      "number": 45,
+      "label": "Latina_honey",
+      "href": "https://stripchat.com/Latina_honey",
+      "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
       "width": 179,
       "height": 134,
-      "card_class": "cmBdC0r cznOyei"
+      "card_class": "cznOyei"
+    },
+    {
+      "number": 46,
+      "label": "SubWifeNadia",
+      "href": "https://stripchat.com/SubWifeNadia",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 179,
+      "height": 134,
+      "card_class": "cznOyei"
     },
     {
       "number": 47,
+      "label": "WildTentation",
+      "href": "https://stripchat.com/WildTentation",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 179,
+      "height": 134,
+      "card_class": "cznOyei"
+    },
+    {
+      "number": 48,
       "label": "angelPOJA",
       "href": "https://stripchat.com/angelPOJA",
       "image_count": 2,
@@ -6293,7 +6332,7 @@
       "card_class": "cmBdC0r cznOyei"
     },
     {
-      "number": 48,
+      "number": 49,
       "label": "serenahall_",
       "href": "https://stripchat.com/serenahall_",
       "image_count": 1,
@@ -6304,18 +6343,18 @@
       "card_class": "cznOyei"
     },
     {
-      "number": 49,
-      "label": "Onix_couple",
-      "href": "https://stripchat.com/Onix_couple",
+      "number": 50,
+      "label": "Brutal_sex5",
+      "href": "https://stripchat.com/Brutal_sex5",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
       "width": 179,
       "height": 134,
-      "card_class": "cQuV4WY cmBdC0r cznOyei"
+      "card_class": "cznOyei"
     },
     {
-      "number": 50,
+      "number": 51,
       "label": "Gothbabbi",
       "href": "https://stripchat.com/Gothbabbi",
       "image_count": 1,
@@ -6326,7 +6365,7 @@
       "card_class": "cQuV4WY cmBdC0r cznOyei"
     },
     {
-      "number": 51,
+      "number": 52,
       "label": "CaseyCumFace",
       "href": "https://stripchat.com/CaseyCumFace",
       "image_count": 1,
@@ -6335,41 +6374,30 @@
       "width": 179,
       "height": 134,
       "card_class": "cQuV4WY cmBdC0r cznOyei"
-    },
-    {
-      "number": 52,
-      "label": "AngelBlushXXX",
-      "href": "https://stripchat.com/Messy_pincesses",
-      "image_count": 24,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 1178,
-      "height": 285,
-      "card_class": "SlidableCategorySegment__scrollable-container#j8"
     }
   ],
-  "room_navigation_url": "https://stripchat.com/lilith20033",
+  "room_navigation_url": "https://stripchat.com/angelPOJA",
   "room_navigation_mode": "random_public_room_card_click",
   "random_room_candidates": 52,
   "random_room_discovered_count": 52,
-  "room_discovery_elapsed_seconds": 3.4,
+  "room_discovery_elapsed_seconds": 4.56,
   "room_inspection": {
-    "status": "no_eligible_public_room_candidates",
-    "url": "https://stripchat.com/",
-    "skipped_rooms": 1,
-    "attempted_rooms": 1,
+    "status": "room_attempt_limit_reached",
+    "url": "https://stripchat.com/angelPOJA",
+    "skipped_rooms": 12,
+    "attempted_rooms": 12,
     "chat_ui": null,
     "messages_sent": 0
   },
   "landing_page_budget_seconds": 20,
   "room_discovery_budget_seconds": 15,
   "room_load_budget_seconds": 18,
-  "attempted_room_count": 1,
-  "skipped_room_count": 1,
-  "room_load_elapsed_seconds": 2.55
+  "attempted_room_count": 12,
+  "skipped_room_count": 12,
+  "room_load_elapsed_seconds": 2.32
 }
-2026-12-11 00:51:30 | INFO     | promotion | [DONE] Inspection scenario completed successfully
-2026-12-11 00:51:30 | INFO     | promotion | Diagnostics ready: local=diagnostics/runs/20261210T215113Z-d375e6 (GitHub publication disabled)
+2026-12-11 00:55:29 | INFO     | promotion | [DONE] Inspection scenario completed successfully
+2026-12-11 00:55:29 | INFO     | promotion | Diagnostics ready: local=diagnostics/runs/20261210T215441Z-ba94ff (GitHub publication disabled)
 
 [PUBLIC ROOM CANDIDATES]
 # 1  Jessica_Paradise  https://stripchat.com/Jessica_Paradise
@@ -6387,27 +6415,27 @@
 #13  sweetlady01  https://stripchat.com/sweetlady01
 #14  NAUGHTY_LITTLE_18  https://stripchat.com/NAUGHTY_LITTLE_18
 #15  GoalXCouple  https://stripchat.com/GoalXCouple
-#16  Icey_barbie  https://stripchat.com/Icey_barbie
-#17  Jessica_Paradise  https://stripchat.com/kim_couple
-#18  Jessica_Paradise  https://stripchat.com/YoungSoul_
+#16  kim_couple  https://stripchat.com/kim_couple
+#17  Jessica_Paradise  https://stripchat.com/YoungSoul_
+#18  Maximox98  https://stripchat.com/Maximox98
 #19  Maddy_Rouse_  https://stripchat.com/Maddy_Rouse_
-#20  nataleecamagro  https://stripchat.com/nataleecamagro
+#20  petitelatinateen  https://stripchat.com/petitelatinateen
 #21  alicee16  https://stripchat.com/alicee16
-#22  nina_blazex  https://stripchat.com/nina_blazex
+#22  nataleecamagro  https://stripchat.com/nataleecamagro
 #23  RavennaDArcy  https://stripchat.com/RavennaDArcy
-#24  chachibeby  https://stripchat.com/chachibeby
-#25  Doe3yes  https://stripchat.com/Doe3yes
-#26  annablisss  https://stripchat.com/annablisss
-#27  Whitebunnyyy  https://stripchat.com/Whitebunnyyy
-#28  Yui-Ch06  https://stripchat.com/Yui-Ch06
-#29  Kate-Paul  https://stripchat.com/Kate-Paul
-#30  Lizzy_Mei  https://stripchat.com/Lizzy_Mei
-#31  Canadian_BBW  https://stripchat.com/Canadian_BBW
-#32  jennybeen  https://stripchat.com/jennybeen
-#33  Gaby-Herrera  https://stripchat.com/Gaby-Herrera
-#34  Bigbuttbrooklynn  https://stripchat.com/Bigbuttbrooklynn
-#35  biancasuger  https://stripchat.com/biancasuger
-#36  lilith20033  https://stripchat.com/lilith20033
+#24  nina_blazex  https://stripchat.com/nina_blazex
+#25  TheAngelHoney  https://stripchat.com/TheAngelHoney
+#26  beginningrectangle  https://stripchat.com/beginningrectangle
+#27  annablisss  https://stripchat.com/annablisss
+#28  Whitebunnyyy  https://stripchat.com/Whitebunnyyy
+#29  Yui-Ch06  https://stripchat.com/Yui-Ch06
+#30  Kate-Paul  https://stripchat.com/Kate-Paul
+#31  milaa_sun  https://stripchat.com/milaa_sun
+#32  Lizzy_Mei  https://stripchat.com/Lizzy_Mei
+#33  Canadian_BBW  https://stripchat.com/Canadian_BBW
+#34  jennybeen  https://stripchat.com/jennybeen
+#35  Gaby-Herrera  https://stripchat.com/Gaby-Herrera
+#36  biancasuger  https://stripchat.com/biancasuger
 #37  AngelBlushXXX  https://stripchat.com/AngelBlushXXX
 #38  BARBIEsexyCOUPLE  https://stripchat.com/BARBIEsexyCOUPLE
 #39  ICrazyOneIRL  https://stripchat.com/ICrazyOneIRL
@@ -6415,16 +6443,16 @@
 #41  Anal-Nymphomaniac-Couple  https://stripchat.com/Anal-Nymphomaniac-Couple
 #42  Threesome-no-mercy  https://stripchat.com/Threesome-no-mercy
 #43  Laosilaisi-xx  https://stripchat.com/Laosilaisi-xx
-#44  maidengirls  https://stripchat.com/maidengirls
-#45  dirty_hard12  https://stripchat.com/dirty_hard12
-#46  Hotty_Nisha21  https://stripchat.com/Hotty_Nisha21
-#47  angelPOJA  https://stripchat.com/angelPOJA
-#48  serenahall_  https://stripchat.com/serenahall_
-#49  Onix_couple  https://stripchat.com/Onix_couple
-#50  Gothbabbi  https://stripchat.com/Gothbabbi
-#51  CaseyCumFace  https://stripchat.com/CaseyCumFace
-#52  AngelBlushXXX  https://stripchat.com/Messy_pincesses
+#44  dirty_hard12  https://stripchat.com/dirty_hard12
+#45  Latina_honey  https://stripchat.com/Latina_honey
+#46  SubWifeNadia  https://stripchat.com/SubWifeNadia
+#47  WildTentation  https://stripchat.com/WildTentation
+#48  angelPOJA  https://stripchat.com/angelPOJA
+#49  serenahall_  https://stripchat.com/serenahall_
+#50  Brutal_sex5  https://stripchat.com/Brutal_sex5
+#51  Gothbabbi  https://stripchat.com/Gothbabbi
+#52  CaseyCumFace  https://stripchat.com/CaseyCumFace
 
 [REVIEW] Inspection finished. The browser is still open for visual review. Press Enter to close it.
-2026-12-11 00:51:51 | INFO     | promotion | Browser session closed
-2026-12-11 00:51:51 | INFO     | promotion | Finished. Platform=stripchat URL=https://stripchat.com/
+2026-12-11 00:55:40 | INFO     | promotion | Browser session closed
+2026-12-11 00:55:40 | INFO     | promotion | Finished. Platform=stripchat URL=https://stripchat.com/angelPOJA
