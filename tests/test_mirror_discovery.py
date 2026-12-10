@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import logging
 import subprocess
 import tempfile
 import unittest
@@ -13,6 +14,8 @@ from core.mirror_discovery import (
     _resolve_public_host,
     _is_bongacams_candidate,
     _is_ukrainian_domain,
+    _lookup_ip_country_code,
+    MirrorDiscovery,
 )
 
 
@@ -104,6 +107,101 @@ class MirrorRegistryTests(unittest.TestCase):
                 [item["domain"] for item in registry.candidate_domains(20)],
                 ["bongacams4.com"],
             )
+
+
+    def test_ip_country_cache_persists_country_code(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            registry = MirrorRegistry(Path(temporary) / "mirrors.sqlite3")
+            registry.record_ip_country("8.8.8.8", "US")
+            cached, country, error = registry.cached_ip_country("8.8.8.8")
+            self.assertTrue(cached)
+            self.assertEqual(country, "US")
+            self.assertIsNone(error)
+
+    def test_ukrainian_domains_are_removed_even_below_pool_floor(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            registry = MirrorRegistry(Path(temporary) / "mirrors.sqlite3")
+            for domain in ("bongacams.ua", "bongacams-ua.com"):
+                registry.record_discovery(
+                    domain=domain,
+                    source_type="search_engine:bing",
+                    source_url="https://www.bing.com/",
+                )
+            removed = registry.remove_domains(["bongacams-ua.com"])
+            self.assertEqual(removed, ["bongacams-ua.com"])
+            self.assertEqual(registry.mirror_count(), 0)
+
+
+class MirrorSearchScheduleTests(unittest.TestCase):
+    def _discovery(self, path: Path) -> MirrorDiscovery:
+        return MirrorDiscovery(
+            {
+                "database_path": str(path),
+                "max_mirrors": 20,
+                "min_mirrors": 10,
+            },
+            logging.getLogger("mirror-search-tests"),
+        )
+
+    def test_search_is_skipped_above_ten_saved_mirrors(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            discovery = self._discovery(Path(temporary) / "mirrors.sqlite3")
+            for index in range(11):
+                discovery.registry.record_discovery(
+                    domain=f"bongacams{index}.com",
+                    source_type="search_engine:bing",
+                    source_url="https://www.bing.com/",
+                )
+            self.assertFalse(discovery.should_search_for_mirrors())
+
+    def test_search_starts_at_ten_saved_mirrors(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            discovery = self._discovery(Path(temporary) / "mirrors.sqlite3")
+            for index in range(10):
+                discovery.registry.record_discovery(
+                    domain=f"bongacams{index}.com",
+                    source_type="search_engine:bing",
+                    source_url="https://www.bing.com/",
+                )
+            self.assertTrue(discovery.should_search_for_mirrors())
+
+    def test_ip_lookup_rejects_a_ukrainian_host(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            discovery = self._discovery(Path(temporary) / "mirrors.sqlite3")
+            with patch(
+                "core.mirror_discovery._resolve_public_host",
+                return_value=(["203.0.113.10"], None),
+            ), patch.object(
+                discovery, "_country_code_for_ip", return_value=("UA", None)
+            ):
+                info, classification = discovery._probe("bongacams-example.com")
+            self.assertEqual(classification, "ukrainian_hosting_excluded")
+            self.assertEqual(info["country_code"], "UA")
+
+
+class GeoIpClientTests(unittest.TestCase):
+    def test_parses_country_code_from_geoip_response(self) -> None:
+        class FakeResponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc, traceback):
+                return False
+
+            def read(self, size):
+                return b'{"success":true,"country_code":"UA"}'
+
+        class FakeOpener:
+            def open(self, request, timeout):
+                self.request = request
+                self.timeout = timeout
+                return FakeResponse()
+
+        fake_opener = FakeOpener()
+        with patch("core.mirror_discovery.build_opener", return_value=fake_opener):
+            country, error = _lookup_ip_country_code("203.0.113.10")
+        self.assertEqual(country, "UA")
+        self.assertIsNone(error)
 
 
 class PublicDnsGuardTests(unittest.TestCase):
