@@ -548,6 +548,17 @@ class BongaCamsAdapter(PlatformAdapter):
 
     def _switch_to_next_mirror(self, context, matched_keyword: str) -> bool:
         """Try each unvisited checked mirror, confirming a new document before returning."""
+        candidate_hosts = {
+            (urlparse(candidate_url).hostname or "").lower()
+            for candidate_url in self.mirror_candidate_urls
+        }
+        candidate_hosts.discard("")
+        remaining_hosts = candidate_hosts - self.attempted_mirror_hosts
+        context.logger.info(
+            "[MIRROR] Checked candidates=%d attempted=%d remaining=%d",
+            len(candidate_hosts), len(self.attempted_mirror_hosts), len(remaining_hosts),
+        )
+
         for candidate_url in self.mirror_candidate_urls:
             parsed = urlparse(candidate_url)
             host = (parsed.hostname or "").lower()
@@ -625,8 +636,9 @@ class BongaCamsAdapter(PlatformAdapter):
             return True
 
         context.logger.warning(
-            "[MIRROR] Keyword %r matched, but no untried mirror could be loaded",
-            matched_keyword,
+            "[MIRROR] Keyword %r matched, but no untried mirror could be loaded "
+            "(candidate_pool=%d attempted=%d)",
+            matched_keyword, len(candidate_hosts), len(self.attempted_mirror_hosts),
         )
         return False
 
