@@ -22,8 +22,7 @@ from scenarios.inspect_interface import InspectInterfaceScenario
 #     "stream is offline",
 #     "room is unavailable",
 PAGE_KEYWORDS: tuple[str, ...] = (
-    # "your phrase 1",
-    # "your phrase 2",
+   
 )
 
 
