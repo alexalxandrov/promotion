@@ -39,7 +39,7 @@ class Orchestrator:
             )
             platform.initialize(context)
             result = scenario.execute(context, platform)
-            self.logger.info("Scenario completed")
+            self.logger.info("[DONE] Inspection scenario completed successfully")
             completed = True
 
             report_info = diagnostics.finish(context, result=result)
@@ -53,7 +53,7 @@ class Orchestrator:
             if completed and runtime.manual_review_pause:
                 try:
                     print(
-                        "\nInspection finished. The browser is still open "
+                        "\n[REVIEW] Inspection finished. The browser is still open "
                         "for visual review. Press Enter to close it."
                     )
                     input()
