@@ -208,7 +208,7 @@ class PublicChatMessageTests(unittest.TestCase):
         self.assertEqual(second["status"], "already_attempted")
         self.assertEqual(button.clicked, 1)
 
-    def test_skips_sending_when_login_is_required(self):
+    def test_ignores_site_wide_login_link_when_public_composer_is_enabled(self):
         adapter, context, field, button = self._adapter_context()
         adapter.inspect_chat_interface = Mock(return_value={
             "chat_root_found": True,
@@ -216,7 +216,19 @@ class PublicChatMessageTests(unittest.TestCase):
             "login_control_visible": True,
         })
         result = adapter.send_public_chat_message(context)
-        self.assertEqual(result["status"], "login_required")
+        self.assertEqual(result["status"], "sent_confirmed")
+        self.assertEqual(field.sent, ["Hello!"])
+        self.assertEqual(button.clicked, 1)
+
+    def test_skips_when_public_composer_is_disabled(self):
+        adapter, context, field, button = self._adapter_context()
+        adapter.inspect_chat_interface = Mock(return_value={
+            "chat_root_found": True,
+            "composer_enabled": False,
+            "login_control_visible": False,
+        })
+        result = adapter.send_public_chat_message(context)
+        self.assertEqual(result["status"], "composer_disabled")
         self.assertEqual(field.sent, [])
         self.assertEqual(button.clicked, 0)
 
