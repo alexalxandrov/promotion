@@ -800,6 +800,19 @@ class MirrorDiscovery:
         return self.registry.mirror_count() <= self.min_mirrors
 
     @staticmethod
+    def is_usable_mirror(info: dict[str, Any]) -> bool:
+        """Only accept responsive branded mirrors with confirmed non-UA IP geography."""
+        return bool(
+            info.get("country_code") != "UA"
+            and "UA" not in (info.get("country_codes") or [])
+            and not info.get("country_lookup_unverified")
+            and info.get("reachable")
+            and info.get("brand_match")
+            and not info.get("directory_match")
+            and info.get("latency_ms") is not None
+        )
+
+    @staticmethod
     def _search_url(engine: str, query: str) -> str | None:
         if engine == "duckduckgo":
             return f"https://html.duckduckgo.com/html/?{urlencode({'q': query})}"
@@ -1345,16 +1358,7 @@ class MirrorDiscovery:
             current_targets + history_targets
         )[: min(self.max_probe_candidates, self.max_mirrors)]
 
-        def usable(info: dict[str, Any]) -> bool:
-            return bool(
-                info.get("country_code") != "UA"
-                and "UA" not in (info.get("country_codes") or [])
-                and not info.get("country_lookup_unverified")
-                and info.get("reachable")
-                and info.get("brand_match")
-                and not info.get("directory_match")
-                and info.get("latency_ms") is not None
-            )
+        usable = self.is_usable_mirror
 
         probe_results: list[tuple[str, dict[str, Any], str, bool]] = [
             (
