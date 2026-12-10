@@ -308,20 +308,46 @@ class InspectInterfaceScenario:
             context.logger.info(
                 "[STEP 4/5] Waiting for the public room and its chat interface"
             )
-            room_deadline = room_started + room_load_timeout
-            base_url = str(getattr(platform, "base_url", "")).rstrip("/")
+            # Give every discovered mirror its own room/chat detection window.
+            # The overall deadline remains finite: one configured timeout per
+            # unvisited mirror plus the currently selected mirror.
+            remaining_mirrors = platform.untried_mirror_count()
+            room_deadline = room_started + room_load_timeout * (remaining_mirrors + 1)
+            mirror_deadline = room_started + room_load_timeout
             last_status_log = 0.0
             last_chat_toggle = 0.0
             room_inspected = False
 
             last_known_url = str(result.get("room_navigation_url") or last_known_url)
+            context.logger.info(
+                "[MIRROR] Room/chat phase budget: %s seconds per mirror, "
+                "%d untried mirror(s), total budget=%s seconds",
+                room_load_timeout, remaining_mirrors, room_load_timeout * (remaining_mirrors + 1),
+            )
             while time.monotonic() < room_deadline:
                 try:
+                    gate_reason = platform.manual_gate_reason(context)
+                    if gate_reason:
+                        result["room_inspection"] = {
+                            "status": "manual_gate_requires_operator",
+                            "manual_gate": gate_reason,
+                            "url": context.driver.current_url,
+                            "chat_ui": None,
+                            "message_contents_read": False,
+                            "messages_sent": 0,
+                        }
+                        context.logger.warning(
+                            "[CHAT] Stopped on manual gate %r; operator action is required",
+                            gate_reason,
+                        )
+                        break
+
                     if platform.handle_page_keyword_match(context):
                         self._wait_for_document(
                             context, "room page after keyword-triggered mirror switch",
                             timeout=min(room_load_timeout, 10),
                         )
+                        mirror_deadline = time.monotonic() + room_load_timeout
                         continue
                     current_url = context.driver.current_url
                     last_known_url = current_url
@@ -384,6 +410,52 @@ class InspectInterfaceScenario:
                             last_chat_toggle = now
 
                     now = time.monotonic()
+                    if now >= mirror_deadline:
+                        if platform.has_untried_mirrors():
+                            context.logger.warning(
+                                "[MIRROR] Chat UI was not detected on the current mirror "
+                                "within %s seconds; trying the next unvisited mirror",
+                                room_load_timeout,
+                            )
+                            if platform.advance_to_next_mirror(
+                                context, "public chat UI not detected within mirror time budget"
+                            ):
+                                self._wait_for_document(
+                                    context, "room page after chat-driven mirror fallback",
+                                    timeout=min(room_load_timeout, 10),
+                                )
+                                mirror_deadline = time.monotonic() + room_load_timeout
+                                continue
+
+                            gate_reason = platform.manual_gate_reason(context)
+                            if gate_reason:
+                                result["room_inspection"] = {
+                                    "status": "manual_gate_requires_operator",
+                                    "manual_gate": gate_reason,
+                                    "url": context.driver.current_url,
+                                    "chat_ui": None,
+                                    "message_contents_read": False,
+                                    "messages_sent": 0,
+                                }
+                            else:
+                                result["room_inspection"] = {
+                                    "status": "mirror_rotation_failed",
+                                    "url": context.driver.current_url,
+                                    "chat_ui": None,
+                                    "message_contents_read": False,
+                                    "messages_sent": 0,
+                                }
+                                context.logger.warning(
+                                    "[MIRROR] Could not advance to another mirror; ending mirror fallback"
+                                )
+                            break
+
+                        context.logger.warning(
+                            "[MIRROR] No unvisited mirrors remain and the public chat UI "
+                            "was not detected"
+                        )
+                        break
+
                     if now - last_status_log >= 10.0:
                         try:
                             page_state = context.driver.execute_script(
