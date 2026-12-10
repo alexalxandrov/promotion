@@ -70,6 +70,10 @@ class InspectInterfaceScenario:
         self._wait_for_document(
             context, "landing page", timeout=landing_timeout
         )
+        if platform.handle_security_verification(context):
+            self._wait_for_document(
+                context, "after security Back/mirror switch", timeout=30
+            )
 
         context.logger.info("[STEP 2/5] Checking the site-entry Continue control")
         continue_clicked = platform.click_continue_interstitial(context)
@@ -140,6 +144,10 @@ class InspectInterfaceScenario:
 
         while selected is None and time.monotonic() < discovery_deadline:
             try:
+                if platform.handle_security_verification(context):
+                    time.sleep(0.5)
+                    continue
+
                 if not continue_clicked:
                     continue_clicked = platform.click_continue_interstitial(context)
                     if continue_clicked:
@@ -287,6 +295,9 @@ class InspectInterfaceScenario:
 
             while time.monotonic() < room_deadline:
                 try:
+                    if platform.handle_security_verification(context):
+                        time.sleep(0.5)
+                        continue
                     current_url = context.driver.current_url
                     normalized_url = current_url.rstrip("/")
 
