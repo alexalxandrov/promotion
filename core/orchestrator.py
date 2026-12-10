@@ -1,6 +1,7 @@
-"""Coordinate configuration, browser, adapter and scenario."""
+"""Coordinate configuration, browser, adapter, scenario and diagnostics."""
 from __future__ import annotations
 
+from collectors.diagnostics import DiagnosticsCollector
 from core.context import ExecutionContext
 from core.safety import validate_scenario
 
@@ -20,21 +21,31 @@ class Orchestrator:
         scenario = self.registry.create_scenario(runtime.scenario)
         driver = self.browser_manager.start()
 
+        diagnostics = DiagnosticsCollector(self.config, self.logger)
         context = ExecutionContext(
             config=self.config,
             driver=driver,
             logger=self.logger,
-        )
-        self.logger.info(
-            "Starting platform=%s scenario=%s",
-            runtime.platform,
-            runtime.scenario,
+            diagnostics=diagnostics,
         )
 
         try:
+            diagnostics.start()
+            self.logger.info(
+                "Starting platform=%s scenario=%s",
+                runtime.platform,
+                runtime.scenario,
+            )
             platform.initialize(context)
             result = scenario.execute(context, platform)
             self.logger.info("Scenario completed")
+
+            report_info = diagnostics.finish(context, result=result)
+            if report_info:
+                result["diagnostics"] = report_info
             return result
+        except Exception as exc:
+            diagnostics.finish(context, error=exc)
+            raise
         finally:
             self.browser_manager.close()
