@@ -104,6 +104,7 @@ class InspectInterfaceScenario:
         result = platform.inspect_public_page(context)
         candidates = []
         candidate_pool: dict[str, dict] = {}
+        failed_candidates: set[str] = set()
         printed_candidates = False
         selected = None
 
@@ -161,7 +162,7 @@ class InspectInterfaceScenario:
                     new_candidates = []
                     for item in candidates:
                         href = str(item.get("href") or "")
-                        if href and href not in candidate_pool:
+                        if href and href not in candidate_pool and href not in failed_candidates:
                             candidate_pool[href] = item
                             new_candidates.append(item)
 
@@ -171,7 +172,7 @@ class InspectInterfaceScenario:
                             len(new_candidates), len(candidate_pool),
                         )
                         if not printed_candidates:
-                            print("\\n[PUBLIC ROOM CANDIDATES]")
+                            print("\n[PUBLIC ROOM CANDIDATES]")
                             printed_candidates = True
                         for item in new_candidates:
                             print(
@@ -198,7 +199,9 @@ class InspectInterfaceScenario:
                             "will retry with another candidate: %s",
                             type(exc).__name__,
                         )
-                        candidate_pool.pop(str(selected.get("href") or ""), None)
+                        failed_href = str(selected.get("href") or "")
+                        failed_candidates.add(failed_href)
+                        candidate_pool.pop(failed_href, None)
                         selected = None
                     else:
                         room_started = time.monotonic()
