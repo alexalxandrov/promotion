@@ -282,10 +282,7 @@ class BongaCamsAdapter(PlatformAdapter):
         ));
         for (const el of controls) {
           if (!visible(el) || el.disabled) continue;
-          const label = [
-            el.innerText || '', el.getAttribute('aria-label') || '',
-            el.getAttribute('title') || '', el.value || ''
-          ].join(' ').replace(/\\s+/g, ' ').trim().toLowerCase();
+          const label = (el.innerText || el.getAttribute('aria-label') || el.getAttribute('title') || el.value || '').replace(/\s+/g, ' ').trim().toLowerCase();
           const region = el.closest(
             '[id*="cookie" i], [class*="cookie" i], [id*="consent" i], ' +
             '[class*="consent" i], [data-testid*="cookie" i], [data-testid*="consent" i]'
