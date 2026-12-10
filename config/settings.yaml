@@ -10,7 +10,7 @@ runtime:
   browser_binary: null
   driver_path: null
   page_load_strategy: none
-  manual_review_pause: false
+  manual_review_pause: true
   page_load_timeout: 20
   implicit_wait: 0
   explicit_wait: 8
