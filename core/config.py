@@ -24,6 +24,7 @@ class RuntimeConfig:
     explicit_wait: int
     browser_binary: str | None = None
     driver_path: str | None = None
+    chrome_user_data_dir: str | None = None
     page_load_strategy: str = "none"
     manual_review_pause: bool = True
 
@@ -114,6 +115,10 @@ def load_config() -> AppConfig:
             explicit_wait=60,
             browser_binary=str(browser_binary) if browser_binary else None,
             driver_path=str(driver_path) if driver_path else None,
+            chrome_user_data_dir=(
+                str(runtime.get("chrome_user_data_dir")).strip()
+                if runtime.get("chrome_user_data_dir") else None
+            ),
             page_load_strategy=page_load_strategy,
             manual_review_pause=bool(runtime.get("manual_review_pause", True)),
         ),
