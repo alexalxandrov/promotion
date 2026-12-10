@@ -59,10 +59,17 @@ class MirrorRegistryTests(unittest.TestCase):
 
 
     def test_ukrainian_mirror_domains_are_excluded(self) -> None:
-        self.assertTrue(_is_ukrainian_domain("bongacams.ua"))
-        self.assertTrue(_is_ukrainian_domain("mirror.bongacams.xn--j1amh"))
-        self.assertFalse(_is_bongacams_candidate("bongacams.ua"))
-        self.assertFalse(_is_bongacams_candidate("mirror.bongacams.xn--j1amh"))
+        for domain in (
+            "bongacams.ua",
+            "mirror.bongacams.xn--j1amh",
+            "ua.bongacams.xxx",
+            "bongacams-ua.xxx",
+            "mirror.ukr.bongacams.xxx",
+            "bongacams-ukraine.com",
+        ):
+            with self.subTest(domain=domain):
+                self.assertTrue(_is_ukrainian_domain(domain))
+                self.assertFalse(_is_bongacams_candidate(domain))
 
     def test_registry_is_capped_at_twenty_mirrors(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
