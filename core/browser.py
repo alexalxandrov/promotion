@@ -109,9 +109,9 @@ class BrowserManager:
                 options.add_argument("-headless")
             driver = webdriver.Firefox(options=options)
 
-        driver.set_page_load_timeout(60)
-        driver.set_script_timeout(60)
-        driver.implicitly_wait(60)
+        driver.set_page_load_timeout(self.config.page_load_timeout)
+        driver.set_script_timeout(self.config.page_load_timeout)
+        driver.implicitly_wait(self.config.implicit_wait)
         self.driver = driver
         self.logger.info(
             "[BROWSER] Started: %s (page_load_strategy=%s, locale=en-US)",

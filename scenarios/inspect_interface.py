@@ -89,7 +89,7 @@ class InspectInterfaceScenario:
                 "[NAVIGATION] Continue is not visible yet; discovery will keep checking"
             )
         platform.accept_cookie_consent(context)
-        time.sleep(1.0)
+        time.sleep(0.4)
 
         try:
             locale_info = context.driver.execute_script(
@@ -114,6 +114,10 @@ class InspectInterfaceScenario:
         failed_candidates: set[str] = set()
         printed_candidates = False
         selected = None
+        attempted_room_count = 0
+        skipped_room_count = 0
+        skip_current_room = False
+        skip_reason = ""
 
         if context.diagnostics:
             context.diagnostics.capture_screenshot(
@@ -122,7 +126,7 @@ class InspectInterfaceScenario:
                 else "page_before_continue_or_room_detection"
             )
         if continue_clicked:
-            time.sleep(2.0)
+            time.sleep(0.8)
             result = platform.inspect_public_page(context)
 
         context.logger.info(
@@ -148,8 +152,11 @@ class InspectInterfaceScenario:
         last_scroll_bottom = False
         random_selection_delay = max(
             0.0,
-            float(getattr(inspection, "random_selection_delay_seconds", 8.0)),
+            float(getattr(inspection, "random_selection_delay_seconds", 2.0)),
         )
+        scan_interval = float(getattr(inspection, "scan_interval_seconds", 0.5))
+        scroll_interval = float(getattr(inspection, "scroll_interval_seconds", 1.5))
+        room_poll_interval = float(getattr(inspection, "room_poll_interval_seconds", 0.35))
 
         while selected is None and time.monotonic() < discovery_deadline:
             try:
@@ -163,7 +170,7 @@ class InspectInterfaceScenario:
                 if not continue_clicked:
                     continue_clicked = platform.click_continue_interstitial(context)
                     if continue_clicked:
-                        time.sleep(2.0)
+                        time.sleep(0.8)
                         result = platform.inspect_public_page(context)
                         context.logger.info(
                             "[NAVIGATION] Continue clicked; scanning the entered public site"
@@ -176,7 +183,7 @@ class InspectInterfaceScenario:
                 now = time.monotonic()
                 elapsed = now - discovery_started
 
-                if now - last_scan_at >= 1.0:
+                if now - last_scan_at >= scan_interval:
                     candidates = platform.find_public_room_candidates(context)
                     result["public_room_candidates"] = candidates
                     new_candidates = []
@@ -204,36 +211,47 @@ class InspectInterfaceScenario:
                 # Give lazy-loaded listings a short collection window, then
                 # select one room at random from all unique public cards found.
                 if candidate_pool and elapsed >= random_selection_delay:
-                    pool = list(candidate_pool.values())
-                    selected = random.choice(pool)
-                    context.logger.info(
-                        "[SELECTION] Random public room selected from %d unique candidate(s): %s — %s",
-                        len(pool), selected.get("label") or "Unnamed",
-                        selected.get("href"),
-                    )
-                    try:
-                        platform.open_selected_public_room(context, selected)
-                    except (WebDriverException, RuntimeError, PermissionError) as exc:
-                        context.logger.warning(
-                            "[NAVIGATION] Random room card could not be opened; "
-                            "will retry with another candidate: %s",
-                            type(exc).__name__,
-                        )
-                        failed_href = str(selected.get("href") or "")
-                        failed_candidates.add(failed_href)
-                        candidate_pool.pop(failed_href, None)
-                        selected = None
-                    else:
-                        room_started = time.monotonic()
-                        result["room_navigation_url"] = selected["href"]
-                        result["room_navigation_mode"] = "random_public_room_card_click"
-                        result["random_room_candidates"] = len(pool)
+                    pool = [
+                        item for item in candidate_pool.values()
+                        if not item.get("unlock_present")
+                        and str(item.get("href") or "") not in failed_candidates
+                    ]
+                    if not pool:
                         context.logger.info(
-                            "[NAVIGATION] Random public room card clicked; starting %s-second "
-                            "room-load and chat-detection timer",
-                            room_load_timeout,
+                            "[SELECTION] Current listing contains no candidate without an Unlock offer"
                         )
-                        break
+                    else:
+                        selected = random.choice(pool)
+                        context.logger.info(
+                            "[SELECTION] Random public room selected from %d eligible candidate(s): %s — %s",
+                            len(pool), selected.get("label") or "Unnamed",
+                            selected.get("href"),
+                        )
+                    if selected is not None:
+                        try:
+                            platform.open_selected_public_room(context, selected)
+                        except (WebDriverException, RuntimeError, PermissionError) as exc:
+                            context.logger.warning(
+                                "[NAVIGATION] Random room card could not be opened; "
+                                "will retry with another candidate: %s",
+                                type(exc).__name__,
+                            )
+                            failed_href = str(selected.get("href") or "")
+                            failed_candidates.add(failed_href)
+                            candidate_pool.pop(failed_href, None)
+                            selected = None
+                        else:
+                            room_started = time.monotonic()
+                            attempted_room_count = 1
+                            result["room_navigation_url"] = selected["href"]
+                            result["room_navigation_mode"] = "random_public_room_card_click"
+                            result["random_room_candidates"] = len(pool)
+                            context.logger.info(
+                                "[NAVIGATION] Random public room card clicked; starting %s-second "
+                                "room-load and chat-detection timer",
+                                room_load_timeout,
+                            )
+                            break
 
             except (InvalidSessionIdException, NoSuchWindowException) as exc:
                 browser_session_lost = True
@@ -259,7 +277,7 @@ class InspectInterfaceScenario:
                 )
                 last_discovery_status = now
 
-            if now - last_scroll_at >= 2.5:
+            if now - last_scroll_at >= scroll_interval:
                 try:
                     scroll_state = platform.scroll_public_room_listing(context)
                 except WebDriverException as exc:
@@ -281,7 +299,7 @@ class InspectInterfaceScenario:
                 last_scroll_bottom = bool(scroll_state.get("at_bottom"))
                 last_scroll_at = now
 
-            time.sleep(0.5)
+            time.sleep(room_poll_interval)
 
         result["random_room_discovered_count"] = len(candidate_pool)
         result["room_discovery_elapsed_seconds"] = round(
@@ -318,6 +336,11 @@ class InspectInterfaceScenario:
                 last_status_log = 0.0
                 last_chat_status_log = 0.0
                 last_chat_toggle = 0.0
+                last_gate_check = 0.0
+                video_control_attempted = False
+                video_control_deadline = 0.0
+                skip_current_room = False
+                skip_reason = ""
 
                 while time.monotonic() < room_deadline:
                     try:
@@ -349,9 +372,74 @@ class InspectInterfaceScenario:
                             )
                             break
                         else:
+                            now = time.monotonic()
+                            if now - last_gate_check >= 2.0:
+                                if platform.has_manual_gate(context):
+                                    result["room_inspection"] = {
+                                        "status": "manual_protective_gate_detected",
+                                        "url": current_url,
+                                        "chat_ui": None,
+                                        "manual_action_required": True,
+                                        "message_contents_read": False,
+                                        "messages_sent": 0,
+                                    }
+                                    context.logger.warning(
+                                        "[SAFETY] Stopped: a manual age, login, or protective gate is present"
+                                    )
+                                    break
+                                last_gate_check = now
+
+                            access = platform.inspect_room_unlock(context)
+                            if access.get("unlock_visible"):
+                                skip_current_room = True
+                                skip_reason = "unlock_offer_visible"
+                                context.logger.info(
+                                    "[ROOM FILTER] Unlock offer detected (%s); skipping this room",
+                                    access.get("label") or "Unlock",
+                                )
+                                break
+
                             chat = platform.inspect_chat_interface(context)
                             video = platform.inspect_video_player(context)
                             now = time.monotonic()
+                            if not video.get("playable_video_found"):
+                                elapsed_in_room = now - (room_started or now)
+                                if (
+                                    not video_control_attempted
+                                    and elapsed_in_room >= float(
+                                        getattr(inspection, "video_probe_after_seconds", 2.0)
+                                    )
+                                ):
+                                    video_control_attempted = True
+                                    control = platform.activate_public_video_control(context)
+                                    if control.get("clicked"):
+                                        video_control_deadline = now + float(
+                                            getattr(inspection, "video_control_wait_seconds", 6.0)
+                                        )
+                                        context.logger.info(
+                                            "[VIDEO] Clicked explicit player control %r; waiting for decoded frame",
+                                            control.get("label"),
+                                        )
+                                    else:
+                                        skip_current_room = True
+                                        skip_reason = "video_missing_no_play_live_control"
+                                        context.logger.info(
+                                            "[ROOM FILTER] No video and no explicit Play/Live control (%s); skipping room",
+                                            control.get("status") or "not_found",
+                                        )
+                                        break
+                                elif (
+                                    video_control_attempted
+                                    and video_control_deadline
+                                    and now >= video_control_deadline
+                                ):
+                                    skip_current_room = True
+                                    skip_reason = "video_not_decoded_after_play_live"
+                                    context.logger.info(
+                                        "[ROOM FILTER] Video did not become playable after the player control; skipping room"
+                                    )
+                                    break
+
                             if not chat.get("chat_root_found") and now - last_chat_status_log >= 5.0:
                                 context.logger.info(
                                     "[CHAT] root_found=false candidates=%s containers=%s composers=%s "
@@ -427,7 +515,7 @@ class InspectInterfaceScenario:
                                     context.logger.info(
                                         "[CHAT] Public Chat panel opened; checking its structure again"
                                     )
-                                    time.sleep(1.0)
+                                    time.sleep(0.4)
                                 last_chat_toggle = now
 
                         now = time.monotonic()
@@ -477,10 +565,101 @@ class InspectInterfaceScenario:
                             type(exc).__name__,
                         )
 
-                    time.sleep(0.5)
+                    time.sleep(room_poll_interval)
 
                 if room_inspected or "room_inspection" in result or browser_session_lost:
                     break
+
+                if skip_current_room:
+                    skipped_href = str(selected.get("href") or "")
+                    failed_candidates.add(skipped_href)
+                    skipped_room_count += 1
+                    context.logger.info(
+                        "[ROOM FILTER] Returning to listing after %s; skipped=%d attempted=%d",
+                        skip_reason, skipped_room_count, attempted_room_count,
+                    )
+                    if attempted_room_count >= int(
+                        getattr(inspection, "max_room_attempts", 12)
+                    ):
+                        result["room_inspection"] = {
+                            "status": "room_attempt_limit_reached",
+                            "url": last_known_url,
+                            "skipped_rooms": skipped_room_count,
+                            "attempted_rooms": attempted_room_count,
+                            "chat_ui": None,
+                            "messages_sent": 0,
+                        }
+                        break
+                    try:
+                        context.driver.back()
+                        self._wait_for_document(
+                            context, "public room listing after skipped room",
+                            timeout=min(landing_timeout, 8),
+                        )
+                        listing_url = context.driver.current_url
+                    except (InvalidSessionIdException, NoSuchWindowException):
+                        browser_session_lost = True
+                        break
+                    if not platform.is_allowed_public_landing_url(listing_url):
+                        result["room_inspection"] = {
+                            "status": "could_not_return_to_public_listing",
+                            "url": listing_url,
+                            "skipped_rooms": skipped_room_count,
+                            "attempted_rooms": attempted_room_count,
+                            "chat_ui": None,
+                            "messages_sent": 0,
+                        }
+                        context.logger.warning(
+                            "[NAVIGATION] Back navigation did not return to the public listing: %s",
+                            listing_url,
+                        )
+                        break
+
+                    remaining = [
+                        item for item in candidate_pool.values()
+                        if str(item.get("href") or "") not in failed_candidates
+                        and not item.get("unlock_present")
+                    ]
+                    opened_next = False
+                    while remaining:
+                        selected = random.choice(remaining)
+                        try:
+                            platform.open_selected_public_room(context, selected)
+                            opened_next = True
+                            break
+                        except (WebDriverException, RuntimeError, PermissionError) as exc:
+                            failed_href = str(selected.get("href") or "")
+                            failed_candidates.add(failed_href)
+                            remaining = [
+                                item for item in remaining
+                                if str(item.get("href") or "") != failed_href
+                            ]
+                            context.logger.warning(
+                                "[NAVIGATION] Could not open candidate; trying another one: %s",
+                                type(exc).__name__,
+                            )
+                    if not opened_next:
+                        result["room_inspection"] = {
+                            "status": "no_eligible_public_room_candidates",
+                            "url": listing_url,
+                            "skipped_rooms": skipped_room_count,
+                            "attempted_rooms": attempted_room_count,
+                            "chat_ui": None,
+                            "messages_sent": 0,
+                        }
+                        break
+                    attempted_room_count += 1
+                    room_started = time.monotonic()
+                    result["room_navigation_url"] = selected["href"]
+                    result["random_room_candidates"] = len(candidate_pool)
+                    context.logger.info(
+                        "[NAVIGATION] Opened next public room (%d/%d): %s — %s",
+                        attempted_room_count,
+                        int(getattr(inspection, "max_room_attempts", 12)),
+                        selected.get("label") or "Unnamed",
+                        selected.get("href"),
+                    )
+                    continue
 
                 try:
                     final_url = context.driver.current_url
@@ -552,6 +731,8 @@ class InspectInterfaceScenario:
         result["landing_page_budget_seconds"] = landing_timeout
         result["room_discovery_budget_seconds"] = discovery_timeout
         result["room_load_budget_seconds"] = room_load_timeout
+        result["attempted_room_count"] = attempted_room_count
+        result["skipped_room_count"] = skipped_room_count
         result["room_load_elapsed_seconds"] = (
             round(time.monotonic() - room_started, 2) if room_started else 0.0
         )
