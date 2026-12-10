@@ -315,7 +315,7 @@ def _icmp_ping(host: str, timeout_seconds: float) -> dict[str, Any]:
 
 
 def _lookup_ip_country_code(
-    ip: str, timeout_seconds: float = 4.0
+    ip: str, timeout_seconds: float = 60.0
 ) -> tuple[str | None, str | None]:
     """Resolve an IP's ISO country code using the HTTPS ipwho.is endpoint."""
     try:
@@ -772,7 +772,7 @@ class MirrorDiscovery:
         if not configured_path.is_absolute():
             configured_path = ROOT_DIR / configured_path
         self.registry = MirrorRegistry(configured_path)
-        self.timeout = max(3.0, float(self.settings.get("request_timeout", 60)))
+        self.timeout = 60.0
         self.max_search_results = max(
             1, int(self.settings.get("max_search_results", 12))
         )
@@ -791,12 +791,8 @@ class MirrorDiscovery:
         self.max_latency_ms = max(
             100, float(self.settings.get("max_latency_ms", 1500))
         )
-        self.ping_timeout_seconds = max(
-            0.5, float(self.settings.get("ping_timeout_seconds", 60))
-        )
-        self.geoip_timeout_seconds = max(
-            1.0, float(self.settings.get("geoip_timeout_seconds", 60.0))
-        )
+        self.ping_timeout_seconds = 60.0
+        self.geoip_timeout_seconds = 60.0
         self.geoip_cache_days = max(
             1.0, float(self.settings.get("geoip_cache_days", 30))
         )
