@@ -7,6 +7,7 @@ whose fetched page contains BongaCams branding.
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -258,10 +259,18 @@ class MirrorRegistry:
                 """
             )
 
+    @contextmanager
     def _connect(self):
         connection = sqlite3.connect(self.database_path, timeout=15)
         connection.row_factory = sqlite3.Row
-        return connection
+        try:
+            yield connection
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
 
     def record_discovery(
         self,
@@ -276,15 +285,24 @@ class MirrorRegistry:
             connection.execute(
                 """
                 INSERT INTO mirrors
-                    (domain, first_seen, last_seen, official_reference)
-                VALUES (?, ?, ?, ?)
+                    (domain, first_seen, last_seen, official_reference, classification)
+                VALUES (?, ?, ?, ?, ?)
                 ON CONFLICT(domain) DO UPDATE SET
                     last_seen=excluded.last_seen,
                     official_reference=MAX(
                         mirrors.official_reference, excluded.official_reference
-                    )
+                    ),
+                    classification=CASE
+                        WHEN excluded.official_reference=1
+                        THEN 'officially_referenced_unverified'
+                        ELSE mirrors.classification
+                    END
                 """,
-                (domain, now, now, int(official_reference)),
+                (
+                    domain, now, now, int(official_reference),
+                    "officially_referenced_unverified"
+                    if official_reference else "discovered_unverified",
+                ),
             )
             connection.execute(
                 """
