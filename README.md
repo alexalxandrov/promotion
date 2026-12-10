@@ -25,7 +25,7 @@ The local database keeps up to 20 non-primary mirror candidates and their proven
 - ICMP ping, TCP/443 connect time, HTTPS response time, and the selected latency source.
 - A timestamped history of individual health checks and ping measurements.
 
-Ukrainian `.ua` and `.укр` domains are rejected at discovery and removed from older databases. Resolved public IPs are checked using the HTTPS IP geolocation endpoint; country codes are cached in SQLite. Confirmed `UA` hosts are deleted without observing the 10-entry floor. Hosts for which country lookup fails are retained for later re-checking but cannot be selected. Other unhealthy/slow entries are pruned only down to 10. Search is skipped while the pool has 11–20 entries and starts again at 10 or fewer.
+Ukrainian `.ua` and `.укр` domains, plus hosts containing explicit `ua`, `ukr`, or `ukraine` labels (for example `ua.example.com` or `mirror-ua.example.com`), are rejected at discovery and removed from older databases. Resolved public IPs are also checked using the HTTPS IP geolocation endpoint; country codes are cached in SQLite. Confirmed `UA` hosts are deleted without observing the 10-entry floor. Hosts for which country lookup fails are retained for later re-checking but cannot be selected. Other unhealthy/slow entries are pruned only down to 10. Search is skipped while the pool has 11–20 entries and starts again at 10 or fewer.
 
 The registry is local and is excluded from Git. It is not uploaded to diagnostics or GitHub. Remove `data/mirrors.sqlite3` to reset the local history.
 
