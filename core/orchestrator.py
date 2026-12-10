@@ -53,7 +53,7 @@ class Orchestrator:
             if completed and runtime.manual_review_pause:
                 try:
                     print(
-                        "\\nInspection finished. The browser is still open "
+                        "\nInspection finished. The browser is still open "
                         "for visual review. Press Enter to close it."
                     )
                     input()
