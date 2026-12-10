@@ -37,6 +37,9 @@ class InspectionConfig:
     max_room_candidates: int = 60
     allow_single_room_open: bool = True
     preferred_room_url: str | None = None
+    landing_page_timeout: int = 180
+    room_discovery_timeout: int = 180
+    room_load_timeout: int = 300
 
 
 @dataclass(frozen=True)
@@ -128,6 +131,15 @@ def load_config() -> AppConfig:
             preferred_room_url=(
                 str(inspection.get("preferred_room_url")).strip()
                 if inspection.get("preferred_room_url") else None
+            ),
+            landing_page_timeout=max(
+                15, int(inspection.get("landing_page_timeout", 180))
+            ),
+            room_discovery_timeout=max(
+                15, int(inspection.get("room_discovery_timeout", 180))
+            ),
+            room_load_timeout=max(
+                30, int(inspection.get("room_load_timeout", 300))
             ),
         ),
         diagnostics=DiagnosticsConfig(
