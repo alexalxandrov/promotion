@@ -13,6 +13,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 import re
 import sqlite3
+import time
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
@@ -162,12 +163,15 @@ def _fetch_html(
         opener_parts.append(_RedirectGuard(allowed_redirect_hosts))
     opener = build_opener(*opener_parts)
     request = Request(url, headers=headers, method="GET")
+    started = time.perf_counter()
     try:
         with opener.open(request, timeout=timeout) as response:
             raw = response.read(1_500_000)
+            elapsed_ms = round((time.perf_counter() - started) * 1000, 1)
             charset = response.headers.get_content_charset() or "utf-8"
             return {
                 "status_code": int(response.status),
+                "elapsed_ms": elapsed_ms,
                 "final_url": response.geturl(),
                 "body": raw.decode(charset, errors="replace"),
                 "error": None,
@@ -180,6 +184,7 @@ def _fetch_html(
         charset = exc.headers.get_content_charset() if exc.headers else None
         return {
             "status_code": int(exc.code),
+            "elapsed_ms": round((time.perf_counter() - started) * 1000, 1),
             "final_url": exc.geturl(),
             "body": raw.decode(charset or "utf-8", errors="replace"),
             "error": str(exc.reason or exc),
@@ -187,6 +192,7 @@ def _fetch_html(
     except (URLError, TimeoutError, OSError, ValueError) as exc:
         return {
             "status_code": None,
+            "elapsed_ms": round((time.perf_counter() - started) * 1000, 1),
             "final_url": None,
             "body": "",
             "error": f"{type(exc).__name__}: {exc}",
@@ -346,6 +352,20 @@ class MirrorRegistry:
                 ),
             )
 
+    def candidate_domains(self, limit: int = 100) -> list[dict[str, Any]]:
+        """Return recent domains found by current or previous searches."""
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT domain, official_reference, last_seen, classification
+                FROM mirrors
+                ORDER BY last_seen DESC
+                LIMIT ?
+                """,
+                (limit,),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
     def official_candidates(self) -> list[dict[str, Any]]:
         with self._connect() as connection:
             rows = connection.execute(
@@ -392,7 +412,10 @@ class MirrorDiscovery:
         )
         self.max_candidates = max(1, int(self.settings.get("max_candidates", 40)))
         self.max_probe_candidates = max(
-            1, int(self.settings.get("max_probe_candidates", 8))
+            1, int(self.settings.get("max_probe_candidates", 24))
+        )
+        self.max_latency_ms = max(
+            100, float(self.settings.get("max_latency_ms", 2500))
         )
 
     @staticmethod
@@ -523,6 +546,7 @@ class MirrorDiscovery:
             "brand_match": brand_match,
             "directory_match": directory_match,
             "reachable": reachable,
+            "latency_ms": response.get("elapsed_ms"),
             "error": response.get("error"),
         }
         return info, classification
@@ -600,42 +624,107 @@ class MirrorDiscovery:
             primary_domain, primary_info, primary_classification
         )
 
-        selected_url = primary_url.rstrip("/") + "/"
-        selected_reason = "configured_primary_fallback"
-        primary_is_usable = (
+        # Probe the configured domain plus domains found in THIS run's search
+        # results. Previously discovered domains are retained as a fallback pool.
+        candidate_rows: dict[str, dict[str, Any]] = {
+            item["domain"]: item for item in self.registry.candidate_domains(
+                max(self.max_candidates * 3, self.max_probe_candidates)
+            )
+        }
+        for domain, item in discovered.items():
+            candidate_rows[domain] = {
+                "domain": domain,
+                "official_reference": bool(item["official_reference"]),
+                "last_seen": utc_now(),
+                "classification": "new_search_result",
+            }
+        candidate_rows.pop(primary_domain, None)
+
+        probe_targets = list(candidate_rows.values())[: self.max_probe_candidates]
+        probe_results: list[tuple[str, dict[str, Any], str, bool]] = []
+        primary_usable = (
             primary_info.get("reachable")
             and primary_info.get("brand_match")
             and not primary_info.get("directory_match")
+            and primary_info.get("latency_ms") is not None
+            and float(primary_info["latency_ms"]) <= self.max_latency_ms
         )
-        if primary_is_usable:
-            selected_reason = "configured_primary_reachable_brand_match"
-        else:
-            official_candidates = self.registry.official_candidates()
-            checked = 0
-            for item in official_candidates:
+        probe_results.append((
+            primary_domain, primary_info, primary_classification, primary_usable
+        ))
+
+        self.logger.info(
+            "Latency threshold: %.0f ms; checking up to %d mirror candidates",
+            self.max_latency_ms, len(probe_targets),
+        )
+        with ThreadPoolExecutor(max_workers=min(8, max(1, len(probe_targets)))) as pool:
+            futures = {
+                pool.submit(self._probe, item["domain"]): item
+                for item in probe_targets
+            }
+            for future in as_completed(futures):
+                item = futures[future]
                 domain = item["domain"]
-                if domain == primary_domain or checked >= self.max_probe_candidates:
-                    continue
-                checked += 1
-                info, classification = self._probe(domain)
+                try:
+                    info, classification = future.result()
+                except Exception as exc:
+                    info = {
+                        "status_code": None, "final_url": None, "title": "",
+                        "latency_ms": None, "reachable": False,
+                        "brand_match": False, "directory_match": False,
+                        "error": f"{type(exc).__name__}: {exc}",
+                    }
+                    classification = "unavailable"
                 self.registry.record_check(domain, info, classification)
-                if (
+                usable = (
                     info.get("reachable")
                     and info.get("brand_match")
                     and not info.get("directory_match")
-                ):
-                    selected_url = f"https://{domain}/"
-                    selected_reason = "official_affiliate_reference_and_brand_match"
-                    break
+                    and info.get("latency_ms") is not None
+                    and float(info["latency_ms"]) <= self.max_latency_ms
+                )
+                probe_results.append((domain, info, classification, bool(usable)))
+
+        usable_results = [item for item in probe_results if item[3]]
+        usable_results.sort(key=lambda item: float(item[1]["latency_ms"]))
+        if usable_results:
+            best_domain, best_info, best_classification, _ = usable_results[0]
+            selected_url = f"https://{best_domain}/"
+            selected_reason = (
+                "lowest_https_response_latency_with_bongacams_brand_match"
+            )
+        else:
+            selected_url = primary_url.rstrip("/") + "/"
+            selected_reason = "no_verified_brand_match_below_latency_threshold"
+
+        latency_report = [
+            {
+                "domain": domain,
+                "status_code": info.get("status_code"),
+                "latency_ms": info.get("latency_ms"),
+                "classification": classification,
+                "usable": usable,
+                "error": info.get("error"),
+            }
+            for domain, info, classification, usable in sorted(
+                probe_results,
+                key=lambda item: (
+                    item[1].get("latency_ms") is None,
+                    item[1].get("latency_ms") or float("inf"),
+                ),
+            )
+        ]
 
         history = self.registry.summary(self.max_candidates)
         self.logger.info(
             "Mirror discovery completed: found=%d official_references=%d "
-            "primary_status=%s selected=%s",
+            "primary_status=%s primary_latency_ms=%s selected=%s selected_reason=%s",
             len(discovered),
             len(official_refs),
             primary_info.get("status_code"),
+            primary_info.get("latency_ms"),
             selected_url,
+            selected_reason,
         )
         if discovered:
             self.logger.info(
@@ -653,15 +742,21 @@ class MirrorDiscovery:
             "searched_at": utc_now(),
             "primary_url": primary_url,
             "primary_status_code": primary_info.get("status_code"),
+            "primary_latency_ms": primary_info.get("latency_ms"),
             "primary_classification": primary_classification,
+            "latency_threshold_ms": self.max_latency_ms,
+            "latency_report": latency_report,
             "selected_url": selected_url,
             "selected_reason": selected_reason,
             "candidate_count": len(discovered),
             "official_reference_count": len(official_refs),
             "candidates": history,
             "automatic_fallback_policy": (
-                "Only an HTTPS domain explicitly mentioned by BongaCash and "
-                "whose page contains BongaCams branding may be opened automatically. "
-                "Search-engine-only candidates remain saved for manual review."
+                "Search-engine and BongaCash candidates are probed on every run. "
+                "A candidate is eligible only when HTTPS responds, its page contains "
+                "BongaCams branding, it is not a mirror directory, and measured "
+                "response latency is at or below the configured threshold. The "
+                "fastest eligible host is selected. Branding is not cryptographic "
+                "proof of ownership; do not enter credentials on mirror domains."
             ),
         }
