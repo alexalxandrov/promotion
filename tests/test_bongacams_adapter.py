@@ -149,5 +149,52 @@ class PageKeywordMirrorSwitchTests(unittest.TestCase):
 
 
 
+class PublicVideoInspectionTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.adapter = BongaCamsAdapter()
+
+    def test_detects_decoded_visible_video_frame(self) -> None:
+        context = SimpleNamespace(driver=SimpleNamespace(
+            execute_script=Mock(return_value={
+                "video_element_count": 1,
+                "visible_video_count": 1,
+                "ready_video_count": 1,
+                "playable_video_found": True,
+                "videos": [{"ready_state": 4, "width": 1280, "height": 720}],
+            })
+        ))
+        result = self.adapter.inspect_video_player(context)
+        self.assertTrue(result["playable_video_found"])
+        self.assertEqual(result["ready_video_count"], 1)
+
+    def test_does_not_accept_video_without_decoded_frame(self) -> None:
+        context = SimpleNamespace(driver=SimpleNamespace(
+            execute_script=Mock(return_value={
+                "video_element_count": 1,
+                "visible_video_count": 1,
+                "ready_video_count": 0,
+                "playable_video_found": False,
+                "videos": [{"ready_state": 1, "width": 0, "height": 0}],
+            })
+        ))
+        result = self.adapter.inspect_video_player(context)
+        self.assertFalse(result["playable_video_found"])
+        self.assertEqual(result["visible_video_count"], 1)
+
+    def test_handles_no_video_element(self) -> None:
+        context = SimpleNamespace(driver=SimpleNamespace(
+            execute_script=Mock(return_value={
+                "video_element_count": 0,
+                "visible_video_count": 0,
+                "ready_video_count": 0,
+                "playable_video_found": False,
+                "videos": [],
+            })
+        ))
+        result = self.adapter.inspect_video_player(context)
+        self.assertFalse(result["playable_video_found"])
+        self.assertEqual(result["video_element_count"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

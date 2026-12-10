@@ -810,6 +810,56 @@ class BongaCamsAdapter(PlatformAdapter):
             return True
         return False
 
+    def inspect_video_player(self, context) -> dict:
+        """Check whether the public room exposes a visible video with a decoded frame."""
+        script = r"""
+        const visible = (el) => {
+          const rect = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          return rect.width > 0 && rect.height > 0 &&
+            style.display !== 'none' && style.visibility !== 'hidden' &&
+            Number(style.opacity) !== 0;
+        };
+        const videos = Array.from(document.querySelectorAll('video'));
+        const visibleVideos = videos.filter(visible);
+        const details = visibleVideos.slice(0, 10).map((video) => ({
+          ready_state: Number(video.readyState || 0),
+          width: Number(video.videoWidth || 0),
+          height: Number(video.videoHeight || 0),
+          paused: Boolean(video.paused),
+          current_source_present: Boolean(video.currentSrc || video.src),
+          has_decoded_frame: Number(video.readyState || 0) >= 2 &&
+            Number(video.videoWidth || 0) > 0 &&
+            Number(video.videoHeight || 0) > 0
+        }));
+        return {
+          video_element_count: videos.length,
+          visible_video_count: visibleVideos.length,
+          ready_video_count: details.filter(item => item.has_decoded_frame).length,
+          playable_video_found: details.some(item => item.has_decoded_frame),
+          videos: details
+        };
+        """;
+        try:
+            raw = context.driver.execute_script(script) or {}
+        except InvalidSessionIdException:
+            raise
+        except WebDriverException as exc:
+            return {
+                "available": False,
+                "playable_video_found": False,
+                "error_type": type(exc).__name__,
+                "videos": [],
+            }
+        return {
+            "available": True,
+            "video_element_count": int(raw.get("video_element_count") or 0),
+            "visible_video_count": int(raw.get("visible_video_count") or 0),
+            "ready_video_count": int(raw.get("ready_video_count") or 0),
+            "playable_video_found": bool(raw.get("playable_video_found")),
+            "videos": raw.get("videos", []),
+        }
+
     def inspect_chat_interface(self, context) -> dict:
         """Inspect only the public chat panel structure; never read message text."""
         script = r"""
