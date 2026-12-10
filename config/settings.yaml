@@ -23,5 +23,5 @@ inspection:
 
 diagnostics:
   enabled: true
-  publish_safe_report: true
+  publish_safe_report: false
   retain_local_runs: 5
