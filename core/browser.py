@@ -5,7 +5,7 @@ import shutil
 from pathlib import Path
 
 from selenium import webdriver
-from selenium.common.exceptions import NoSuchDriverException
+from selenium.common.exceptions import NoSuchDriverException, WebDriverException
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.chrome.service import Service as ChromeService
 from selenium.webdriver.firefox.options import Options as FirefoxOptions
@@ -116,5 +116,12 @@ class BrowserManager:
             try:
                 self.driver.quit()
                 self.logger.info("Browser session closed")
+            except WebDriverException as exc:
+                # A page or a manual action may already have closed the last window.
+                # Cleanup must not hide the actual inspection result/error.
+                self.logger.warning(
+                    "[BROWSER] Session was already unavailable during shutdown: %s",
+                    type(exc).__name__,
+                )
             finally:
                 self.driver = None
