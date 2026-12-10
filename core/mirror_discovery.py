@@ -824,15 +824,12 @@ class MirrorDiscovery:
             return f"https://html.duckduckgo.com/html/?{urlencode({'q': query})}"
         if engine == "bing":
             return f"https://www.bing.com/search?{urlencode({'q': query})}"
-        if engine == "yandex":
-            return f"https://yandex.ru/search/?{urlencode({'text': query})}"
         return None
 
     @staticmethod
     def _unwrap_search_link(href: str, engine: str) -> str:
         base_url = {
             "duckduckgo": "https://html.duckduckgo.com/",
-            "yandex": "https://yandex.ru/",
             "bing": "https://www.bing.com/",
         }.get(engine, "https://www.bing.com/")
         absolute = urljoin(base_url, href or "")
@@ -874,7 +871,7 @@ class MirrorDiscovery:
 
         found: dict[str, str] = {}
         search_hosts = {
-            "yandex.ru", "www.yandex.ru", "bing.com", "www.bing.com",
+            "bing.com", "www.bing.com",
             "duckduckgo.com", "html.duckduckgo.com", "bongacash.com",
         }
         mirror_terms = ("mirror", "mirrors", "зеркал", "зеркало", "зеркала")
@@ -1201,9 +1198,15 @@ class MirrorDiscovery:
         discovered: dict[str, dict[str, Any]] = {}
         official_refs: list[tuple[str, str]] = []
         queries = self.settings.get("search_queries", DEFAULT_SEARCH_QUERIES)
-        engines = self.settings.get(
-            "search_engines", ["yandex", "duckduckgo", "bing"]
+        # Yandex is disabled at code level: stale configuration cannot re-enable it.
+        configured_engines = self.settings.get(
+            "search_engines", ["duckduckgo", "bing"]
         )
+        engines = [
+            str(engine).strip().lower()
+            for engine in configured_engines
+            if str(engine).strip().lower() in {"duckduckgo", "bing"}
+        ]
 
         if search_required:
             jobs = [(str(engine), str(query)) for engine in engines for query in queries]
