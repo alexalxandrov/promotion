@@ -11,6 +11,7 @@ platforms:
       max_candidates: 40
       max_probe_candidates: 8
       search_engines:
+        - yandex
         - duckduckgo
         - bing
       search_queries:
