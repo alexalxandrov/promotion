@@ -69,7 +69,12 @@ class InspectInterfaceScenario:
         result = platform.inspect_public_page(context)
         candidates = []
         printed_candidates = False
-        preferred = str(inspection.preferred_room_url or "").strip()
+        configured_preferred = str(inspection.preferred_room_url or "").strip()
+        preferred = (
+            platform.adapt_preferred_room_url(configured_preferred)
+            if configured_preferred and hasattr(platform, "adapt_preferred_room_url")
+            else configured_preferred
+        )
         if preferred and hasattr(platform, "adapt_preferred_room_url"):
             mapped_preferred = platform.adapt_preferred_room_url(preferred)
             if mapped_preferred != preferred:
