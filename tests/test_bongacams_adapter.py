@@ -78,7 +78,23 @@ class PageKeywordMirrorSwitchTests(unittest.TestCase):
             logger=Mock(),
         )
 
-    def test_keyword_matching_is_case_insensitive(self) -> None:
+    def test_lowercase_sex_trigger_matches_all_page_case_variants(self) -> None:
+        for page_variant in ("sex", "Sex", "SEX"):
+            with self.subTest(page_variant=page_variant):
+                adapter = BongaCamsAdapter(page_keywords=("sex",))
+                adapter._page_text = Mock(
+                    return_value=f"The page contains {page_variant} as a label."
+                )
+                adapter._switch_to_next_mirror = Mock(return_value=True)
+
+                self.assertTrue(
+                    adapter.handle_page_keyword_match(self._context())
+                )
+                adapter._switch_to_next_mirror.assert_called_once_with(
+                    ANY, "sex"
+                )
+
+    def test_matching_is_case_insensitive_for_multiword_phrases(self) -> None:
         self.adapter._page_text = Mock(
             return_value="The ROOM OFFLINE notice is shown on this page."
         )
