@@ -64,5 +64,41 @@ class PublicRoomUrlTests(unittest.TestCase):
         )
 
 
+class SecurityVerificationDetectionTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.adapter = BongaCamsAdapter()
+
+    def test_detects_english_security_verification_pages(self) -> None:
+        self.assertTrue(
+            self.adapter.is_security_verification_text(
+                "Performing security verification. Please wait."
+            )
+        )
+        self.assertTrue(
+            self.adapter.is_security_verification_text(
+                "Checking your browser before accessing the site"
+            )
+        )
+
+    def test_detects_russian_security_verification_pages(self) -> None:
+        self.assertTrue(
+            self.adapter.is_security_verification_text(
+                "Выполняется проверка безопасности"
+            )
+        )
+        self.assertTrue(
+            self.adapter.is_security_verification_text(
+                "Проверяем ваш браузер"
+            )
+        )
+
+    def test_does_not_flag_ordinary_public_page_text(self) -> None:
+        self.assertFalse(
+            self.adapter.is_security_verification_text(
+                "Welcome to the public rooms. Continue to site."
+            )
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
