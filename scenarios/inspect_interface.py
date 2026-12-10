@@ -78,6 +78,33 @@ class InspectInterfaceScenario:
         )
 
     @staticmethod
+    def _print_action_candidates(context, result: dict) -> None:
+        candidates = result.get("visible_action_candidates", [])
+        context.logger.info(
+            "Visible action candidates before manual review: %d",
+            len(candidates),
+        )
+        print("\n[VISIBLE ACTION CANDIDATES]")
+        if not candidates:
+            print("No visible buttons or clickable elements detected in the current DOM.")
+            return
+
+        for index, item in enumerate(candidates, start=1):
+            label = (
+                item.get("aria_label")
+                or item.get("text")
+                or item.get("value")
+                or item.get("title")
+                or item.get("href")
+                or item.get("tag")
+            )
+            print(
+                f"{index:02d}. [{item.get('action_type')}] "
+                f"{label!r} | enabled={item.get('enabled')} "
+                f"| handling={item.get('handling')}"
+            )
+
+    @staticmethod
     def _manual_checkpoint(context) -> None:
         if not context.config.runtime.manual_review_pause:
             return
@@ -101,10 +128,21 @@ class InspectInterfaceScenario:
 
     def execute(self, context, platform) -> dict:
         self._wait_for_dom_to_settle(context, "initial page load")
+
+        before_manual_review = platform.inspect_public_page(context)
+        self._print_action_candidates(context, before_manual_review)
+
         self._manual_checkpoint(context)
         self._wait_for_dom_to_settle(context, "after manual review")
 
         result = platform.inspect_public_page(context)
+        result["before_manual_review"] = {
+            "title": before_manual_review.get("title", ""),
+            "url": before_manual_review.get("url", ""),
+            "visible_action_candidates": before_manual_review.get(
+                "visible_action_candidates", []
+            ),
+        }
 
         if context.config.inspection.save_screenshot:
             output_dir = Path(__file__).resolve().parent.parent / "logs"
