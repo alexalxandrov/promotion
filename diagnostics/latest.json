@@ -1,5 +1,269 @@
 {
   "schema_version": 1,
-  "status": "waiting_for_first_run",
-  "message": "The diagnostics collector replaces this with a privacy-filtered report after each run."
+  "run_id": "20261210T125122Z-f4dc0d",
+  "timestamp_utc": "2026-12-10T12:52:07.663437+00:00",
+  "outcome": "success",
+  "error_type": null,
+  "platform": "bongacams",
+  "scenario": "inspect",
+  "browser": {
+    "browser_name": "chrome",
+    "browser_version": "156.0.8078.129",
+    "driver_version": "",
+    "selenium_version": "4.54.0",
+    "python_version": "3.13.5",
+    "os": "Linux",
+    "os_release": "7.1.13+parrot7-amd64"
+  },
+  "page": {
+    "origin": "https://bongacams.com",
+    "ready_state": "interactive",
+    "language": "en",
+    "viewport": {
+      "height": 815,
+      "width": 1408
+    },
+    "dom_counts": {
+      "buttons": 5,
+      "images": 122,
+      "inputs": 2,
+      "links": 390,
+      "selects": 0,
+      "textareas": 0
+    },
+    "timing_ms": {
+      "dom_content_loaded": 0,
+      "dom_interactive": 8234,
+      "load_event": 0,
+      "response_start": 7201
+    }
+  },
+  "inspection": {
+    "link_count": 80,
+    "control_count": 100,
+    "visible_action_count": 19,
+    "before_manual_review_count": 0,
+    "action_type_counts": {
+      "form_submit": 1,
+      "navigation": 15,
+      "text_or_form_input": 1,
+      "button": 2
+    },
+    "handling_counts": {
+      "inspect_only": 19
+    },
+    "visible_actions": [
+      {
+        "tag": "button",
+        "role": "",
+        "type": "submit",
+        "label": "[redacted]",
+        "visible": true,
+        "enabled": true,
+        "action_type": "form_submit",
+        "handling": "inspect_only"
+      },
+      {
+        "tag": "a",
+        "role": "",
+        "type": "",
+        "label": "[redacted]",
+        "visible": true,
+        "enabled": true,
+        "action_type": "navigation",
+        "handling": "inspect_only"
+      },
+      {
+        "tag": "input",
+        "role": "",
+        "type": "text",
+        "label": "[redacted]",
+        "visible": true,
+        "enabled": true,
+        "action_type": "text_or_form_input",
+        "handling": "inspect_only"
+      },
+      {
+        "tag": "button",
+        "role": "",
+        "type": "button",
+        "label": "[redacted]",
+        "visible": true,
+        "enabled": true,
+        "action_type": "button",
+        "handling": "inspect_only"
+      },
+      {
+        "tag": "a",
+        "role": "",
+        "type": "",
+        "label": "[redacted]",
+        "visible": true,
+        "enabled": true,
+        "action_type": "navigation",
+        "handling": "inspect_only"
+      },
+      {
+        "tag": "a",
+        "role": "",
+        "type": "",
+        "label": "[redacted]",
+        "visible": true,
+        "enabled": true,
+        "action_type": "navigation",
+        "handling": "inspect_only"
+      },
+      {
+        "tag": "button",
+        "role": "",
+        "type": "button",
+        "label": "[redacted]",
+        "visible": true,
+        "enabled": true,
+        "action_type": "button",
+        "handling": "inspect_only"
+      },
+      {
+        "tag": "a",
+        "role": "",
+        "type": "",
+        "label": "[redacted]",
+        "visible": true,
+        "enabled": true,
+        "action_type": "navigation",
+        "handling": "inspect_only"
+      },
+      {
+        "tag": "a",
+        "role": "",
+        "type": "",
+        "label": "[redacted]",
+        "visible": true,
+        "enabled": true,
+        "action_type": "navigation",
+        "handling": "inspect_only"
+      },
+      {
+        "tag": "a",
+        "role": "",
+        "type": "",
+        "label": "[redacted]",
+        "visible": true,
+        "enabled": true,
+        "action_type": "navigation",
+        "handling": "inspect_only"
+      },
+      {
+        "tag": "a",
+        "role": "",
+        "type": "",
+        "label": "[redacted]",
+        "visible": true,
+        "enabled": true,
+        "action_type": "navigation",
+        "handling": "inspect_only"
+      },
+      {
+        "tag": "a",
+        "role": "",
+        "type": "",
+        "label": "[redacted]",
+        "visible": true,
+        "enabled": true,
+        "action_type": "navigation",
+        "handling": "inspect_only"
+      },
+      {
+        "tag": "a",
+        "role": "",
+        "type": "",
+        "label": "[redacted]",
+        "visible": true,
+        "enabled": true,
+        "action_type": "navigation",
+        "handling": "inspect_only"
+      },
+      {
+        "tag": "a",
+        "role": "",
+        "type": "",
+        "label": "[redacted]",
+        "visible": true,
+        "enabled": true,
+        "action_type": "navigation",
+        "handling": "inspect_only"
+      },
+      {
+        "tag": "a",
+        "role": "",
+        "type": "",
+        "label": "[redacted]",
+        "visible": true,
+        "enabled": true,
+        "action_type": "navigation",
+        "handling": "inspect_only"
+      },
+      {
+        "tag": "a",
+        "role": "",
+        "type": "",
+        "label": "[redacted]",
+        "visible": true,
+        "enabled": true,
+        "action_type": "navigation",
+        "handling": "inspect_only"
+      },
+      {
+        "tag": "a",
+        "role": "",
+        "type": "",
+        "label": "[redacted]",
+        "visible": true,
+        "enabled": true,
+        "action_type": "navigation",
+        "handling": "inspect_only"
+      },
+      {
+        "tag": "a",
+        "role": "",
+        "type": "",
+        "label": "[redacted]",
+        "visible": true,
+        "enabled": true,
+        "action_type": "navigation",
+        "handling": "inspect_only"
+      },
+      {
+        "tag": "a",
+        "role": "",
+        "type": "",
+        "label": "[redacted]",
+        "visible": true,
+        "enabled": true,
+        "action_type": "navigation",
+        "handling": "inspect_only"
+      }
+    ],
+    "before_manual_review": []
+  },
+  "browser_console": {
+    "available": true,
+    "entries": 4,
+    "levels": {
+      "SEVERE": 4
+    }
+  },
+  "local_artifacts": {
+    "screenshots": 2,
+    "folder": "diagnostics/runs/<run-id>/ (not uploaded)",
+    "raw_log": "local-only",
+    "raw_inspection": "local-only"
+  },
+  "privacy": {
+    "raw_screenshots_uploaded": false,
+    "raw_html_uploaded": false,
+    "raw_page_text_uploaded": false,
+    "raw_console_uploaded": false,
+    "arbitrary_button_text_uploaded": false
+  }
 }
