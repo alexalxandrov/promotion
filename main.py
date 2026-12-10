@@ -39,10 +39,17 @@ def main() -> int:
             logger=logger,
         )
         result = orchestrator.run()
+        room_inspection = result.get("room_inspection") or {}
+        final_url = (
+            room_inspection.get("url")
+            or result.get("room_navigation_url")
+            or result.get("url")
+            or "unknown"
+        )
         logger.info(
             "Finished. Platform=%s URL=%s",
             result.get("platform"),
-            result.get("url"),
+            final_url,
         )
         return 0
     except KeyboardInterrupt:
