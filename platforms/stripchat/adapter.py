@@ -876,7 +876,9 @@ class StripchatAdapter(PlatformAdapter):
         }
         for (const video of document.querySelectorAll('video')) {
           for (let node = video, depth = 0; node && depth < 5; node = node.parentElement, depth++) {
-            if (visible(node)) roots.add(node);
+            if (visible(node) && !node.closest(
+              '.model-chat-container, .model-chat-public, [class*="chat" i]'
+            )) roots.add(node);
           }
         }
         const accepted = /^(play|play video|resume|resume video|watch live|view live|live)$/i;
