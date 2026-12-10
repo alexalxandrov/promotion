@@ -5,13 +5,13 @@ A modular Selenium framework with a single, no-argument entry point.
 ## Current workflow
 
 1. Open the repository in VS Code and press F5.
-2. At startup, the mirror discovery module searches the configured web search engines and the BongaCash affiliate announcements over a direct connection.
-3. Every discovered BongaCams-like domain and its source is saved to the local SQLite registry at `data/mirrors.sqlite3`.
-4. Every run probes the primary domain and current search-result candidates (plus recent saved candidates). It sends ICMP ping to each candidate and selects the fastest reachable page with BongaCams branding under the configured network-latency threshold. If ICMP is filtered, it falls back to TCP connection time on port 443, then HTTPS response time. Mirror directories and pages without the brand are rejected.
-5. Chromium opens the selected public landing page. A configured room path is remapped to the selected host.
-6. The inspector detects visible controls and media-backed public-room link candidates.
-7. The operator reviews the page manually if a normal public landing-page prompt appears.
-8. The script prints candidate public rooms. It remains one-room-at-a-time and does not iterate through or randomly join rooms.
+2. The browser requests English UI text using the `en-US` locale and Accept-Language preferences. The site-entry button detector prefers `Continue`; localized `Продолжить` is only a fallback.
+3. At startup, the mirror discovery module searches the configured web search engines and the BongaCash affiliate announcements over a direct connection.
+4. Every discovered BongaCams-like domain and its source is saved to the local SQLite registry at `data/mirrors.sqlite3`.
+5. Every run probes the primary domain and current search-result candidates (plus recent saved candidates). It sends ICMP ping to each candidate and selects the fastest reachable page with BongaCams branding under the configured network-latency threshold. If ICMP is filtered, it falls back to TCP connection time on port 443, then HTTPS response time. Mirror directories and pages without the brand are rejected.
+6. Chromium opens the selected public landing page. A configured room path is remapped to the selected host.
+7. The inspector detects visible controls and media-backed public-room link candidates.
+8. The script logs the site-entry click, room navigation, page readiness, room-load checks, and chat-interface inspection in English.
 9. In the selected room, the inspector detects visible chat containers, chat-related controls, and composer fields.
 
 Search-engine results are actively used as candidate inputs on every run, not merely archived. Candidates are opened only after an HTTPS probe confirms a reachable page, BongaCams branding, and acceptable response latency. This is still not cryptographic proof of ownership: a lookalike site can copy branding. Do not enter credentials or payment data on discovered mirror domains.
@@ -62,6 +62,8 @@ On Parrot OS, install chromium, chromium-driver, git, and `iputils-ping` using a
 Create and activate a Python virtual environment, install requirements.txt, then run `python main.py`. The VS Code F5 configuration launches main.py in the integrated terminal, which supports the manual checkpoints.
 
 ## Configuration
+
+Console output defaults to `DEBUG` in `config/settings.yaml`. Search-provider requests, discovered domains, DNS resolution, each ICMP ping, TCP/443 fallback, HTTPS response, selection reason, and browser navigation are printed as they happen. The browser and document language are also logged so you can check whether the site honored the English locale request.
 
 The mirror settings are under `platforms.bongacams.mirror_discovery` in `config/platforms.yaml`:
 - `enabled`: enable or disable discovery.
