@@ -356,7 +356,7 @@ class StripchatAdapter(PlatformAdapter):
             visible: hasMedia && isVisible(card) && isVisible(a),
             in_navigation: Boolean(a.closest('header, nav, footer, [role="navigation"]')),
             has_media: hasMedia,
-            unlock_present: /\\bunlock\\b/i.test(String(card.innerText || '')),
+            unlock_present: /\bunlock\b/i.test(String(card.innerText || '')),
             image_count: card.querySelectorAll('img, picture').length,
             video_count: card.querySelectorAll('video').length,
             width: Math.round(rect.width),
@@ -828,12 +828,12 @@ class StripchatAdapter(PlatformAdapter):
           const label = [
             el.innerText || '', el.getAttribute('aria-label') || '',
             el.getAttribute('title') || ''
-          ].join(' ').replace(/\\s+/g, ' ').trim();
-          return /^unlock(?:\\b.*)?$/i.test(label);
+          ].join(' ').replace(/\s+/g, ' ').trim();
+          return /^unlock(?:\b.*)?$/i.test(label);
         });
         return {
           unlock_visible: Boolean(found),
-          label: found ? String(found.innerText || found.getAttribute('aria-label') || found.getAttribute('title') || '').replace(/\\s+/g, ' ').trim().slice(0, 100) : ''
+          label: found ? String(found.innerText || found.getAttribute('aria-label') || found.getAttribute('title') || '').replace(/\s+/g, ' ').trim().slice(0, 100) : ''
         };
         """;
         try:
@@ -887,7 +887,7 @@ class StripchatAdapter(PlatformAdapter):
             const label = [
               el.innerText || '', el.getAttribute('aria-label') || '',
               el.getAttribute('title') || ''
-            ].map(v => String(v).replace(/\\s+/g, ' ').trim()).filter(Boolean);
+            ].map(v => String(v).replace(/\s+/g, ' ').trim()).filter(Boolean);
             const match = label.find(value => accepted.test(value));
             if (!match) continue;
             el.click();
