@@ -230,7 +230,7 @@ class DiagnosticsCollector:
           }
         }
         const candidates = Array.from(roots).filter((el) => {
-          return visible(el) &&
+          return playerSized(el) &&
             !el.closest(chatSelector) &&
             !el.querySelector(chatSelector);
         }).map((el) => {
