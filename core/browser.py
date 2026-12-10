@@ -40,6 +40,7 @@ class BrowserManager:
         if self.config.headless:
             options.add_argument("--headless=new")
         options.add_argument("--window-size=1440,1000")
+        options.add_argument("--no-proxy-server")
 
         browser_binary = self.config.browser_binary or self._find_chromium_binary()
         if browser_binary:
@@ -83,6 +84,7 @@ class BrowserManager:
         else:
             options = FirefoxOptions()
             options.page_load_strategy = self.config.page_load_strategy
+            options.set_preference("network.proxy.type", 0)
             if self.config.headless:
                 options.add_argument("-headless")
             driver = webdriver.Firefox(options=options)
