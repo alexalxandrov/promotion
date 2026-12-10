@@ -11,3 +11,4 @@ class ExecutionContext:
     config: AppConfig
     driver: WebDriver
     logger: Any
+    diagnostics: Any = None
