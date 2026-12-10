@@ -554,7 +554,10 @@ class BongaCamsAdapter(PlatformAdapter):
         return False
 
     def handle_security_verification(self, context) -> bool:
-        """Switch mirrors as soon as any page text contains the word 'security'."""
+        """Pause for manual review when a security/verification page is present.
+
+        Do not rotate mirrors to evade a site's security challenge.
+        """
         try:
             page_text = self._security_page_text(context)
         except WebDriverException as exc:
@@ -570,32 +573,15 @@ class BongaCamsAdapter(PlatformAdapter):
             return False
 
         current_host = (urlparse(context.driver.current_url).hostname or "").lower()
-        if self._security_page_active or current_host == self._security_last_handled_host:
-            return True
-
-        self._security_page_active = True
-        self._security_last_handled_host = current_host
-        self.security_verification_count += 1
-        context.logger.warning(
-            "[SECURITY] Literal word 'security' found in page title/body "
-            "(host=%s, occurrence=%d)",
-            current_host or "unknown",
-            self.security_verification_count,
-        )
-
-        if self._switch_to_next_mirror(context):
-            self._security_page_active = False
-            return True
-
-        context.logger.error(
-            "[SECURITY] No untried healthy mirror remains; returning Back and "
-            "stopping rather than interacting with the security page"
-        )
-        if not self._click_security_back(context):
-            try:
-                context.driver.back()
-            except WebDriverException:
-                pass
+        if not self._security_page_active:
+            self._security_page_active = True
+            self._security_last_handled_host = current_host
+            self.security_verification_count += 1
+            context.logger.warning(
+                "[SECURITY] Verification/security wording detected on %s. "
+                "Automation paused for manual review; no mirror rotation or challenge bypass.",
+                current_host or "unknown",
+            )
         return True
 
     def click_continue_interstitial(self, context) -> bool:
@@ -697,63 +683,63 @@ class BongaCamsAdapter(PlatformAdapter):
         return False
 
     def open_selected_public_room(self, context, candidate: dict) -> None:
-        """Scroll to and click the already-discovered public room card."""
+        """Re-find and click a public room link atomically in the current DOM."""
         href = str(candidate.get("href") or "")
         if not self.is_allowed_public_room_url(href):
             raise PermissionError("Selected link is not an allowed public room URL")
         self.current_room_path = urlparse(href).path or "/"
-
         context.logger.info(
-            "[NAVIGATION] Preparing to open public room #%s: %s — %s",
-            candidate.get("number", "?"), candidate.get("label", "Unnamed"), href
+            "[NAVIGATION] Re-resolving public room card immediately before click: %s",
+            href,
         )
         script = r"""
         const wanted = arguments[0];
-        const anchors = Array.from(document.querySelectorAll('a[href]'));
-        const a = anchors.find(el => el.href === wanted);
-        if (!a) return {found:false};
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && s.display !== 'none' &&
+            s.visibility !== 'hidden' && Number(s.opacity) !== 0;
+        };
+        const a = Array.from(document.querySelectorAll('a[href]'))
+          .find(el => el.href === wanted && visible(el) && !el.closest('header,nav,footer,[role="navigation"]'));
+        if (!a) return {clicked:false, reason:'anchor_not_found'};
         let card = a;
         for (let node = a, depth = 0; node && depth < 5; node = node.parentElement, depth++) {
-          if (node.querySelector('img, video, picture, [style*="background-image"]')) {
+          if (node.querySelector('img,video,picture,[style*="background-image"]')) {
             card = node;
             break;
           }
         }
         card.scrollIntoView({behavior:'instant', block:'center', inline:'center'});
-        card.style.outline = '4px solid #00e676';
-        card.style.outlineOffset = '3px';
-        a.style.outline = '2px solid #00e676';
-        return {found:true, label:(a.innerText || a.getAttribute('aria-label') || '').trim().slice(0,100)};
+        card.style.outline = '3px solid #00e676';
+        const label = (a.innerText || a.getAttribute('aria-label') || '').trim().slice(0,100);
+        // Click in the same JS task as the fresh DOM lookup. No WebElement is
+        // retained across layout changes, eliminating stale-element races.
+        a.click();
+        return {clicked:true, label, href:a.href};
         """;
-        outcome = context.driver.execute_script(script, href) or {"found": False}
-        if not outcome.get("found"):
-            raise RuntimeError("Detected room card could not be located in the current DOM")
+        try:
+            outcome = context.driver.execute_script(script, href) or {"clicked": False}
+        except WebDriverException as exc:
+            context.logger.warning(
+                "[NAVIGATION] Atomic public-room click failed: %s",
+                type(exc).__name__,
+            )
+            raise
+        if not outcome.get("clicked"):
+            raise RuntimeError(
+                "Fresh public room anchor could not be clicked: "
+                + str(outcome.get("reason") or "unknown")
+            )
         context.logger.info(
-            "[NAVIGATION] Room card located, highlighted and ready to open: %s",
-            outcome.get("label") or href
+            "[NAVIGATION] Public room link clicked from fresh DOM: %s label=%r",
+            outcome.get("href") or href,
+            outcome.get("label") or "unnamed",
         )
-        anchors = context.driver.find_elements("css selector", "a[href]")
-        target = None
-        for element in anchors:
-            try:
-                if (
-                    element.is_displayed()
-                    and element.is_enabled()
-                    and element.get_attribute("href") == href
-                ):
-                    target = element
-                    break
-            except WebDriverException:
-                continue
-        if target is None:
-            raise RuntimeError("Detected room anchor is not currently clickable")
         if context.diagnostics:
-            context.diagnostics.capture_screenshot(context, "selected_room_card_before_click")
-        target.click()
-        context.logger.info(
-            "[NAVIGATION] Public room link clicked; waiting for room navigation: %s",
-            href,
-        )
+            context.diagnostics.capture_screenshot(
+                context, "selected_room_card_after_click"
+            )
 
     def open_configured_public_room(self, context, href: str) -> None:
         """Open the operator-configured public room URL when its card is not listed."""
