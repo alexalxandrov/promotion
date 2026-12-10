@@ -70,6 +70,14 @@ class InspectInterfaceScenario:
         candidates = []
         printed_candidates = False
         preferred = str(inspection.preferred_room_url or "").strip()
+        if preferred and hasattr(platform, "adapt_preferred_room_url"):
+            mapped_preferred = platform.adapt_preferred_room_url(preferred)
+            if mapped_preferred != preferred:
+                context.logger.info(
+                    "Mapped configured room path to selected mirror: %s",
+                    mapped_preferred,
+                )
+                preferred = mapped_preferred
         selected = None
 
         if context.diagnostics:
@@ -161,11 +169,7 @@ class InspectInterfaceScenario:
             )
         else:
             room_deadline = room_started + room_load_timeout
-            base_url = str(
-                context.config.platforms[
-                    context.config.runtime.platform
-                ].get("base_url", "")
-            ).rstrip("/")
+            base_url = str(getattr(platform, "base_url", "")).rstrip("/")
             last_status_log = 0.0
             last_chat_toggle = 0.0
             room_inspected = False
