@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import random
 import time
 
 from selenium.common.exceptions import WebDriverException
@@ -102,17 +103,8 @@ class InspectInterfaceScenario:
 
         result = platform.inspect_public_page(context)
         candidates = []
+        candidate_pool: dict[str, dict] = {}
         printed_candidates = False
-        configured_preferred = str(inspection.preferred_room_url or "").strip()
-        preferred = (
-            platform.adapt_preferred_room_url(configured_preferred)
-            if configured_preferred and hasattr(platform, "adapt_preferred_room_url")
-            else configured_preferred
-        )
-        if preferred != configured_preferred:
-            context.logger.info(
-                "Mapped configured room path to selected mirror: %s", preferred
-            )
         selected = None
 
         if context.diagnostics:
@@ -126,8 +118,8 @@ class InspectInterfaceScenario:
             result = platform.inspect_public_page(context)
 
         context.logger.info(
-            "[STEP 3/5] Discovering the configured public room: target=%s budget=%s s",
-            preferred or "not configured", discovery_timeout,
+            "[STEP 3/5] Discovering a random public room: budget=%s s",
+            discovery_timeout,
         )
         context.logger.info(
             "[DEBUG] Room-load budget after room click: %s s",
@@ -137,12 +129,13 @@ class InspectInterfaceScenario:
         discovery_deadline = discovery_started + discovery_timeout
         room_started = None
         last_discovery_status = 0.0
-        last_candidate_count = -1
-
         last_scroll_at = discovery_started
-        last_scroll_bottom = False
         last_scan_at = 0.0
-        direct_fallback_after = min(30.0, max(5.0, discovery_timeout * 0.25))
+        last_scroll_bottom = False
+        random_selection_delay = max(
+            0.0,
+            float(getattr(inspection, "random_selection_delay_seconds", 8.0)),
+        )
 
         while selected is None and time.monotonic() < discovery_deadline:
             try:
@@ -151,11 +144,8 @@ class InspectInterfaceScenario:
                     if continue_clicked:
                         time.sleep(2.0)
                         result = platform.inspect_public_page(context)
-                        candidates = []
-                        printed_candidates = False
-                        last_scan_at = 0.0
                         context.logger.info(
-                            "[NAVIGATION] Continue clicked; refreshing discovery on the entered site"
+                            "[NAVIGATION] Continue clicked; scanning the entered public site"
                         )
                         if context.diagnostics:
                             context.diagnostics.capture_screenshot(
@@ -163,68 +153,79 @@ class InspectInterfaceScenario:
                             )
 
                 now = time.monotonic()
-                if now - last_scan_at >= 1.0:
-                    candidates = platform.find_public_room_candidates(
-                        context, preferred_url=preferred
-                    )
-                    result["public_room_candidates"] = candidates
-                    last_scan_at = now
+                elapsed = now - discovery_started
 
-                    if candidates and not printed_candidates:
-                        print("\n[PUBLIC ROOM CANDIDATES]")
-                        for item in candidates:
+                if now - last_scan_at >= 1.0:
+                    candidates = platform.find_public_room_candidates(context)
+                    result["public_room_candidates"] = candidates
+                    new_candidates = []
+                    for item in candidates:
+                        href = str(item.get("href") or "")
+                        if href and href not in candidate_pool:
+                            candidate_pool[href] = item
+                            new_candidates.append(item)
+
+                    if new_candidates:
+                        context.logger.info(
+                            "[DISCOVERY] Added %d new public room(s); unique_pool=%d",
+                            len(new_candidates), len(candidate_pool),
+                        )
+                        if not printed_candidates:
+                            print("\\n[PUBLIC ROOM CANDIDATES]")
+                            printed_candidates = True
+                        for item in new_candidates:
                             print(
                                 f"#{item.get('number', '?'):>2}  "
                                 f"{item.get('label') or 'Unnamed'}  {item.get('href')}"
                             )
-                        printed_candidates = True
+                    last_scan_at = now
 
-                    if preferred:
-                        matching_candidate = next(
-                            (
-                                item for item in candidates
-                                if platform.matches_preferred_room_url(
-                                    item.get("href", ""), preferred
-                                )
-                            ),
-                            None,
+                # Give lazy-loaded listings a short collection window, then
+                # select one room at random from all unique public cards found.
+                if candidate_pool and elapsed >= random_selection_delay:
+                    pool = list(candidate_pool.values())
+                    selected = random.choice(pool)
+                    context.logger.info(
+                        "[SELECTION] Random public room selected from %d unique candidate(s): %s — %s",
+                        len(pool), selected.get("label") or "Unnamed",
+                        selected.get("href"),
+                    )
+                    try:
+                        platform.open_selected_public_room(context, selected)
+                    except (WebDriverException, RuntimeError, PermissionError) as exc:
+                        context.logger.warning(
+                            "[NAVIGATION] Random room card could not be opened; "
+                            "will retry with another candidate: %s",
+                            type(exc).__name__,
                         )
-                        if matching_candidate:
-                            context.logger.info(
-                                "[NAVIGATION] Configured public room card found: %s",
-                                matching_candidate.get("href"),
-                            )
-                            # Set selected only after the click succeeds. A stale or
-                            # detached card must not start the room-load timer.
-                            platform.open_selected_public_room(
-                                context, matching_candidate
-                            )
-                            selected = matching_candidate
-                            room_started = time.monotonic()
-                            result["room_navigation_url"] = matching_candidate["href"]
-                            result["room_navigation_mode"] = "public_room_card_click"
-                            context.logger.info(
-                                "[NAVIGATION] Room card clicked; starting %s-second "
-                                "room-load and chat-detection timer",
-                                room_load_timeout,
-                            )
-                            break
+                        candidate_pool.pop(str(selected.get("href") or ""), None)
+                        selected = None
+                    else:
+                        room_started = time.monotonic()
+                        result["room_navigation_url"] = selected["href"]
+                        result["room_navigation_mode"] = "random_public_room_card_click"
+                        result["random_room_candidates"] = len(pool)
+                        context.logger.info(
+                            "[NAVIGATION] Random public room card clicked; starting %s-second "
+                            "room-load and chat-detection timer",
+                            room_load_timeout,
+                        )
+                        break
 
-            except (WebDriverException, RuntimeError) as exc:
+            except WebDriverException as exc:
                 context.logger.debug(
-                    "[DISCOVERY DEBUG] Transient room-card scan/click issue: %s",
+                    "[DISCOVERY DEBUG] Transient room-card scan issue: %s",
                     type(exc).__name__,
                 )
 
             now = time.monotonic()
             elapsed = now - discovery_started
-
             if now - last_discovery_status >= 10.0:
                 context.logger.info(
-                    "[DISCOVERY] Still scanning: visible_public_room_candidates=%d "
-                    "elapsed=%.1f/%s s target=%s url=%s",
-                    len(candidates), elapsed, discovery_timeout,
-                    preferred or "not configured", context.driver.current_url,
+                    "[DISCOVERY] Still scanning: visible=%d unique_pool=%d "
+                    "elapsed=%.1f/%s s url=%s",
+                    len(candidates), len(candidate_pool), elapsed,
+                    discovery_timeout, context.driver.current_url,
                 )
                 last_discovery_status = now
 
@@ -236,7 +237,7 @@ class InspectInterfaceScenario:
 
                 if scroll_state.get("moved"):
                     context.logger.info(
-                        "[SCROLL] Advanced room listing: container=%s position=%s/%s "
+                        "[SCROLL] Advanced public room listing: container=%s position=%s/%s "
                         "at_bottom=%s",
                         scroll_state.get("container", "unknown"),
                         scroll_state.get("position", "?"),
@@ -245,54 +246,31 @@ class InspectInterfaceScenario:
                     )
                 elif scroll_state.get("at_bottom") and not last_scroll_bottom:
                     context.logger.info(
-                        "[SCROLL] Reached the current end of the room listing; "
-                        "waiting for any lazy-loaded cards"
+                        "[SCROLL] Reached current listing end; waiting for lazy-loaded rooms"
                     )
                 last_scroll_bottom = bool(scroll_state.get("at_bottom"))
                 last_scroll_at = now
 
-            # The configured room URL is an explicit operator choice. If its card
-            # is not exposed by the listing after a short scan, open that same
-            # public URL directly rather than selecting an unrelated room.
-            if preferred and elapsed >= direct_fallback_after:
-                try:
-                    platform.open_configured_public_room(context, preferred)
-                    selected = {
-                        "number": "configured",
-                        "label": "Configured public room",
-                        "href": preferred,
-                    }
-                    room_started = time.monotonic()
-                    result["room_navigation_url"] = preferred
-                    result["room_navigation_mode"] = "direct_configured_url_fallback"
-                    context.logger.info(
-                        "[NAVIGATION] Direct room navigation started; "
-                        "starting %s-second room-load and chat-detection timer",
-                        room_load_timeout,
-                    )
-                    break
-                except (WebDriverException, RuntimeError, PermissionError) as exc:
-                    context.logger.exception(
-                        "[NAVIGATION] Could not open configured public room URL: %s",
-                        exc,
-                    )
-                    break
-
             time.sleep(0.5)
 
+        result["random_room_discovered_count"] = len(candidate_pool)
         result["room_discovery_elapsed_seconds"] = round(
             time.monotonic() - discovery_started, 2
         )
 
         if selected is None:
             result["room_inspection"] = {
-                "status": "configured_room_not_found_within_discovery_budget",
-                "configured_url": preferred or None,
+                "status": (
+                    "no_public_room_candidates_found"
+                    if not candidate_pool
+                    else "random_public_room_navigation_not_completed"
+                ),
                 "chat_ui": None,
             }
             context.logger.warning(
-                "[DISCOVERY] Configured public room was not detected within %s seconds",
-                discovery_timeout,
+                "[DISCOVERY] No random public room was opened within %s seconds; "
+                "unique_candidates=%d",
+                discovery_timeout, len(candidate_pool),
             )
         else:
             context.logger.info(
