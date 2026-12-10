@@ -884,9 +884,9 @@ class StripchatAdapter(PlatformAdapter):
             chat = self.inspect_chat_interface(context)
             if not chat.get("chat_root_found"):
                 return {"attempted": False, "sent": False, "status": "public_chat_not_found"}
-            if chat.get("login_control_visible"):
-                context.logger.info("[CHAT MESSAGE] Skipped: login appears to be required")
-                return {"attempted": False, "sent": False, "status": "login_required"}
+            # A site-wide header "Log in" link does not prove the public composer
+            # requires authentication. The enabled composer and actual send control
+            # below are the relevant checks; real access gates remain blocked above.
             if not chat.get("composer_enabled"):
                 return {"attempted": False, "sent": False, "status": "composer_disabled"}
 
