@@ -5,7 +5,7 @@ import json
 import random
 import time
 
-from selenium.common.exceptions import WebDriverException
+from selenium.common.exceptions import InvalidSessionIdException, WebDriverException
 
 
 class InspectInterfaceScenario:
@@ -32,6 +32,8 @@ class InspectInterfaceScenario:
                         state.get("ready"), phase,
                     )
                     return
+            except InvalidSessionIdException:
+                raise
             except WebDriverException:
                 pass
             time.sleep(0.25)
@@ -72,7 +74,7 @@ class InspectInterfaceScenario:
         )
         if platform.handle_security_verification(context):
             self._wait_for_document(
-                context, "after security Back/mirror switch", timeout=30
+                context, "after security Back/mirror switch", timeout=60
             )
 
         context.logger.info("[STEP 2/5] Checking the site-entry Continue control")
@@ -130,6 +132,12 @@ class InspectInterfaceScenario:
             "[DEBUG] Room-load budget after room click: %s s",
             room_load_timeout,
         )
+        browser_session_lost = False
+        last_known_url = ""
+        try:
+            last_known_url = context.driver.current_url
+        except InvalidSessionIdException:
+            browser_session_lost = True
         discovery_started = time.monotonic()
         discovery_deadline = discovery_started + discovery_timeout
         room_started = None
@@ -223,6 +231,13 @@ class InspectInterfaceScenario:
                         )
                         break
 
+            except InvalidSessionIdException as exc:
+                browser_session_lost = True
+                context.logger.error(
+                    "[BROWSER] Selenium session was lost during room discovery: %s",
+                    type(exc).__name__,
+                )
+                break
             except WebDriverException as exc:
                 context.logger.debug(
                     "[DISCOVERY DEBUG] Transient room-card scan issue: %s",
@@ -272,7 +287,9 @@ class InspectInterfaceScenario:
         if selected is None:
             result["room_inspection"] = {
                 "status": (
-                    "no_public_room_candidates_found"
+                    "browser_session_lost"
+                    if browser_session_lost
+                    else "no_public_room_candidates_found"
                     if not candidate_pool
                     else "random_public_room_navigation_not_completed"
                 ),
@@ -293,12 +310,14 @@ class InspectInterfaceScenario:
             last_chat_toggle = 0.0
             room_inspected = False
 
+            last_known_url = str(result.get("room_navigation_url") or last_known_url)
             while time.monotonic() < room_deadline:
                 try:
                     if platform.handle_security_verification(context):
                         time.sleep(0.5)
                         continue
                     current_url = context.driver.current_url
+                    last_known_url = current_url
                     normalized_url = current_url.rstrip("/")
 
                     # A regional host may briefly redirect through its site root.
@@ -384,6 +403,20 @@ class InspectInterfaceScenario:
                             page_state.get("image_count"),
                         )
                         last_status_log = now
+                except InvalidSessionIdException as exc:
+                    browser_session_lost = True
+                    result["room_inspection"] = {
+                        "status": "browser_session_lost",
+                        "url": last_known_url,
+                        "chat_ui": None,
+                        "message_contents_read": False,
+                        "messages_sent": 0,
+                    }
+                    context.logger.error(
+                        "[BROWSER] Selenium session was lost while waiting for public chat: %s",
+                        type(exc).__name__,
+                    )
+                    break
                 except WebDriverException as exc:
                     context.logger.debug(
                         "[DEBUG] Transient browser error during room load/chat detection: %s",
@@ -392,9 +425,15 @@ class InspectInterfaceScenario:
 
                 time.sleep(0.5)
 
-            if not room_inspected and "room_inspection" not in result:
-                final_url = context.driver.current_url
-                final_chat = platform.inspect_chat_interface(context)
+            if not room_inspected and "room_inspection" not in result and not browser_session_lost:
+                try:
+                    final_url = context.driver.current_url
+                    last_known_url = final_url
+                    final_chat = platform.inspect_chat_interface(context)
+                except InvalidSessionIdException:
+                    browser_session_lost = True
+                    final_url = last_known_url
+                    final_chat = None
                 if platform.is_allowed_public_landing_url(final_url):
                     status = "room_navigation_not_completed_within_timeout"
                     context.logger.warning(
@@ -422,10 +461,14 @@ class InspectInterfaceScenario:
         result["room_load_elapsed_seconds"] = (
             round(time.monotonic() - room_started, 2) if room_started else 0.0
         )
+        try:
+            final_page_url = context.driver.current_url
+        except InvalidSessionIdException:
+            final_page_url = last_known_url or result.get("room_navigation_url") or "browser-session-lost"
         context.logger.info(
             "[STEP 5/5] Inspection complete: title=%r url=%s links=%d controls=%d room_candidates=%d",
             result.get("title", ""),
-            context.driver.current_url,
+            final_page_url,
             len(result.get("links", [])),
             len(result.get("controls", [])),
             len(candidates),
