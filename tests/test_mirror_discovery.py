@@ -7,7 +7,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from core.mirror_discovery import MirrorRegistry, _icmp_ping
+from core.mirror_discovery import (
+    MirrorRegistry,
+    _icmp_ping,
+    _resolve_public_host,
+)
 
 
 class MirrorRegistryTests(unittest.TestCase):
@@ -47,6 +51,28 @@ class MirrorRegistryTests(unittest.TestCase):
             self.assertAlmostEqual(summary[0]["icmp_ping_ms"], 16.8)
             self.assertEqual(summary[0]["latency_source"], "icmp_ping")
             self.assertEqual(candidates[0]["search_engine_count"], 1)
+
+
+class PublicDnsGuardTests(unittest.TestCase):
+    def test_rejects_private_addresses(self) -> None:
+        records = [
+            (None, None, None, None, ("10.0.0.12", 0)),
+        ]
+        with patch("core.mirror_discovery.socket.getaddrinfo", return_value=records):
+            addresses, error = _resolve_public_host("example.com")
+
+        self.assertEqual(addresses, [])
+        self.assertIn("non-public", error)
+
+    def test_accepts_public_addresses(self) -> None:
+        records = [
+            (None, None, None, None, ("8.8.8.8", 0)),
+        ]
+        with patch("core.mirror_discovery.socket.getaddrinfo", return_value=records):
+            addresses, error = _resolve_public_host("example.com")
+
+        self.assertEqual(addresses, ["8.8.8.8"])
+        self.assertIsNone(error)
 
 
 class IcmpPingTests(unittest.TestCase):
