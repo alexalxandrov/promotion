@@ -78,6 +78,67 @@ class PageKeywordMirrorSwitchTests(unittest.TestCase):
             logger=Mock(),
         )
 
+    def test_switch_waits_for_new_document_then_uses_next_mirror(self) -> None:
+        class FakeDriver:
+            def __init__(self):
+                self.current_url = "https://mirror-a.example/"
+                self.navigation_attempts = []
+
+            def get(self, url):
+                self.navigation_attempts.append(url)
+                # The first mirror request is accepted by Selenium but never
+                # completes navigation. The second one loads a fresh document.
+                if "mirror-c.example" in url:
+                    self.current_url = url
+
+            def execute_script(self, script):
+                if "return window.performance" in script:
+                    return 100.0 if "mirror-a.example" in self.current_url else 300.0
+                return {
+                    "url": self.current_url,
+                    "ready": "complete",
+                    "body": True,
+                    "timeOrigin": (
+                        100.0 if "mirror-a.example" in self.current_url else 300.0
+                    ),
+                }
+
+        driver = FakeDriver()
+        context = SimpleNamespace(
+            driver=driver,
+            logger=Mock(),
+            config=SimpleNamespace(
+                inspection=SimpleNamespace(landing_page_timeout=0.1),
+                platforms={"bongacams": {"base_url": "https://mirror-a.example/"}},
+            ),
+        )
+        self.adapter.mirror_candidate_urls = [
+            "https://mirror-b.example/",
+            "https://mirror-c.example/",
+        ]
+        self.adapter.attempted_mirror_hosts = {"mirror-a.example"}
+        self.adapter.allowed_hosts = {"mirror-a.example"}
+        self.adapter.current_room_path = "/public-room"
+
+        switched = self.adapter._switch_to_next_mirror(context, "sex")
+
+        self.assertTrue(switched)
+        self.assertEqual(
+            driver.navigation_attempts,
+            [
+                "https://mirror-b.example/public-room",
+                "https://mirror-c.example/public-room",
+            ],
+        )
+        self.assertEqual(driver.current_url, "https://mirror-c.example/public-room")
+        self.assertEqual(self.adapter.base_url, "https://mirror-c.example/")
+        self.assertIn("mirror-b.example", self.adapter.attempted_mirror_hosts)
+        self.assertIn("mirror-c.example", self.adapter.attempted_mirror_hosts)
+        self.assertEqual(
+            context.config.platforms["bongacams"]["base_url"],
+            "https://mirror-c.example/",
+        )
+
     def test_lowercase_sex_trigger_matches_all_page_case_variants(self) -> None:
         for page_variant in ("sex", "Sex", "SEX"):
             with self.subTest(page_variant=page_variant):
