@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
+import ipaddress
 import math
 import re
 import shutil
@@ -205,6 +206,26 @@ def _fetch_html(
             "body": "",
             "error": f"{type(exc).__name__}: {exc}",
         }
+
+
+def _resolve_public_host(host: str) -> tuple[list[str], str | None]:
+    """Reject unresolved or private/internal destinations before network probes."""
+    try:
+        records = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+    except OSError as exc:
+        return [], f"{type(exc).__name__}: {exc}"
+
+    addresses = sorted({record[4][0].split("%", 1)[0] for record in records})
+    if not addresses:
+        return [], "DNS returned no addresses"
+
+    for address in addresses:
+        try:
+            if not ipaddress.ip_address(address).is_global:
+                return [], f"DNS returned a non-public address for {host}"
+        except ValueError:
+            return [], f"DNS returned an invalid address for {host}"
+    return addresses, None
 
 
 def _icmp_ping(host: str, timeout_seconds: float) -> dict[str, Any]:
@@ -680,6 +701,28 @@ class MirrorDiscovery:
         self, domain: str, metadata: dict[str, Any] | None = None
     ) -> tuple[dict[str, Any], str]:
         metadata = metadata or {}
+        resolved_addresses, dns_error = _resolve_public_host(domain)
+        if not resolved_addresses:
+            return {
+                "status_code": None,
+                "final_url": None,
+                "title": "",
+                "brand_match": False,
+                "directory_match": False,
+                "reachable": False,
+                "icmp_ping_ms": None,
+                "ping_state": "dns_rejected",
+                "tcp_connect_ms": None,
+                "http_response_ms": None,
+                "latency_ms": None,
+                "latency_source": None,
+                "official_reference": bool(metadata.get("official_reference")),
+                "search_engine_count": int(metadata.get("search_engine_count") or 0),
+                "current_search_result": bool(metadata.get("current_search_result")),
+                "configured_primary": bool(metadata.get("configured_primary")),
+                "error": f"Candidate skipped by public-DNS guard: {dns_error}",
+            }, "unresolved_or_non_public_dns"
+
         ping = _icmp_ping(domain, self.ping_timeout_seconds)
         tcp_latency_ms = None
         tcp_error = None
