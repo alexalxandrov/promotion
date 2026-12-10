@@ -128,11 +128,20 @@ class MirrorRegistryTests(unittest.TestCase):
     def test_ukrainian_domains_are_removed_even_below_pool_floor(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             registry = MirrorRegistry(Path(temporary) / "mirrors.sqlite3")
-            for domain in ("bongacams.ua", "bongacams-ua.com"):
-                registry.record_discovery(
-                    domain=domain,
-                    source_type="search_engine:bing",
-                    source_url="https://www.bing.com/",
+            # Simulate records created by a pre-filter version of the application.
+            with registry._connect() as connection:
+                connection.execute(
+                    """
+                    INSERT INTO mirrors
+                        (domain, first_seen, last_seen, classification)
+                    VALUES (?, ?, ?, ?)
+                    """,
+                    (
+                        "bongacams-ua.com",
+                        "2026-01-01T00:00:00+00:00",
+                        "2026-01-01T00:00:00+00:00",
+                        "discovered_unverified",
+                    ),
                 )
             removed = registry.remove_domains(["bongacams-ua.com"])
             self.assertEqual(removed, ["bongacams-ua.com"])
