@@ -66,14 +66,21 @@ class BongaCamsAdapter(PlatformAdapter):
         if selected_host:
             self.allowed_hosts.add(selected_host)
         context.logger.info(
-            "Opening public landing page: %s (allowed public hosts: %s)",
-            self.base_url, ", ".join(sorted(self.allowed_hosts)),
+            "[NAVIGATION] Opening selected public landing page: %s",
+            self.base_url,
+        )
+        context.logger.debug(
+            "[NAVIGATION DEBUG] Allowed public hosts: %s",
+            ", ".join(sorted(self.allowed_hosts)),
         )
         try:
             context.driver.get(self.base_url)
+            context.logger.info(
+                "[NAVIGATION] Landing-page request dispatched: %s", self.base_url
+            )
         except TimeoutException:
             context.logger.warning(
-                "Navigation timed out; continuing with the DOM currently available"
+                "[NAVIGATION] Page-load timeout; continuing with the DOM currently available"
             )
 
     def adapt_preferred_room_url(self, value: str) -> str:
@@ -137,7 +144,7 @@ class BongaCamsAdapter(PlatformAdapter):
             "adult content",
         )
         ambiguous_continue = label.lower().strip() in {
-            "continue", "continue to site", "enter", "enter site",
+            "continue", "continue to site", "продолжить", "продолжить на сайт",
         }
 
         if any(term in lowered for term in protected_terms):
@@ -335,15 +342,22 @@ class BongaCamsAdapter(PlatformAdapter):
         const controls = Array.from(document.querySelectorAll(
           'button, [role="button"], a, input[type="button"], input[type="submit"]'
         ));
-        const exact = controls.filter((el) => {
-          if (!visible(el) || el.disabled) return false;
+        const englishLabels = new Set(['continue', 'continue to site']);
+        const fallbackLabels = new Set(['продолжить', 'продолжить на сайт']);
+        const matches = controls.map((el) => {
+          if (!visible(el) || el.disabled) return null;
           const label = (el.innerText || el.getAttribute('aria-label') ||
             el.getAttribute('title') || el.value || '')
             .replace(/\s+/g, ' ').trim().toLowerCase();
-          return label === 'continue' || label === 'continue to site';
-        });
-        if (!exact.length) return {clicked:false, matching_controls:0};
-        const el = exact[0];
+          if (englishLabels.has(label)) return {el, label, priority: 0};
+          if (fallbackLabels.has(label)) return {el, label, priority: 1};
+          return null;
+        }).filter(Boolean).sort((a, b) => a.priority - b.priority);
+        if (!matches.length) {
+          return {clicked:false, matching_controls:0, english_preferred:true};
+        }
+        const exact = matches.map(item => item.el);
+        const el = matches[0].el;
         const label = (el.innerText || el.getAttribute('aria-label') ||
           el.getAttribute('title') || el.value || '').replace(/\s+/g, ' ').trim();
         el.click();
@@ -353,17 +367,19 @@ class BongaCamsAdapter(PlatformAdapter):
         try:
             outcome = context.driver.execute_script(script) or {"clicked": False};
         except WebDriverException as exc:
-            context.logger.warning("Continue control click failed: %s", type(exc).__name__)
+            context.logger.warning(
+                "[NAVIGATION] Continue control click failed: %s", type(exc).__name__
+            )
             return False
         if outcome.get("clicked"):
             context.logger.info(
-                "Clicked site-entry Continue control: label=%r tag=%s class=%r matches=%s",
+                "[NAVIGATION] Clicked site-entry Continue control: label=%r tag=%s class=%r matches=%s",
                 outcome.get("label"), outcome.get("tag"),
                 outcome.get("class_name"), outcome.get("matching_controls")
             )
             return True
-        context.logger.info(
-            "Site-entry Continue control not currently visible; matching controls=%s",
+        context.logger.debug(
+            "[NAVIGATION] Continue control is not visible yet; matching controls=%s",
             outcome.get("matching_controls", 0)
         )
         return False
@@ -419,7 +435,7 @@ class BongaCamsAdapter(PlatformAdapter):
             raise PermissionError("Selected link is not an allowed public room URL")
 
         context.logger.info(
-            "Selected room #%s: %s — %s",
+            "[NAVIGATION] Preparing to open public room #%s: %s — %s",
             candidate.get("number", "?"), candidate.get("label", "Unnamed"), href
         )
         script = r"""
@@ -444,7 +460,8 @@ class BongaCamsAdapter(PlatformAdapter):
         if not outcome.get("found"):
             raise RuntimeError("Detected room card could not be located in the current DOM")
         context.logger.info(
-            "Room card scrolled into view and highlighted: %s", outcome.get("label") or href
+            "[NAVIGATION] Room card located, highlighted and ready to open: %s",
+            outcome.get("label") or href
         )
         anchors = context.driver.find_elements("css selector", "a[href]")
         target = None
@@ -464,7 +481,10 @@ class BongaCamsAdapter(PlatformAdapter):
         if context.diagnostics:
             context.diagnostics.capture_screenshot(context, "selected_room_card_before_click")
         target.click()
-        context.logger.info("Public room card click dispatched; waiting for browser navigation")
+        context.logger.info(
+            "[NAVIGATION] Public room link clicked; waiting for room navigation: %s",
+            href,
+        )
 
     def open_public_chat_panel(self, context) -> bool:
         """Open only a clearly labelled public Chat panel; never Private Chat."""
