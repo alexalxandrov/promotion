@@ -25,7 +25,8 @@ inspection:
   save_screenshot: true
   max_room_candidates: 60
   allow_single_room_open: true
-  preferred_room_url: "https://bongacams.com/auroraduval"
+  room_selection: random
+  random_selection_delay_seconds: 8
 
 diagnostics:
   enabled: true
