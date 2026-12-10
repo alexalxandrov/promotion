@@ -615,14 +615,30 @@ class MirrorDiscovery:
             pass
 
         found: dict[str, str] = {}
+        search_hosts = {
+            "yandex.ru", "www.yandex.ru", "bing.com", "www.bing.com",
+            "duckduckgo.com", "html.duckduckgo.com", "bongacash.com",
+        }
+        mirror_terms = ("mirror", "mirrors", "зеркал", "зеркало", "зеркала")
         for href, label in parser.links:
             target = self._unwrap_search_link(href, engine)
             parsed_target = urlsplit(target)
             if parsed_target.scheme not in {"http", "https"}:
                 continue
             host = _normalize_domain(parsed_target.hostname or "")
-            if host and _is_bongacams_candidate(host):
+            if not host or host in search_hosts or host.endswith(".bongacash.com"):
+                continue
+
+            label_lower = " ".join((label or "").lower().split())
+            has_brand_label = "bongacam" in label_lower or "бонгакам" in label_lower
+            has_mirror_label = any(term in label_lower for term in mirror_terms)
+            # Keep generic hostnames too when the search-result title explicitly
+            # identifies the destination as a BongaCams mirror.
+            if _is_bongacams_candidate(host) or (
+                has_brand_label and has_mirror_label
+            ):
                 found.setdefault(host, target)
+
             for domain in _domains_in_text(label):
                 found.setdefault(domain, target)
 
