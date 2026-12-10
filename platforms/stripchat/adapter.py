@@ -1,7 +1,7 @@
 """Stripchat public-page and chat-UI inspection adapter."""
 from __future__ import annotations
 
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 from selenium.common.exceptions import InvalidSessionIdException, StaleElementReferenceException, TimeoutException, WebDriverException
 
@@ -22,6 +22,7 @@ class StripchatAdapter(PlatformAdapter):
         self,
         page_keywords: tuple[str, ...] | list[str] | None = None,
         continue_button_text: str = "",
+        chat_message_text: str = "",
     ) -> None:
         self.base_url = ""
         self.primary_base_url = ""
@@ -38,6 +39,8 @@ class StripchatAdapter(PlatformAdapter):
         )
         self.page_keyword_matches = 0
         self.continue_button_text = str(continue_button_text or "").strip()
+        self.chat_message_text = " ".join(str(chat_message_text or "").split())
+        self._chat_message_attempted = False
         self._last_page_keyword_match: tuple[str, str] | None = None
         self.current_room_path: str | None = None
 
@@ -246,10 +249,28 @@ class StripchatAdapter(PlatformAdapter):
             ],
             "note": (
                 "The scenario may open one operator-selected public room card. "
-                "It does not read chat messages, send messages, open private sessions, "
-                "make purchases, or bypass age/CAPTCHA/authentication gates."
+                "It does not read chat messages. If CHAT_MESSAGE_TEXT is configured, it may make "
+                "at most one send attempt in the selected public room, only when an authenticated "
+                "public composer and its send control are available. It does not open private "
+                "sessions, make purchases, or bypass age/CAPTCHA/authentication gates."
             ),
         }
+
+    @staticmethod
+    def _resolve_public_room_label(label: str, href: str) -> str:
+        """Prefer a visible card name; fall back to the public room's URL slug."""
+        value = " ".join(str(label or "").split())
+        if value and not value.casefold().startswith("unnamed"):
+            return value[:100]
+        try:
+            segments = [part for part in urlparse(href).path.split("/") if part]
+            if segments:
+                slug = unquote(segments[-1]).strip()
+                if slug:
+                    return slug[:100]
+        except (TypeError, ValueError):
+            pass
+        return "Unnamed public room candidate"
 
     def find_public_room_candidates(
         self, context, preferred_url: str | None = None
@@ -278,11 +299,55 @@ class StripchatAdapter(PlatformAdapter):
           }
 
           const rect = card.getBoundingClientRect();
-          const label = (
-            a.getAttribute('aria-label') ||
-            a.getAttribute('title') ||
-            (a.innerText || '').replace(/\s+/g, ' ').trim()
-          ).slice(0, 100);
+          const cleanName = (value) => String(value || '')
+            .replace(/\s+/g, ' ').trim();
+          const genericName = /^(live|offline|online|chat|public chat|new|hd|4k|vr|unnamed|unnamed public room candidate)$/i;
+          const usableName = (value) => {
+            const candidate = cleanName(value).split(/\r?\n/)[0].trim();
+            return candidate && !genericName.test(candidate) ? candidate.slice(0, 100) : '';
+          };
+          const nameSelector = [
+            '[data-model-name]', '[data-username]', '[data-nickname]', '[data-name]',
+            '[class*="nickname" i]', '[class*="username" i]',
+            '[class*="model-name" i]', '[class*="modelName" i]',
+            '[data-testid*="name" i]', '[data-testid*="nickname" i]',
+            '[data-testid*="username" i]'
+          ].join(',');
+          const nameNodes = Array.from(card.querySelectorAll(nameSelector)).slice(0, 24);
+          const nameElements = [a, card, ...nameNodes];
+          let label = '';
+          for (const el of nameElements) {
+            for (const attr of [
+              'data-model-name', 'data-username', 'data-nickname', 'data-name',
+              'aria-label', 'title'
+            ]) {
+              label = usableName(el.getAttribute(attr));
+              if (label) break;
+            }
+            if (label) break;
+          }
+          if (!label) {
+            for (const el of nameNodes) {
+              label = usableName(el.innerText || el.textContent || '');
+              if (label) break;
+            }
+          }
+          if (!label) {
+            const textLines = cleanName(card.innerText || '').split(/\r?\n/)
+              .map(line => line.trim()).filter(Boolean);
+            for (const line of textLines) {
+              label = usableName(line);
+              if (label) break;
+            }
+          }
+          if (!label) label = usableName(a.innerText || '');
+          if (!label) {
+            try {
+              const parts = new URL(a.href).pathname.split('/').filter(Boolean);
+              label = usableName(decodeURIComponent(parts[parts.length - 1] || ''));
+            } catch (_) {}
+          }
+          if (!label) label = 'Unnamed public room candidate';
 
           return {
             href: a.href,
@@ -326,7 +391,7 @@ class StripchatAdapter(PlatformAdapter):
             discovered_number += 1
             candidate = {
                 "number": discovered_number,
-                "label": str(item.get("label") or "Unnamed public room candidate")[:100],
+                "label": self._resolve_public_room_label(str(item.get("label") or ""), href)[:100],
                 "href": href,
                 "image_count": int(item.get("image_count") or 0),
                 "video_count": int(item.get("video_count") or 0),
@@ -789,6 +854,143 @@ class StripchatAdapter(PlatformAdapter):
             "playable_video_found": bool(raw.get("playable_video_found")),
             "videos": raw.get("videos", []),
         }
+
+    def send_public_chat_message(self, context) -> dict:
+        """Attempt one configured message in the selected public chat; never use private chat."""
+        message = self.chat_message_text
+        if not message:
+            return {"attempted": False, "sent": False, "status": "disabled"}
+        if self._chat_message_attempted:
+            return {"attempted": False, "sent": False, "status": "already_attempted"}
+        self._chat_message_attempted = True
+
+        if len(message) > 500:
+            context.logger.warning("[CHAT MESSAGE] Skipped: configured text exceeds 500 characters")
+            return {"attempted": False, "sent": False, "status": "message_too_long"}
+
+        try:
+            current_url = context.driver.current_url
+            if self.classify_public_route(current_url) != "public_room":
+                return {"attempted": False, "sent": False, "status": "not_a_public_room"}
+
+            gate = self.manual_gate_report(context)
+            if gate.get("detected"):
+                context.logger.warning(
+                    "[CHAT MESSAGE] Skipped because a protective/access gate is present"
+                )
+                return {"attempted": False, "sent": False, "status": "protective_gate"}
+
+            chat = self.inspect_chat_interface(context)
+            if not chat.get("chat_root_found"):
+                return {"attempted": False, "sent": False, "status": "public_chat_not_found"}
+            if chat.get("login_control_visible"):
+                context.logger.info("[CHAT MESSAGE] Skipped: login appears to be required")
+                return {"attempted": False, "sent": False, "status": "login_required"}
+            if not chat.get("composer_enabled"):
+                return {"attempted": False, "sent": False, "status": "composer_disabled"}
+
+            roots = context.driver.find_elements(
+                "css selector",
+                ".model-chat-container.public, .model-chat-public",
+            )
+            for root in roots:
+                if not root.is_displayed():
+                    continue
+                fields = root.find_elements(
+                    "css selector",
+                    'input[class*="ChatInput__input"], textarea[class*="ChatInput__input"], '
+                    '[contenteditable="true"][class*="ChatInput"]',
+                )
+                field = next(
+                    (item for item in fields if item.is_displayed() and item.is_enabled()),
+                    None,
+                )
+                if field is None:
+                    continue
+
+                existing_text = (
+                    self._attribute(field, "value")
+                    or self._attribute(field, "textContent")
+                    or str(getattr(field, "text", "") or "")
+                ).strip()
+                if existing_text:
+                    return {
+                        "attempted": False, "sent": False,
+                        "status": "composer_not_empty",
+                    }
+
+                send_controls = root.find_elements(
+                    "css selector",
+                    'button[class*="ChatInput__sendBtn"], '
+                    '[role="button"][class*="ChatInput__sendBtn"], '
+                    'button[aria-label*="send" i], '
+                    '[role="button"][aria-label*="send" i]',
+                )
+                send_button = next(
+                    (
+                        item for item in send_controls
+                        if item.is_displayed() and item.is_enabled()
+                    ),
+                    None,
+                )
+                if send_button is None:
+                    continue
+
+                field.click()
+                field.send_keys(message)
+                entered_text = (
+                    self._attribute(field, "value")
+                    or self._attribute(field, "textContent")
+                    or str(getattr(field, "text", "") or "")
+                )
+                if entered_text.strip() != message:
+                    context.logger.warning(
+                        "[CHAT MESSAGE] Text could not be verified in the public composer"
+                    )
+                    return {
+                        "attempted": True, "sent": False,
+                        "status": "composer_input_unverified",
+                        "message_length": len(message),
+                    }
+                if not send_button.is_enabled():
+                    return {
+                        "attempted": True, "sent": False,
+                        "status": "send_control_disabled",
+                        "message_length": len(message),
+                    }
+
+                send_button.click()
+                remaining_text = (
+                    self._attribute(field, "value")
+                    or self._attribute(field, "textContent")
+                    or str(getattr(field, "text", "") or "")
+                ).strip()
+                confirmed = not remaining_text
+                context.logger.info(
+                    "[CHAT MESSAGE] One public send attempt completed; cleared_after_click=%s",
+                    confirmed,
+                )
+                return {
+                    "attempted": True,
+                    "sent": confirmed,
+                    "status": "sent_confirmed" if confirmed else "send_clicked_unconfirmed",
+                    "message_length": len(message),
+                }
+
+            return {
+                "attempted": False, "sent": False,
+                "status": "public_composer_or_send_control_not_found",
+            }
+        except WebDriverException as exc:
+            context.logger.warning(
+                "[CHAT MESSAGE] Send attempt failed: %s", type(exc).__name__
+            )
+            return {
+                "attempted": True, "sent": False,
+                "status": "webdriver_error",
+                "error_type": type(exc).__name__,
+                "message_length": len(message),
+            }
 
     def inspect_chat_interface(self, context) -> dict:
         """Inspect public chat DOM structure only; never read message contents."""
