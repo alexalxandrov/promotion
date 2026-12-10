@@ -303,7 +303,8 @@ class StripchatAdapter(PlatformAdapter):
             .replace(/\s+/g, ' ').trim();
           const genericName = /^(live|offline|online|chat|public chat|new|hd|4k|vr|unnamed|unnamed public room candidate)$/i;
           const usableName = (value) => {
-            const candidate = cleanName(value).split(/\r?\n/)[0].trim();
+            const candidate = String(value || '').split(/\r?\n/)
+              .map(line => cleanName(line)).find(Boolean) || '';
             return candidate && !genericName.test(candidate) ? candidate.slice(0, 100) : '';
           };
           const nameSelector = [
@@ -333,8 +334,8 @@ class StripchatAdapter(PlatformAdapter):
             }
           }
           if (!label) {
-            const textLines = cleanName(card.innerText || '').split(/\r?\n/)
-              .map(line => line.trim()).filter(Boolean);
+            const textLines = String(card.innerText || '').split(/\r?\n/)
+              .map(line => cleanName(line)).filter(Boolean);
             for (const line of textLines) {
               label = usableName(line);
               if (label) break;
@@ -929,7 +930,7 @@ class StripchatAdapter(PlatformAdapter):
                 send_button = next(
                     (
                         item for item in send_controls
-                        if item.is_displayed() and item.is_enabled()
+                        if item.is_displayed()
                     ),
                     None,
                 )
