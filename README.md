@@ -2,55 +2,77 @@
 
 A modular Selenium framework with a single, no-argument entry point.
 
-## Current status
+## Current workflow
 
-The current inspection stage includes:
+1. Press F5 in VS Code (or run \`python main.py\`).
+2. Chromium opens the configured public landing page.
+3. The DOM inspector identifies visible controls and prints safe action classifications.
+4. The program pauses for the operator to review the page manually.
+5. After Enter, it inspects the resulting public page and runs the diagnostics collectors.
+6. A privacy-filtered report is written to \`diagnostics/latest.json\`. When the local Git checkout is clean, on branch \`main\`, synced with \`origin/main\`, and authenticated, the collector attempts to publish that one report file to this repository.
 
-- `main.py` as the only application entry point;
-- YAML-based runtime configuration;
-- Selenium WebDriver with Chrome/Chromium or Firefox;
-- non-blocking page navigation (`page_load_strategy: none`) followed by bounded DOM-stability polling;
-- a read-only detector for links, buttons, inputs, ARIA roles and JavaScript click targets;
-- a manual review checkpoint so the operator can inspect the visible browser and handle ordinary public-page navigation themselves;
-- inspection details in the application log and an optional screenshot in `logs/public-page.png`.
+## Diagnostics collectors
 
-The detector identifies likely action types but does not execute them. It does not log in, register accounts, enter rooms automatically, send messages, initiate private sessions, make purchases, confirm age, solve CAPTCHA, or bypass authentication/access controls.
+The \`collectors/\` package creates a timestamped local run folder:
+
+\`\`\`text
+diagnostics/
+  latest.json                 # filtered report; safe for GitHub
+  runs/
+    <run-id>/
+      manifest.json           # local run manifest
+      raw_inspection.local.json
+      promotion.log
+      browser_console.json
+      screenshots/
+        before_manual_review.png
+        after_manual_review.png
+\`\`\`
+
+The local \`diagnostics/runs/\` directory is Git-ignored. Screenshots, raw logs, raw inspection output, browser-console messages, page text, full URLs, and arbitrary button labels are **not uploaded**. The tracked \`diagnostics/latest.json\` contains browser/driver versions, timings, DOM element counts, action-type counts, and allowlisted generic labels such as "Continue"; unknown labels are redacted.
+
+Automatic publishing is deliberately conservative. It only targets this repository's \`origin\`, only on branch \`main\`, only when the worktree has no unrelated changes, and only when local \`main\` exactly matches \`origin/main\` before the diagnostics commit. If these conditions are not met or Git authentication is unavailable, the report remains locally at \`diagnostics/latest.json\` and the run still completes.
+
+The collector retains the five most recent local runs by default. Configure this under \`diagnostics.retain_local_runs\` in \`config/settings.yaml\`.
 
 ## Requirements
 
 - Python 3.10+
 - Google Chrome or Chromium, or Mozilla Firefox
+- Selenium 4 and PyYAML
 - A network connection to the configured public website
+- Git installed and authenticated for automatic report publication
 
-On Parrot OS, install Chromium and its matching driver:
+On Parrot OS:
 
-```bash
+\`\`\`bash
 sudo apt update
-sudo apt install chromium chromium-driver
+sudo apt install chromium chromium-driver git
 chromium --version
 chromedriver --version
-```
+\`\`\`
 
 ## Install and run
 
-```bash
+\`\`\`bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python main.py
-```
+\`\`\`
 
-Run from the VS Code integrated terminal if you want to use the interactive manual-review pause. After the initial DOM inspection, the script pauses while the visible Chromium window remains open. Review the page, perform any appropriate public-page action manually, then return to the terminal and press Enter. The script waits again and captures the resulting public DOM.
-
-There are no command-line flags. Platform and scenario selection are stored in `config/settings.yaml`.
+For the manual checkpoint, run with the VS Code integrated terminal selected for the Python debugger (not the Debug Console), or run \`python main.py\` in that terminal.
 
 ## Configuration
 
-- `runtime.headless`: set to `false` to display the browser.
-- `runtime.page_load_strategy`: `none`, `eager`, or `normal`. The default `none` avoids waiting for all third-party network requests.
-- `runtime.manual_review_pause`: pause for manual inspection between navigation and final capture.
-- `inspection.dynamic_wait`: maximum time to wait for DOM stability in each phase.
-- `inspection.save_screenshot`: save the final visible page to `logs/public-page.png`.
+- \`runtime.headless\`: \`false\` displays Chromium.
+- \`runtime.page_load_strategy\`: \`none\`, \`eager\`, or \`normal\`.
+- \`runtime.manual_review_pause\`: pause for manual operator review.
+- \`inspection.dynamic_wait\`: maximum DOM-stability wait per phase.
+- \`inspection.save_screenshot\`: capture local-only screenshots.
+- \`diagnostics.enabled\`: enable diagnostic collection.
+- \`diagnostics.publish_safe_report\`: attempt to publish the filtered report.
+- \`diagnostics.retain_local_runs\`: number of local runs to retain.
 
 ## Safety boundary
 
