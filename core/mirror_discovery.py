@@ -58,7 +58,7 @@ UKRAINIAN_TLDS = (".ua", ".xn--j1amh")  # .ua and .укр
 
 
 def utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
 
 
 def _normalize_domain(value: str) -> str | None:
@@ -483,7 +483,7 @@ class MirrorRegistry:
                     SELECT 1 FROM mirror_sources s
                     WHERE s.domain=m.domain AND s.source_type='configured_primary'
                 )
-                ORDER BY m.official_reference ASC, m.last_seen ASC, m.domain ASC
+                ORDER BY m.last_seen ASC, m.official_reference ASC, m.domain ASC
                 """
             ).fetchall()
             excess = max(0, len(rows) - limit)
