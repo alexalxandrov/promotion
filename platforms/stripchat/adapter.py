@@ -67,7 +67,7 @@ class StripchatAdapter(PlatformAdapter):
             selected = urlparse(self.base_url)
             if (
                 preferred.scheme == "https"
-                and (preferred.hostname or "").lower().endswith("stripchat.com")
+                and ((preferred.hostname or "").lower() == "stripchat.com" or (preferred.hostname or "").lower().endswith(".stripchat.com"))
                 and selected.hostname
             ):
                 return preferred._replace(
@@ -187,8 +187,8 @@ class StripchatAdapter(PlatformAdapter):
             "role": role,
             "type": kind,
             "id": StripchatAdapter._attribute(element, "id")[:120],
-            "name": BongaCamsAdapter._attribute(element, "name")[:120],
-            "class": BongaCamsAdapter._attribute(element, "class")[:180],
+            "name": StripchatAdapter._attribute(element, "name")[:120],
+            "class": StripchatAdapter._attribute(element, "class")[:180],
             "aria_label": aria[:180],
             "title": title[:180],
             "text": text[:180],
@@ -198,7 +198,7 @@ class StripchatAdapter(PlatformAdapter):
             "enabled": enabled,
             "action_type": action_type,
             "handling": handling,
-            "outer_html": BongaCamsAdapter._attribute(element, "outerHTML")[:500],
+            "outer_html": StripchatAdapter._attribute(element, "outerHTML")[:500],
         }
 
     def inspect_public_page(self, context) -> dict:
@@ -430,7 +430,7 @@ class StripchatAdapter(PlatformAdapter):
             "captcha", "recaptcha", "turnstile", "verify your age",
             "age verification", "date of birth", "access denied",
             "forbidden", "login required", "sign in to continue",
-            "authentication required",
+            "authentication required", "are you 18", "confirm your age", "age check",
         )
         try:
             page_text = self._page_text(context).casefold()
@@ -476,7 +476,8 @@ class StripchatAdapter(PlatformAdapter):
             try:
                 if not element.is_displayed() or not element.is_enabled():
                     continue
-                label = " ".join((getattr(element, "text", "") or element.get_attribute("aria-label") or element.get_attribute("title") or element.get_attribute("value") or "").split())
+                label_parts = (getattr(element, "text", ""), element.get_attribute("aria-label"), element.get_attribute("title"), element.get_attribute("value"))
+                label = next((" ".join(str(part or "").split()) for part in label_parts if str(part or "").strip()), "")
                 if label.casefold() != expected:
                     continue
                 element.click()
