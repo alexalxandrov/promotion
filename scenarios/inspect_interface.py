@@ -5,7 +5,7 @@ import json
 import random
 import time
 
-from selenium.common.exceptions import InvalidSessionIdException, WebDriverException
+from selenium.common.exceptions import InvalidSessionIdException, NoSuchWindowException, WebDriverException
 
 
 class InspectInterfaceScenario:
@@ -32,7 +32,7 @@ class InspectInterfaceScenario:
                         state.get("ready"), phase,
                     )
                     return
-            except InvalidSessionIdException:
+            except (InvalidSessionIdException, NoSuchWindowException):
                 raise
             except WebDriverException:
                 pass
@@ -137,7 +137,7 @@ class InspectInterfaceScenario:
         last_known_url = ""
         try:
             last_known_url = context.driver.current_url
-        except InvalidSessionIdException:
+        except (InvalidSessionIdException, NoSuchWindowException):
             browser_session_lost = True
         discovery_started = time.monotonic()
         discovery_deadline = discovery_started + discovery_timeout
@@ -235,7 +235,7 @@ class InspectInterfaceScenario:
                         )
                         break
 
-            except InvalidSessionIdException as exc:
+            except (InvalidSessionIdException, NoSuchWindowException) as exc:
                 browser_session_lost = True
                 context.logger.error(
                     "[BROWSER] Selenium session was lost during room discovery: %s",
@@ -316,6 +316,7 @@ class InspectInterfaceScenario:
             while not room_inspected and "room_inspection" not in result and not browser_session_lost:
                 room_deadline = time.monotonic() + room_load_timeout
                 last_status_log = 0.0
+                last_chat_status_log = 0.0
                 last_chat_toggle = 0.0
 
                 while time.monotonic() < room_deadline:
@@ -330,22 +331,37 @@ class InspectInterfaceScenario:
                         current_url = context.driver.current_url
                         last_known_url = current_url
 
-                        # A regional host may briefly redirect through its site root.
-                        if platform.is_allowed_public_landing_url(current_url):
+                        # The site root can be a transient redirect while the room route loads.
+                        route_class = platform.classify_public_route(current_url)
+                        if route_class == "landing":
                             pass
-                        elif not platform.is_allowed_public_room_url(current_url):
+                        elif route_class != "public_room":
+                            safe_current_url = current_url.split("?", 1)[0].split("#", 1)[0]
                             result["room_inspection"] = {
                                 "status": "stopped_on_non_public_or_restricted_route",
-                                "url": current_url,
+                                "url": safe_current_url,
+                                "route_class": route_class,
                                 "chat_ui": None,
                             }
                             context.logger.warning(
-                                "[NAVIGATION] Stopped: room navigation left the allowed public-room route"
+                                "[NAVIGATION] Stopped: room route rejected by policy; route_class=%s url=%s",
+                                route_class, safe_current_url,
                             )
                             break
                         else:
                             chat = platform.inspect_chat_interface(context)
                             video = platform.inspect_video_player(context)
+                            now = time.monotonic()
+                            if not chat.get("chat_root_found") and now - last_chat_status_log >= 5.0:
+                                context.logger.info(
+                                    "[CHAT] root_found=false candidates=%s containers=%s composers=%s "
+                                    "ready_state=%s; continuing structural detection",
+                                    chat.get("chat_candidate_count", 0),
+                                    chat.get("visible_chat_container_count", 0),
+                                    chat.get("visible_chat_composer_count", 0),
+                                    chat.get("ready_state", "unknown"),
+                                )
+                                last_chat_status_log = now
                             if chat.get("chat_root_found") and video.get("playable_video_found"):
                                 self._print_chat_summary(chat)
                                 composer_ready = bool(chat.get("composer_enabled"))
@@ -430,7 +446,7 @@ class InspectInterfaceScenario:
                                 page_state.get("image_count"),
                             )
                             last_status_log = now
-                    except InvalidSessionIdException as exc:
+                    except (InvalidSessionIdException, NoSuchWindowException) as exc:
                         browser_session_lost = True
                         result["room_inspection"] = {
                             "status": "browser_session_lost",
@@ -458,7 +474,7 @@ class InspectInterfaceScenario:
                 try:
                     final_url = context.driver.current_url
                     last_known_url = final_url
-                except InvalidSessionIdException:
+                except (InvalidSessionIdException, NoSuchWindowException):
                     browser_session_lost = True
                     break
 
@@ -495,7 +511,7 @@ class InspectInterfaceScenario:
 
                 try:
                     final_chat = platform.inspect_chat_interface(context)
-                except InvalidSessionIdException:
+                except (InvalidSessionIdException, NoSuchWindowException):
                     browser_session_lost = True
                     final_url = last_known_url
                     final_chat = None
@@ -530,7 +546,7 @@ class InspectInterfaceScenario:
         )
         try:
             final_page_url = context.driver.current_url
-        except InvalidSessionIdException:
+        except (InvalidSessionIdException, NoSuchWindowException):
             final_page_url = last_known_url or result.get("room_navigation_url") or "browser-session-lost"
         context.logger.info(
             "[STEP 5/5] Inspection complete: title=%r url=%s links=%d controls=%d room_candidates=%d",

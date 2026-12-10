@@ -96,30 +96,28 @@ class StripchatAdapter(PlatformAdapter):
         except Exception:
             return False
 
-    def is_allowed_public_landing_url(self, href: str) -> bool:
-        """Recognize the site root while a room navigation is still redirecting."""
+    def classify_public_route(self, href: str) -> str:
+        """Classify the current URL without permitting off-site or restricted navigation."""
         try:
             parsed = urlparse(href)
-            return (
-                self.is_allowed_public_site_url(href)
-                and parsed.path in {"", "/"}
-            )
-        except Exception:
-            return False
-
-    def is_allowed_public_room_url(self, href: str) -> bool:
-        try:
+            if parsed.scheme != "https":
+                return "insecure_or_non_https"
             if not self.is_allowed_public_site_url(href):
-                return False
-            parsed = urlparse(href)
+                return "offsite"
             segments = [part.lower() for part in parsed.path.split("/") if part]
             if not segments:
-                return False
+                return "landing"
             if any(part in self.BLOCKED_PATH_SEGMENTS for part in segments):
-                return False
-            return True
+                return "restricted_path"
+            return "public_room"
         except Exception:
-            return False
+            return "unparseable"
+
+    def is_allowed_public_landing_url(self, href: str) -> bool:
+        return self.classify_public_route(href) == "landing"
+
+    def is_allowed_public_room_url(self, href: str) -> bool:
+        return self.classify_public_route(href) == "public_room"
 
     def matches_preferred_room_url(self, candidate_url: str, preferred_url: str) -> bool:
         """Match the configured room by path, allowing a site's regional subdomain."""
@@ -151,8 +149,8 @@ class StripchatAdapter(PlatformAdapter):
 
         protected_terms = (
             "captcha", "recaptcha", "turnstile", "verify your age",
-            "age verification", "date of birth", "over 18", "18+",
-            "adult content", "i am 18", "i\'m 18", "confirm age", "age confirmation",
+            "age verification", "date of birth", "over 18",
+            "i am 18", "i\'m 18", "confirm age", "age confirmation",
         )
         if any(term in lowered for term in protected_terms):
             action_type, handling = "protected_gate", "manual_only"
@@ -424,25 +422,97 @@ class StripchatAdapter(PlatformAdapter):
             str(state.get("text") or ""),
         ))
 
-    def has_manual_gate(self, context) -> bool:
-        """Return True when the current page requires a human to pass a protective gate."""
-        protected_markers = (
+    def manual_gate_report(self, context) -> dict:
+        """Inspect visible verification dialogs/challenge nodes without reading chat text."""
+        script = r"""
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && s.display !== 'none' &&
+            s.visibility !== 'hidden' && Number(s.opacity) !== 0;
+        };
+        const selectors = [
+          '[role="dialog"]', '[aria-modal="true"]',
+          '[id*="modal" i]', '[class*="modal" i]',
+          '[id*="captcha" i]', '[class*="captcha" i]',
+          '[id*="age" i]', '[class*="age" i]', '[data-testid*="age" i]',
+          '[id*="verification" i]', '[class*="verification" i]',
+          '[id*="challenge" i]', '[class*="challenge" i]',
+          'iframe[src*="captcha" i]', 'iframe[src*="turnstile" i]'
+        ].join(',');
+        const nodes = Array.from(new Set(document.querySelectorAll(selectors)))
+          .filter(visible).slice(0, 40);
+        const headings = Array.from(document.querySelectorAll(
+          'h1, h2, h3, [role="heading"]'
+        )).filter(visible).slice(0, 20).map(el =>
+          String(el.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 220)
+        );
+        const controls = Array.from(document.querySelectorAll(
+          'button, [role="button"], input[type="submit"], input[type="button"], a'
+        )).filter(visible).slice(0, 80).map(el => [
+          el.innerText || '', el.getAttribute('aria-label') || '',
+          el.getAttribute('title') || '', el.value || ''
+        ].join(' ').replace(/\s+/g, ' ').trim().slice(0, 220));
+        return {
+          title: document.title || '',
+          captcha_frame_count: Array.from(document.querySelectorAll(
+            'iframe[src*="captcha" i], iframe[src*="turnstile" i], ' +
+            '[data-sitekey], [id*="captcha" i], [class*="captcha" i]'
+          )).filter(visible).length,
+          headings,
+          controls,
+          regions: nodes.map(el => ({
+            id: String(el.id || '').slice(0, 100),
+            class_name: String(el.className || '').slice(0, 180),
+            role: el.getAttribute('role') || '',
+            aria_modal: el.getAttribute('aria-modal') || '',
+            text: String(el.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 700),
+            src: String(el.getAttribute('src') || '').slice(0, 300)
+          }))
+        };
+        """;
+        try:
+            raw = context.driver.execute_script(script) or {}
+        except (InvalidSessionIdException, WebDriverException) as exc:
+            return {
+                "detected": True,
+                "reason": "gate_inspection_unavailable",
+                "detail": type(exc).__name__,
+            }
+
+        markers = (
             "captcha", "recaptcha", "turnstile", "verify your age",
             "age verification", "date of birth", "access denied",
             "forbidden", "login required", "sign in to continue",
-            "authentication required", "are you 18", "confirm your age", "age check",
+            "authentication required", "are you 18", "confirm your age",
+            "age check", "i am 18", "i'm 18",
         )
-        try:
-            page_text = self._page_text(context).casefold()
-        except (InvalidSessionIdException, WebDriverException):
-            return True
-        if any(marker in page_text for marker in protected_markers):
-            return True
-        try:
-            page = self.inspect_public_page(context)
-        except WebDriverException:
-            return True
-        return bool(page.get("protected_or_ambiguous_gates"))
+        title = str(raw.get("title") or "").casefold()
+        region_text = " ".join(
+            str(item.get("text") or "")
+            for item in raw.get("regions", [])
+        ).casefold()
+        structural_text = " ".join(
+            str(item or "")
+            for item in (raw.get("headings") or []) + (raw.get("controls") or [])
+        ).casefold()
+        combined = title + " " + region_text + " " + structural_text
+        marker = next((item for item in markers if item in combined), None)
+        captcha_frames = int(raw.get("captcha_frame_count") or 0)
+        detected = bool(captcha_frames or marker)
+        return {
+            "detected": detected,
+            "reason": "captcha_element" if captcha_frames else (
+                "verification_phrase" if marker else "no_visible_gate"
+            ),
+            "marker": marker,
+            "captcha_frame_count": captcha_frames,
+            "visible_gate_regions": len(raw.get("regions") or []),
+        }
+
+    def has_manual_gate(self, context) -> bool:
+        """Return True only for a visible protective/access gate or failed inspection."""
+        return bool(self.manual_gate_report(context).get("detected"))
 
     def switch_to_next_mirror_for_chat_retry(self, context) -> bool:
         """Mirror rotation is intentionally disabled for this adapter."""
@@ -458,13 +528,17 @@ class StripchatAdapter(PlatformAdapter):
         return False
 
     def click_continue_interstitial(self, context) -> bool:
-        """Click only the operator-configured exact label, never a protective gate."""
+        """Click only the exact configured label and never a protective gate."""
         expected = self.continue_button_text.strip().casefold()
         if not expected:
             context.logger.info("[NAVIGATION] CONTINUE_BUTTON_TEXT is empty; Continue auto-click is disabled")
             return False
-        if self.has_manual_gate(context):
-            context.logger.warning("[SAFETY] A protective/access gate was detected; Continue remains manual")
+        gate = self.manual_gate_report(context)
+        if gate.get("detected"):
+            context.logger.warning(
+                "[SAFETY] A protective/access gate was detected (%s, marker=%r); Continue remains manual",
+                gate.get("reason"), gate.get("marker"),
+            )
             return False
         selector = "button, [role='button'], a, input[type='button'], input[type='submit']"
         try:
@@ -476,19 +550,34 @@ class StripchatAdapter(PlatformAdapter):
             try:
                 if not element.is_displayed() or not element.is_enabled():
                     continue
-                label_parts = (getattr(element, "text", ""), element.get_attribute("aria-label"), element.get_attribute("title"), element.get_attribute("value"))
-                label = next((" ".join(str(part or "").split()) for part in label_parts if str(part or "").strip()), "")
-                if label.casefold() != expected:
+                label_parts = (
+                    getattr(element, "text", ""),
+                    element.get_attribute("aria-label"),
+                    element.get_attribute("title"),
+                    element.get_attribute("value"),
+                )
+                labels = [
+                    " ".join(str(part or "").split())
+                    for part in label_parts if str(part or "").strip()
+                ]
+                label = next((item for item in labels if item.casefold() == expected), "")
+                if not label:
                     continue
                 element.click()
-                context.logger.info("[NAVIGATION] Clicked exact configured control: label=%r tag=%s", label, getattr(element, "tag_name", "unknown"))
+                context.logger.info(
+                    "[NAVIGATION] Clicked exact configured control: label=%r tag=%s",
+                    label, getattr(element, "tag_name", "unknown"),
+                )
                 return True
             except StaleElementReferenceException:
                 continue
             except WebDriverException as exc:
                 context.logger.warning("[NAVIGATION] Configured control click failed: %s", type(exc).__name__)
                 return False
-        context.logger.info("[NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT=%r", self.continue_button_text)
+        context.logger.info(
+            "[NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT=%r",
+            self.continue_button_text,
+        )
         return False
 
     def accept_cookie_consent(self, context) -> bool:
@@ -625,14 +714,17 @@ class StripchatAdapter(PlatformAdapter):
         const controls = Array.from(document.querySelectorAll(
           'button, [role="button"], a, [role="tab"]'
         ));
+        const accepted = /^(chat|public chat|show chat|open chat|toggle chat|expand chat|chat \d+|chat \(\d+\))$/;
         for (const el of controls) {
           if (!visible(el) || el.disabled) continue;
-          const label = [
-            el.innerText || '', el.getAttribute('aria-label') || '',
+          const labels = [
+            el.innerText || '',
+            el.getAttribute('aria-label') || '',
             el.getAttribute('title') || ''
-          ].join(' ').replace(/\\s+/g, ' ').trim().toLowerCase();
-          if (!/^(chat|public chat|show chat|open chat)$/.test(label)) continue;
-          if (/private|message|tip|token|send/.test(label)) continue;
+          ].map(value => String(value).replace(/\s+/g, ' ').trim().toLowerCase())
+           .filter(Boolean);
+          const label = labels.find(value => accepted.test(value));
+          if (!label) continue;
           el.click();
           return {clicked:true, label};
         }
@@ -699,43 +791,105 @@ class StripchatAdapter(PlatformAdapter):
         }
 
     def inspect_chat_interface(self, context) -> dict:
-        """Inspect only the public chat panel structure; never read message text."""
+        """Inspect public chat DOM structure only; never read message contents."""
         script = r"""
-        const rootSelector = '#chatContainer, #mls_chatconsole, .chat_resizable_wrp';
-        const roots = Array.from(document.querySelectorAll(rootSelector));
         const visible = (el) => {
-          const rect = el.getBoundingClientRect();
-          const style = getComputedStyle(el);
-          return rect.width > 0 && rect.height > 0 &&
-            style.display !== 'none' && style.visibility !== 'hidden' &&
-            Number(style.opacity) !== 0;
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 &&
+            s.display !== 'none' && s.visibility !== 'hidden' &&
+            Number(s.opacity) !== 0;
         };
-        const root = roots.find(visible);
-        if (!root) {
+        const fieldSelector =
+          'textarea, input:not([type="hidden"]):not([type="password"]), ' +
+          '[contenteditable="true"], [role="textbox"]';
+        const candidateSelector = [
+          '[id*="chat" i]', '[class*="chat" i]',
+          '[data-testid*="chat" i]', '[aria-label*="chat" i]',
+          '[id*="message" i]', '[class*="message" i]',
+          '[data-testid*="message" i]', '[role="log"]', '[aria-live]'
+        ].join(',');
+        const candidates = Array.from(new Set(
+          document.querySelectorAll(candidateSelector)
+        )).filter(visible);
+
+        const details = candidates.map(el => {
+          const id = String(el.id || '').slice(0, 100);
+          const className = String(el.className || '').slice(0, 220);
+          const testId = String(el.getAttribute('data-testid') || '').slice(0, 100);
+          const aria = String(el.getAttribute('aria-label') || '').slice(0, 100);
+          const identity = (id + ' ' + className + ' ' + testId + ' ' + aria).toLowerCase();
+          const fields = Array.from(el.querySelectorAll(fieldSelector)).filter(visible);
+          const messageNodes = el.querySelectorAll(
+            '[class*="message" i], [data-testid*="message" i], ' +
+            '[role="listitem"], [role="log"], [aria-live]'
+          ).length + (/message/.test(identity) ? 1 : 0);
+          const controls = Array.from(el.querySelectorAll(
+            'button, a, [role="button"], [aria-label]'
+          )).filter(visible);
+          const chatNamed = /chat|conversation/.test(identity);
+          const messageNamed = /message/.test(identity);
+          const semanticLog = el.getAttribute('role') === 'log' ||
+            Boolean(el.getAttribute('aria-live'));
+          const qualifies =
+            (chatNamed && (fields.length > 0 || messageNodes > 0 || controls.length > 0)) ||
+            (messageNamed && (fields.length > 0 || messageNodes > 1 || semanticLog)) ||
+            (semanticLog && (fields.length > 0 || messageNodes > 0));
+          const score = (chatNamed ? 5 : 0) + (messageNamed ? 2 : 0) +
+            (fields.length ? 5 : 0) + Math.min(messageNodes, 5) +
+            (semanticLog ? 2 : 0) + Math.min(controls.length, 2);
+          const rect = el.getBoundingClientRect();
+          return {
+            element: el,
+            id, class_name: className, test_id: testId, aria_label: aria,
+            role: el.getAttribute('role') || '',
+            message_nodes: messageNodes,
+            composer_fields: fields.length,
+            control_count: controls.length,
+            semantic_log: semanticLog,
+            score,
+            area: Math.round(rect.width * rect.height),
+            qualifies
+          };
+        }).filter(item => item.qualifies)
+          .sort((a, b) => b.score - a.score || b.area - a.area);
+
+        const chosen = details[0] || null;
+        if (!chosen) {
           return {
             ready_state: document.readyState,
             chat_root_found: false,
+            chat_candidate_count: candidates.length,
             visible_chat_container_count: 0,
-            chat_containers: [],
+            chat_containers: candidates.slice(0, 12).map(el => ({
+              tag: el.tagName.toLowerCase(),
+              id: String(el.id || '').slice(0, 100),
+              class_name: String(el.className || '').slice(0, 220),
+              test_id: String(el.getAttribute('data-testid') || '').slice(0, 100),
+              role: el.getAttribute('role') || ''
+            })),
             visible_chat_composer_count: 0,
             chat_composers: [],
             visible_chat_control_count: 0,
             chat_controls: [],
-            message_node_count: 0
+            message_node_count: 0,
+            chat_root_evidence: null
           };
         }
 
-        const containers = roots.filter(visible).slice(0, 10).map((el) => ({
-          tag: el.tagName.toLowerCase(),
-          id: String(el.id || '').slice(0, 100),
-          class_name: String(el.className || '').slice(0, 220),
-          role: el.getAttribute('role') || ''
+        const root = chosen.element;
+        const containers = details.slice(0, 10).map(item => ({
+          tag: item.element.tagName.toLowerCase(),
+          id: item.id,
+          class_name: item.class_name,
+          test_id: item.test_id,
+          role: item.role,
+          message_nodes: item.message_nodes,
+          composer_fields: item.composer_fields,
+          score: item.score
         }));
-        const fields = Array.from(root.querySelectorAll(
-          'textarea, input:not([type="hidden"]):not([type="password"]), ' +
-          '[contenteditable="true"], [role="textbox"]'
-        )).filter(visible);
-        const composers = fields.map((el) => ({
+        const fields = Array.from(root.querySelectorAll(fieldSelector)).filter(visible);
+        const composers = fields.slice(0, 20).map(el => ({
           tag: el.tagName.toLowerCase(),
           type: el.getAttribute('type') || '',
           role: el.getAttribute('role') || '',
@@ -747,7 +901,7 @@ class StripchatAdapter(PlatformAdapter):
         }));
         const controls = Array.from(root.querySelectorAll(
           'button, a, [role="button"], [aria-label]'
-        )).filter(visible).slice(0, 30).map((el) => ({
+        )).filter(visible).slice(0, 30).map(el => ({
           tag: el.tagName.toLowerCase(),
           role: el.getAttribute('role') || '',
           class_name: String(el.className || '').slice(0, 220),
@@ -757,21 +911,27 @@ class StripchatAdapter(PlatformAdapter):
         return {
           ready_state: document.readyState,
           chat_root_found: true,
+          chat_candidate_count: candidates.length,
           visible_chat_container_count: containers.length,
           chat_containers: containers,
           visible_chat_composer_count: composers.length,
           chat_composers: composers,
           visible_chat_control_count: controls.length,
           chat_controls: controls,
-          message_node_count: root.querySelectorAll(
-            '[class*="message" i], [data-testid*="message" i]'
-          ).length,
+          message_node_count: chosen.message_nodes,
+          chat_root_evidence: {
+            id: chosen.id,
+            class_name: chosen.class_name,
+            test_id: chosen.test_id,
+            role: chosen.role,
+            score: chosen.score
+          },
           login_control_visible: Array.from(document.querySelectorAll(
             'button, a, [role="button"]'
           )).some(el => {
             if (!visible(el)) return false;
             const label = (el.innerText || el.getAttribute('aria-label') ||
-              el.getAttribute('title') || '').replace(/\\s+/g, ' ').trim().toLowerCase();
+              el.getAttribute('title') || '').replace(/\s+/g, ' ').trim().toLowerCase();
             return /^(log in|login|sign in|войти|авторизация)$/.test(label);
           })
         };
@@ -792,6 +952,7 @@ class StripchatAdapter(PlatformAdapter):
             "available": True,
             "ready_state": raw.get("ready_state"),
             "chat_root_found": bool(raw.get("chat_root_found")),
+            "chat_candidate_count": int(raw.get("chat_candidate_count") or 0),
             "visible_chat_container_count": int(raw.get("visible_chat_container_count") or 0),
             "chat_containers": raw.get("chat_containers", []),
             "visible_chat_composer_count": int(raw.get("visible_chat_composer_count") or 0),
@@ -799,6 +960,7 @@ class StripchatAdapter(PlatformAdapter):
             "visible_chat_control_count": int(raw.get("visible_chat_control_count") or 0),
             "chat_controls": raw.get("chat_controls", []),
             "message_node_count": int(raw.get("message_node_count") or 0),
+            "chat_root_evidence": raw.get("chat_root_evidence"),
             "login_control_visible": bool(raw.get("login_control_visible")),
             "composer_enabled": any(
                 bool(field.get("enabled")) for field in raw.get("chat_composers", [])

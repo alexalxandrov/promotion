@@ -58,9 +58,54 @@ class ConfiguredContinueButtonTests(unittest.TestCase):
         exact = Mock()
         exact.text = "Continue"
         adapter = StripchatAdapter(continue_button_text="Continue")
-        adapter.has_manual_gate = Mock(return_value=True)
+        adapter.manual_gate_report = Mock(return_value={
+            "detected": True, "reason": "verification_phrase", "marker": "verify your age"
+        })
         self.assertFalse(adapter.click_continue_interstitial(self._context([exact])))
         exact.click.assert_not_called()
+
+
+class ManualGateDetectionTests(unittest.TestCase):
+    def test_ordinary_18_plus_copy_is_not_enough_to_mark_a_gate(self):
+        adapter = StripchatAdapter()
+        driver = SimpleNamespace(execute_script=Mock(return_value={
+            'title': 'Stripchat', 'captcha_frame_count': 0,
+            'regions': [{'text': '18+ public page'}],
+        }))
+        report = adapter.manual_gate_report(SimpleNamespace(driver=driver))
+        self.assertFalse(report['detected'])
+
+    def test_visible_age_verification_dialog_is_a_manual_gate(self):
+        adapter = StripchatAdapter()
+        driver = SimpleNamespace(execute_script=Mock(return_value={
+            'title': 'Stripchat', 'captcha_frame_count': 0,
+            'regions': [{'text': 'Please verify your age to continue'}],
+        }))
+        report = adapter.manual_gate_report(SimpleNamespace(driver=driver))
+        self.assertTrue(report['detected'])
+        self.assertEqual(report['marker'], 'verify your age')
+
+
+class ChatStructureTests(unittest.TestCase):
+    def test_returns_structural_chat_metadata_without_message_text(self):
+        adapter = StripchatAdapter()
+        driver = SimpleNamespace(execute_script=Mock(return_value={
+            'ready_state': 'complete', 'chat_root_found': True,
+            'chat_candidate_count': 5, 'visible_chat_container_count': 1,
+            'chat_containers': [{'id': 'chat', 'message_nodes': 6}],
+            'visible_chat_composer_count': 1,
+            'chat_composers': [{'tag': 'textarea', 'enabled': True}],
+            'visible_chat_control_count': 2,
+            'chat_controls': [{'tag': 'button'}], 'message_node_count': 6,
+            'chat_root_evidence': {'id': 'chat', 'score': 12},
+            'login_control_visible': True,
+        }))
+        chat = adapter.inspect_chat_interface(SimpleNamespace(driver=driver))
+        self.assertTrue(chat['chat_root_found'])
+        self.assertEqual(chat['chat_candidate_count'], 5)
+        self.assertTrue(chat['composer_enabled'])
+        self.assertFalse(chat['message_contents_read'])
+        self.assertNotIn('messages', chat)
 
 
 if __name__ == "__main__":
