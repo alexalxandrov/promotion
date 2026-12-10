@@ -345,20 +345,22 @@ class InspectInterfaceScenario:
                             break
                         else:
                             chat = platform.inspect_chat_interface(context)
-                            if chat.get("chat_root_found"):
+                            video = platform.inspect_video_player(context)
+                            if chat.get("chat_root_found") and video.get("playable_video_found"):
                                 self._print_chat_summary(chat)
                                 composer_ready = bool(chat.get("composer_enabled"))
                                 login_visible = bool(chat.get("login_control_visible"))
                                 if composer_ready:
-                                    status = "public_chat_composer_ready"
+                                    status = "public_chat_and_video_ready"
                                 elif login_visible:
-                                    status = "public_chat_requires_manual_login"
+                                    status = "public_chat_and_video_ready_login_required"
                                 else:
-                                    status = "public_chat_found_composer_disabled"
+                                    status = "public_chat_and_video_ready_composer_disabled"
                                 result["room_inspection"] = {
                                     "status": status,
                                     "url": current_url,
                                     "chat_ui": chat,
+                                    "video": video,
                                     "manual_action_required": not composer_ready,
                                     "message_contents_read": False,
                                     "messages_sent": 0,
@@ -367,12 +369,29 @@ class InspectInterfaceScenario:
                                     "[CHAT] root_found=true composer_enabled=%s login_control_visible=%s status=%s",
                                     composer_ready, login_visible, status,
                                 )
+                                context.logger.info(
+                                    "[VIDEO] playable_video_found=true visible=%s ready=%s elements=%s",
+                                    video.get("visible_video_count"),
+                                    video.get("ready_video_count"),
+                                    video.get("video_element_count"),
+                                )
                                 if context.diagnostics:
                                     context.diagnostics.capture_screenshot(
                                         context, "selected_public_room_chat"
                                     )
                                 room_inspected = True
                                 break
+                            elif chat.get("chat_root_found") and not video.get("playable_video_found"):
+                                now = time.monotonic()
+                                if now - last_status_log >= 5.0:
+                                    context.logger.info(
+                                        "[VIDEO] Chat container found, but no decoded public video frame yet "
+                                        "(visible=%s ready=%s elements=%s); continuing room check",
+                                        video.get("visible_video_count"),
+                                        video.get("ready_video_count"),
+                                        video.get("video_element_count"),
+                                    )
+                                    last_status_log = now
 
                             now = time.monotonic()
                             # Public chat may be behind a collapsed Chat tab.
@@ -491,10 +510,14 @@ class InspectInterfaceScenario:
                     context.logger.warning(
                         "[CHAT] Public chat UI was not detected; no untried eligible mirror remains"
                     )
+                final_video = platform.inspect_video_player(context)
+                if not final_video.get("playable_video_found") and status == "chat_ui_not_detected_on_available_mirrors":
+                    status = "public_video_not_detected_on_available_mirrors"
                 result["room_inspection"] = {
                     "status": status,
                     "url": final_url,
                     "chat_ui": final_chat,
+                    "video": final_video,
                     "message_contents_read": False,
                     "messages_sent": 0,
                 }
