@@ -71,7 +71,9 @@ class InspectInterfaceScenario:
         selected = None
 
         if context.diagnostics:
-            context.diagnostics.capture_screenshot(context, "rooms_listing_after_continue")
+            context.diagnostics.capture_screenshot(
+                context, "page_before_continue_or_room_detection"
+            )
 
         context.logger.info(
             "Starting continuous public-room and chat detection; total budget=180 seconds"
@@ -81,8 +83,14 @@ class InspectInterfaceScenario:
                 if not continue_clicked:
                     continue_clicked = platform.click_continue_interstitial(context)
                     if continue_clicked:
-                        time.sleep(1.0)
+                        time.sleep(2.0)
                         result = platform.inspect_public_page(context)
+                        candidates = []
+                        selected = None
+                        printed_candidates = False
+                        context.logger.info(
+                            "Continue was clicked; refreshing room discovery against the entered site"
+                        )
                         if context.diagnostics:
                             context.diagnostics.capture_screenshot(
                                 context, "rooms_listing_after_continue"
