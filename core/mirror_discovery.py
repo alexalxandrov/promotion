@@ -755,7 +755,7 @@ class MirrorRegistry:
 
 
 class MirrorDiscovery:
-    """Search every run and select the lowest-latency eligible branded candidate."""
+    """Maintain a persistent mirror pool and refresh searches at its low-water mark."""
 
     def __init__(self, settings: dict[str, Any] | None, logger) -> None:
         self.settings = settings or {}
@@ -1169,7 +1169,7 @@ class MirrorDiscovery:
     def discover(self, primary_url: str) -> dict[str, Any]:
         """Search every run, save all leads, ping them, and choose the fastest usable host."""
         self.logger.info(
-            "[DISCOVERY] Searching for current BongaCams mirrors over a direct connection "
+            "[DISCOVERY] Checking the persistent BongaCams mirror pool over a direct connection "
             "(Tor and HTTP proxies are disabled)"
         )
         primary = urlsplit(primary_url)
@@ -1349,6 +1349,7 @@ class MirrorDiscovery:
             return bool(
                 info.get("country_code") != "UA"
                 and "UA" not in (info.get("country_codes") or [])
+                and not info.get("country_lookup_unverified")
                 and info.get("reachable")
                 and info.get("brand_match")
                 and not info.get("directory_match")
