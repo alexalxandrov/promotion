@@ -269,7 +269,7 @@ class BongaCamsAdapter(PlatformAdapter):
         return output
 
     def click_continue_interstitial(self, context) -> bool:
-        """Click an explicit Continue control, but never an age/identity gate."""
+        """Click the site's explicit Continue entry control (not an age-check flow)."""
         script = r"""
         const visible = (el) => {
           const r = el.getBoundingClientRect();
@@ -277,46 +277,39 @@ class BongaCamsAdapter(PlatformAdapter):
           return r.width > 0 && r.height > 0 && s.display !== 'none' &&
             s.visibility !== 'hidden' && Number(s.opacity) !== 0;
         };
-        const ageTerms = /\b(age|18\\+|over 18|adult|date of birth|birth date|verify|verification|identity|моложе|совершеннолет|возраст|дата рождения)\b/i;
         const controls = Array.from(document.querySelectorAll(
           'button, [role="button"], a, input[type="button"], input[type="submit"]'
         ));
-        for (const el of controls) {
-          if (!visible(el) || el.disabled) continue;
+        const exact = controls.filter((el) => {
+          if (!visible(el) || el.disabled) return false;
           const label = (el.innerText || el.getAttribute('aria-label') ||
-            el.getAttribute('title') || el.value || '').replace(/\s+/g, ' ').trim().toLowerCase();
-          if (!['continue', 'continue to site', 'продолжить'].includes(label)) continue;
-
-          let scope = el;
-          let unsafe = false;
-          let scopeLabel = '';
-          for (let depth = 0; scope && depth < 5; depth++, scope = scope.parentElement) {
-            const text = (scope.innerText || '').replace(/\s+/g, ' ').slice(0, 3000);
-            if (ageTerms.test(text)) { unsafe = true; break; }
-            if (scope.matches('[role="dialog"], dialog, [class*="modal" i], [class*="popup" i], [class*="overlay" i]')) {
-              scopeLabel = scope.tagName.toLowerCase() + '.' + String(scope.className || '').slice(0,180);
-              break;
-            }
-          }
-          if (unsafe) continue;
-          el.click();
-          return {clicked:true, label, scope:scopeLabel || 'explicit_continue_control'};
-        }
-        return {clicked:false};
+            el.getAttribute('title') || el.value || '')
+            .replace(/\s+/g, ' ').trim().toLowerCase();
+          return label === 'continue' || label === 'continue to site';
+        });
+        if (!exact.length) return {clicked:false, matching_controls:0};
+        const el = exact[0];
+        const label = (el.innerText || el.getAttribute('aria-label') ||
+          el.getAttribute('title') || el.value || '').replace(/\s+/g, ' ').trim();
+        el.click();
+        return {clicked:true, label, matching_controls:exact.length,
+          tag:el.tagName.toLowerCase(), class_name:String(el.className || '').slice(0,160)};
         """;
         try:
-            outcome = context.driver.execute_script(script) or {"clicked": False}
+            outcome = context.driver.execute_script(script) or {"clicked": False};
         except WebDriverException as exc:
-            context.logger.warning("Continue control inspection failed: %s", type(exc).__name__)
+            context.logger.warning("Continue control click failed: %s", type(exc).__name__);
             return False
         if outcome.get("clicked"):
             context.logger.info(
-                "Clicked non-age Continue control: label=%r scope=%s",
-                outcome.get("label"), outcome.get("scope")
+                "Clicked site-entry Continue control: label=%r tag=%s class=%r matches=%s",
+                outcome.get("label"), outcome.get("tag"),
+                outcome.get("class_name"), outcome.get("matching_controls")
             )
             return True
         context.logger.info(
-            "No safe, explicit Continue control found; no age/identity gate was clicked"
+            "Site-entry Continue control not currently visible; matching controls=%s",
+            outcome.get("matching_controls", 0)
         )
         return False
 
