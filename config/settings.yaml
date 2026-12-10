@@ -11,17 +11,17 @@ runtime:
   driver_path: null
   page_load_strategy: none
   manual_review_pause: true
-  page_load_timeout: 20
-  implicit_wait: 0
-  explicit_wait: 8
+  page_load_timeout: 60
+  implicit_wait: 60
+  explicit_wait: 60
 
 inspection:
   max_links: 120
   max_controls: 150
-  dynamic_wait: 10
-  landing_page_timeout: 180
-  room_discovery_timeout: 180
-  room_load_timeout: 300
+  dynamic_wait: 60
+  landing_page_timeout: 60
+  room_discovery_timeout: 60
+  room_load_timeout: 60
   save_screenshot: true
   max_room_candidates: 60
   allow_single_room_open: true
