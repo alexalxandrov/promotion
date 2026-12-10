@@ -267,7 +267,9 @@ class BongaCamsAdapter(PlatformAdapter):
                 break
 
         context.logger.info("Detected %d visible public room candidates", len(output))
-        ret    def click_continue_interstitial(self, context) -> bool:
+        return output
+
+    def click_continue_interstitial(self, context) -> bool:
         """Click the site's explicit Continue entry control with a native WebDriver click."""
         selector = (
             "button, [role='button'], a, "
