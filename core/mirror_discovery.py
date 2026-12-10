@@ -269,7 +269,7 @@ def _icmp_ping(host: str, timeout_seconds: float) -> dict[str, Any]:
             command,
             capture_output=True,
             text=True,
-            timeout=timeout_seconds + 1.5,
+            timeout=timeout_seconds,
             check=False,
         )
         output = (completed.stdout or "") + "\n" + (completed.stderr or "")
@@ -476,7 +476,7 @@ class MirrorRegistry:
 
     @contextmanager
     def _connect(self):
-        connection = sqlite3.connect(self.database_path, timeout=15)
+        connection = sqlite3.connect(self.database_path, timeout=60)
         connection.row_factory = sqlite3.Row
         try:
             yield connection
@@ -772,7 +772,7 @@ class MirrorDiscovery:
         if not configured_path.is_absolute():
             configured_path = ROOT_DIR / configured_path
         self.registry = MirrorRegistry(configured_path)
-        self.timeout = max(3.0, float(self.settings.get("request_timeout", 8)))
+        self.timeout = max(3.0, float(self.settings.get("request_timeout", 60)))
         self.max_search_results = max(
             1, int(self.settings.get("max_search_results", 12))
         )
@@ -792,10 +792,10 @@ class MirrorDiscovery:
             100, float(self.settings.get("max_latency_ms", 1500))
         )
         self.ping_timeout_seconds = max(
-            0.5, float(self.settings.get("ping_timeout_seconds", 1.5))
+            0.5, float(self.settings.get("ping_timeout_seconds", 60))
         )
         self.geoip_timeout_seconds = max(
-            1.0, float(self.settings.get("geoip_timeout_seconds", 4.0))
+            1.0, float(self.settings.get("geoip_timeout_seconds", 60.0))
         )
         self.geoip_cache_days = max(
             1.0, float(self.settings.get("geoip_cache_days", 30))
