@@ -24,6 +24,11 @@ class BongaCamsAdapter(PlatformAdapter):
         self.primary_base_url = ""
         self.allowed_hosts: set[str] = set()
         self.mirror_report: dict = {}
+        self.mirror_candidate_urls: list[str] = []
+        self.attempted_mirror_hosts: set[str] = set()
+        self.security_verification_count = 0
+        self._security_page_active = False
+        self.current_room_path: str | None = None
 
     def initialize(self, context) -> None:
         platform_config = context.config.platforms[self.name]
@@ -43,6 +48,11 @@ class BongaCamsAdapter(PlatformAdapter):
                 self.mirror_report = MirrorDiscovery(
                     mirror_settings, context.logger
                 ).discover(self.primary_base_url)
+                self.mirror_candidate_urls = [
+                    str(item.get("url"))
+                    for item in self.mirror_report.get("ranked_candidate_urls", [])
+                    if item.get("url")
+                ]
                 candidate_url = str(
                     self.mirror_report.get("selected_url") or self.primary_base_url
                 )
@@ -65,6 +75,13 @@ class BongaCamsAdapter(PlatformAdapter):
         selected_host = (urlparse(self.base_url).hostname or "").lower()
         if selected_host:
             self.allowed_hosts.add(selected_host)
+        self.attempted_mirror_hosts = {selected_host} if selected_host else set()
+        for candidate_url in self.mirror_candidate_urls:
+            candidate_host = (urlparse(candidate_url).hostname or "").lower()
+            if candidate_host:
+                self.allowed_hosts.add(candidate_host)
+        if not self.mirror_candidate_urls:
+            self.mirror_candidate_urls = [self.primary_base_url]
         context.logger.info(
             "[NAVIGATION] Opening selected public landing page: %s",
             self.base_url,
@@ -438,6 +455,172 @@ class BongaCamsAdapter(PlatformAdapter):
             )
             return {"moved": False, "at_bottom": False, "error": type(exc).__name__}
 
+    SECURITY_VERIFICATION_MARKERS = (
+        "performing security verification",
+        "security verification",
+        "security check",
+        "checking your browser",
+        "checking if the site connection is secure",
+        "verifying your browser",
+        "please wait while we verify",
+        "выполняется проверка безопасности",
+        "проверка безопасности",
+        "проверяем безопасность",
+        "проверка вашего браузера",
+        "проверяем ваш браузер",
+        "проверка защищенного соединения",
+        "подтверждение безопасности",
+        "подтвердите, что вы человек",
+    )
+
+    @classmethod
+    def is_security_verification_text(cls, value: str) -> bool:
+        normalized = " ".join((value or "").casefold().split())
+        return any(marker in normalized for marker in cls.SECURITY_VERIFICATION_MARKERS)
+
+    def _security_page_text(self, context) -> str:
+        state = context.driver.execute_script(
+            """
+            return {
+              title: document.title || '',
+              text: document.body ? (document.body.innerText || '').slice(0, 16000) : ''
+            };
+            """
+        ) or {}
+        return str(state.get("title") or "") + " " + str(state.get("text") or "")
+
+    def _click_security_back(self, context) -> bool:
+        script = r"""
+        const controls = Array.from(document.querySelectorAll(
+          'button, [role="button"], a, input[type="button"], input[type="submit"]'
+        ));
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && s.display !== 'none' &&
+            s.visibility !== 'hidden' && Number(s.opacity) !== 0 && !el.disabled;
+        };
+        const labels = new Set([
+          'back', 'go back', 'back to site', 'return', 'назад',
+          'вернуться', 'вернуться назад', 'назад на сайт'
+        ]);
+        for (const el of controls) {
+          if (!visible(el)) continue;
+          const label = (el.innerText || el.getAttribute('aria-label') ||
+            el.getAttribute('title') || el.value || '')
+            .replace(/\s+/g, ' ').trim().toLowerCase();
+          if (!labels.has(label)) continue;
+          el.click();
+          return {clicked:true, label};
+        }
+        return {clicked:false};
+        """
+        try:
+            outcome = context.driver.execute_script(script) or {"clicked": False}
+        except WebDriverException as exc:
+            context.logger.debug(
+                "[SECURITY] Could not inspect a Back control: %s",
+                type(exc).__name__,
+            )
+            return False
+        if outcome.get("clicked"):
+            context.logger.warning(
+                "[SECURITY] Clicked page Back control: %r",
+                outcome.get("label"),
+            )
+            return True
+        return False
+
+    def _switch_to_next_mirror(self, context) -> bool:
+        for candidate_url in self.mirror_candidate_urls:
+            parsed = urlparse(candidate_url)
+            host = (parsed.hostname or "").lower()
+            if not host or host in self.attempted_mirror_hosts:
+                continue
+            self.attempted_mirror_hosts.add(host)
+            target_url = "https://" + host + (self.current_room_path or "/")
+            self.base_url = "https://" + host + "/"
+            self.allowed_hosts.add(host)
+            try:
+                context.config.platforms[self.name]["base_url"] = self.base_url
+            except (AttributeError, KeyError, TypeError):
+                pass
+            context.logger.warning(
+                "[SECURITY] Second security-verification page detected; "
+                "switching mirror %s -> %s",
+                urlparse(context.driver.current_url).hostname or "unknown", host,
+            )
+            try:
+                context.driver.get(target_url)
+            except TimeoutException:
+                context.logger.warning(
+                    "[SECURITY] Mirror switch load timed out; continuing with current DOM"
+                )
+            except WebDriverException as exc:
+                context.logger.warning(
+                    "[SECURITY] Mirror switch failed for %s: %s",
+                    host, type(exc).__name__,
+                )
+                continue
+            self._security_page_active = False
+            context.logger.info(
+                "[NAVIGATION] Switched to alternate public mirror: %s",
+                target_url,
+            )
+            return True
+        return False
+
+    def handle_security_verification(self, context) -> bool:
+        """Back out of one verification interstitial; rotate mirrors on its next occurrence."""
+        try:
+            page_text = self._security_page_text(context)
+        except WebDriverException as exc:
+            context.logger.debug(
+                "[SECURITY] Page-text inspection unavailable: %s",
+                type(exc).__name__,
+            )
+            return False
+        detected = self.is_security_verification_text(page_text)
+        if not detected:
+            self._security_page_active = False
+            return False
+        if self._security_page_active:
+            return False
+
+        self._security_page_active = True
+        self.security_verification_count += 1
+        context.logger.warning(
+            "[SECURITY] Security verification detected (%d/2) at %s",
+            self.security_verification_count,
+            context.driver.current_url,
+        )
+        if self.security_verification_count == 1:
+            if not self._click_security_back(context):
+                context.logger.warning(
+                    "[SECURITY] No visible Back button; using browser history Back"
+                )
+                try:
+                    context.driver.back()
+                except WebDriverException as exc:
+                    context.logger.warning(
+                        "[SECURITY] Browser history Back failed: %s",
+                        type(exc).__name__,
+                    )
+            return True
+
+        if self._switch_to_next_mirror(context):
+            return True
+
+        context.logger.error(
+            "[SECURITY] No untried healthy mirror is available; refusing to bypass verification"
+        )
+        if not self._click_security_back(context):
+            try:
+                context.driver.back()
+            except WebDriverException:
+                pass
+        return True
+
     def click_continue_interstitial(self, context) -> bool:
         """Click the site's explicit Continue entry control (not an age-check flow)."""
         script = r"""
@@ -541,6 +724,7 @@ class BongaCamsAdapter(PlatformAdapter):
         href = str(candidate.get("href") or "")
         if not self.is_allowed_public_room_url(href):
             raise PermissionError("Selected link is not an allowed public room URL")
+        self.current_room_path = urlparse(href).path or "/"
 
         context.logger.info(
             "[NAVIGATION] Preparing to open public room #%s: %s — %s",
