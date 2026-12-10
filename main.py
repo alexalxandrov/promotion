@@ -18,7 +18,7 @@ from scenarios.inspect_interface import InspectInterfaceScenario
 
 # Exact visible button label to click; empty disables auto-click.
 # Protective/access gates always remain manual.
-CONTINUE_BUTTON_TEXT = ""
+CONTINUE_BUTTON_TEXT = "I'm Over 18"
 
 def build_registry() -> Registry:
     registry = Registry()
