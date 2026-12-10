@@ -1,4 +1,4 @@
-"""Collect diagnostics locally; never publish runtime artifacts to GitHub."""
+"""Collect local diagnostics and optionally publish scoped player artifacts."""
 from __future__ import annotations
 
 import json
@@ -187,7 +187,7 @@ class DiagnosticsCollector:
             return True
         parsed = urlparse(value)
         return (
-            parsed.scheme in {"https", "http", "ssh"}
+            parsed.scheme in {"https", "ssh"}
             and (parsed.hostname or "").lower() == "github.com"
             and parsed.path.strip("/").removesuffix(".git").casefold()
             == "alexalxandrov/promotion"
