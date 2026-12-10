@@ -308,159 +308,196 @@ class InspectInterfaceScenario:
             context.logger.info(
                 "[STEP 4/5] Waiting for the public room and its chat interface"
             )
-            room_deadline = room_started + room_load_timeout
-            base_url = str(getattr(platform, "base_url", "")).rstrip("/")
-            last_status_log = 0.0
-            last_chat_toggle = 0.0
             room_inspected = False
-
             last_known_url = str(result.get("room_navigation_url") or last_known_url)
-            while time.monotonic() < room_deadline:
-                try:
-                    if platform.handle_page_keyword_match(context):
+            while not room_inspected and "room_inspection" not in result and not browser_session_lost:
+                    room_deadline = time.monotonic() + room_load_timeout
+                base_url = str(getattr(platform, "base_url", "")).rstrip("/")
+                last_status_log = 0.0
+                last_chat_toggle = 0.0
+                    while time.monotonic() < room_deadline:
+                    try:
+                        if platform.handle_page_keyword_match(context):
+                            self._wait_for_document(
+                                context, "room page after keyword-triggered mirror switch",
+                                timeout=min(room_load_timeout, 10),
+                            )
+                            continue
+                        current_url = context.driver.current_url
+                        last_known_url = current_url
+                        normalized_url = current_url.rstrip("/")
+
+                        # A regional host may briefly redirect through its site root.
+                        # Wait there instead of misclassifying it as a restricted route.
+                        if platform.is_allowed_public_landing_url(current_url):
+                            pass
+                        elif not platform.is_allowed_public_room_url(current_url):
+                            result["room_inspection"] = {
+                                "status": "stopped_on_non_public_or_restricted_route",
+                                "url": current_url,
+                                "chat_ui": None,
+                            }
+                            context.logger.warning(
+                                "[NAVIGATION] Stopped: room navigation left the allowed public-room route"
+                            )
+                            break
+                        else:
+                            chat = platform.inspect_chat_interface(context)
+                            if chat.get("chat_root_found"):
+                                self._print_chat_summary(chat)
+                                composer_ready = bool(chat.get("composer_enabled"))
+                                login_visible = bool(chat.get("login_control_visible"))
+                                if composer_ready:
+                                    status = "public_chat_composer_ready"
+                                elif login_visible:
+                                    status = "public_chat_requires_manual_login"
+                                else:
+                                    status = "public_chat_found_composer_disabled"
+                                result["room_inspection"] = {
+                                    "status": status,
+                                    "url": current_url,
+                                    "chat_ui": chat,
+                                    "manual_action_required": not composer_ready,
+                                    "message_contents_read": False,
+                                    "messages_sent": 0,
+                                }
+                                context.logger.info(
+                                    "[CHAT] root_found=true composer_enabled=%s login_control_visible=%s status=%s",
+                                    composer_ready, login_visible, status,
+                                )
+                                if context.diagnostics:
+                                    context.diagnostics.capture_screenshot(
+                                        context, "selected_public_room_chat"
+                                    )
+                                room_inspected = True
+                                break
+
+                            now = time.monotonic()
+                            # Public chat may be behind a collapsed Chat tab. Retry
+                            # occasionally because the control can appear after rendering.
+                            if now - last_chat_toggle >= 8.0:
+                                if platform.open_public_chat_panel(context):
+                                    context.logger.info(
+                                        "[CHAT] Public Chat panel opened; checking its structure again"
+                                    )
+                                    time.sleep(1.0)
+                                last_chat_toggle = now
+
+                        now = time.monotonic()
+                        if now - last_status_log >= 10.0:
+                            try:
+                                page_state = context.driver.execute_script(
+                                    """
+                                    return {
+                                      ready_state: document.readyState,
+                                      body_present: Boolean(document.body),
+                                      title: document.title || '',
+                                      link_count: document.querySelectorAll('a[href]').length,
+                                      image_count: document.images ? document.images.length : 0
+                                    };
+                                    """
+                                ) or {}
+                            except WebDriverException:
+                                page_state = {"ready_state": "navigation_in_progress"}
+                            elapsed = now - room_started
+                            context.logger.info(
+                                "[ROOM LOAD] elapsed=%.1fs/%ss url=%s ready_state=%s "
+                                "body=%s links=%s images=%s",
+                                elapsed, room_load_timeout, context.driver.current_url,
+                                page_state.get("ready_state"),
+                                page_state.get("body_present"),
+                                page_state.get("link_count"),
+                                page_state.get("image_count"),
+                            )
+                            last_status_log = now
+                    except InvalidSessionIdException as exc:
+                        browser_session_lost = True
+                        result["room_inspection"] = {
+                            "status": "browser_session_lost",
+                            "url": last_known_url,
+                            "chat_ui": None,
+                            "message_contents_read": False,
+                            "messages_sent": 0,
+                        }
+                        context.logger.error(
+                            "[BROWSER] Selenium session was lost while waiting for public chat: %s",
+                            type(exc).__name__,
+                        )
+                        break
+                    except WebDriverException as exc:
+                        context.logger.debug(
+                            "[DEBUG] Transient browser error during room load/chat detection: %s",
+                            type(exc).__name__,
+                        )
+
+                    time.sleep(0.5)
+
+                if not room_inspected and "room_inspection" not in result and not browser_session_lost:
+                    try:
+                        final_url = context.driver.current_url
+                        last_known_url = final_url
+                    except InvalidSessionIdException:
+                        browser_session_lost = True
+                        break
+
+                    if platform.has_manual_gate(context):
+                        result["room_inspection"] = {
+                            "status": "manual_protective_gate_detected",
+                            "url": final_url,
+                            "chat_ui": None,
+                            "manual_action_required": True,
+                            "message_contents_read": False,
+                            "messages_sent": 0,
+                        }
+                        context.logger.warning(
+                            "[SAFETY] Stopped mirror retry: the page requires manual review "
+                            "or a protective verification step"
+                        )
+                        break
+
+                    if (
+                        platform.is_allowed_public_room_url(final_url)
+                        and platform.switch_to_next_mirror_for_chat_retry(context)
+                    ):
+                        context.logger.info(
+                            "[MIRROR] Chat UI was not detected; retrying the same public room "
+                            "on the next untried mirror"
+                        )
                         self._wait_for_document(
-                            context, "room page after keyword-triggered mirror switch",
+                            context, "public room after chat-UI mirror retry",
                             timeout=min(room_load_timeout, 10),
                         )
                         continue
-                    current_url = context.driver.current_url
-                    last_known_url = current_url
-                    normalized_url = current_url.rstrip("/")
 
-                    # A regional host may briefly redirect through its site root.
-                    # Wait there instead of misclassifying it as a restricted route.
-                    if platform.is_allowed_public_landing_url(current_url):
-                        pass
-                    elif not platform.is_allowed_public_room_url(current_url):
-                        result["room_inspection"] = {
-                            "status": "stopped_on_non_public_or_restricted_route",
-                            "url": current_url,
-                            "chat_ui": None,
-                        }
+                if not room_inspected and "room_inspection" not in result and not browser_session_lost:
+                    try:
+                        final_url = context.driver.current_url
+                        last_known_url = final_url
+                        final_chat = platform.inspect_chat_interface(context)
+                    except InvalidSessionIdException:
+                        browser_session_lost = True
+                        final_url = last_known_url
+                        final_chat = None
+                    if platform.is_allowed_public_landing_url(final_url):
+                        status = "room_navigation_not_completed_within_timeout"
                         context.logger.warning(
-                            "[NAVIGATION] Stopped: room navigation left the allowed public-room route"
+                            "[NAVIGATION] Room URL was not reached within the %s-second budget",
+                            room_load_timeout,
                         )
-                        break
                     else:
-                        chat = platform.inspect_chat_interface(context)
-                        if chat.get("chat_root_found"):
-                            self._print_chat_summary(chat)
-                            composer_ready = bool(chat.get("composer_enabled"))
-                            login_visible = bool(chat.get("login_control_visible"))
-                            if composer_ready:
-                                status = "public_chat_composer_ready"
-                            elif login_visible:
-                                status = "public_chat_requires_manual_login"
-                            else:
-                                status = "public_chat_found_composer_disabled"
-                            result["room_inspection"] = {
-                                "status": status,
-                                "url": current_url,
-                                "chat_ui": chat,
-                                "manual_action_required": not composer_ready,
-                                "message_contents_read": False,
-                                "messages_sent": 0,
-                            }
-                            context.logger.info(
-                                "[CHAT] root_found=true composer_enabled=%s login_control_visible=%s status=%s",
-                                composer_ready, login_visible, status,
-                            )
-                            if context.diagnostics:
-                                context.diagnostics.capture_screenshot(
-                                    context, "selected_public_room_chat"
-                                )
-                            room_inspected = True
-                            break
-
-                        now = time.monotonic()
-                        # Public chat may be behind a collapsed Chat tab. Retry
-                        # occasionally because the control can appear after rendering.
-                        if now - last_chat_toggle >= 8.0:
-                            if platform.open_public_chat_panel(context):
-                                context.logger.info(
-                                    "[CHAT] Public Chat panel opened; checking its structure again"
-                                )
-                                time.sleep(1.0)
-                            last_chat_toggle = now
-
-                    now = time.monotonic()
-                    if now - last_status_log >= 10.0:
-                        try:
-                            page_state = context.driver.execute_script(
-                                """
-                                return {
-                                  ready_state: document.readyState,
-                                  body_present: Boolean(document.body),
-                                  title: document.title || '',
-                                  link_count: document.querySelectorAll('a[href]').length,
-                                  image_count: document.images ? document.images.length : 0
-                                };
-                                """
-                            ) or {}
-                        except WebDriverException:
-                            page_state = {"ready_state": "navigation_in_progress"}
-                        elapsed = now - room_started
-                        context.logger.info(
-                            "[ROOM LOAD] elapsed=%.1fs/%ss url=%s ready_state=%s "
-                            "body=%s links=%s images=%s",
-                            elapsed, room_load_timeout, context.driver.current_url,
-                            page_state.get("ready_state"),
-                            page_state.get("body_present"),
-                            page_state.get("link_count"),
-                            page_state.get("image_count"),
+                        status = "chat_ui_not_detected_within_room_load_timeout"
+                        context.logger.warning(
+                            "[CHAT] Room loaded, but public chat UI was not detected "
+                            "within the %s-second budget",
+                            room_load_timeout,
                         )
-                        last_status_log = now
-                except InvalidSessionIdException as exc:
-                    browser_session_lost = True
                     result["room_inspection"] = {
-                        "status": "browser_session_lost",
-                        "url": last_known_url,
-                        "chat_ui": None,
+                        "status": status,
+                        "url": final_url,
+                        "chat_ui": final_chat,
                         "message_contents_read": False,
                         "messages_sent": 0,
                     }
-                    context.logger.error(
-                        "[BROWSER] Selenium session was lost while waiting for public chat: %s",
-                        type(exc).__name__,
-                    )
-                    break
-                except WebDriverException as exc:
-                    context.logger.debug(
-                        "[DEBUG] Transient browser error during room load/chat detection: %s",
-                        type(exc).__name__,
-                    )
-
-                time.sleep(0.5)
-
-            if not room_inspected and "room_inspection" not in result and not browser_session_lost:
-                try:
-                    final_url = context.driver.current_url
-                    last_known_url = final_url
-                    final_chat = platform.inspect_chat_interface(context)
-                except InvalidSessionIdException:
-                    browser_session_lost = True
-                    final_url = last_known_url
-                    final_chat = None
-                if platform.is_allowed_public_landing_url(final_url):
-                    status = "room_navigation_not_completed_within_timeout"
-                    context.logger.warning(
-                        "[NAVIGATION] Room URL was not reached within the %s-second budget",
-                        room_load_timeout,
-                    )
-                else:
-                    status = "chat_ui_not_detected_within_room_load_timeout"
-                    context.logger.warning(
-                        "[CHAT] Room loaded, but public chat UI was not detected "
-                        "within the %s-second budget",
-                        room_load_timeout,
-                    )
-                result["room_inspection"] = {
-                    "status": status,
-                    "url": final_url,
-                    "chat_ui": final_chat,
-                    "message_contents_read": False,
-                    "messages_sent": 0,
-                }
 
         result["landing_page_budget_seconds"] = landing_timeout
         result["room_discovery_budget_seconds"] = discovery_timeout
