@@ -19,6 +19,9 @@ inspection:
   max_links: 120
   max_controls: 150
   dynamic_wait: 10
+  landing_page_timeout: 180
+  room_discovery_timeout: 180
+  room_load_timeout: 300
   save_screenshot: true
   max_room_candidates: 60
   allow_single_room_open: true
