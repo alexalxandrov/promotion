@@ -68,6 +68,17 @@ class GitPublisher:
             if any(path != relative for path in changed_paths):
                 return "skipped_worktree_not_clean"
 
+            ignore_guard = self._git(
+                "check-ignore", "--no-index", "--quiet",
+                "diagnostics/runs/.privacy-check"
+            )
+            if ignore_guard.returncode != 0:
+                return "skipped_diagnostics_not_ignored"
+
+            tracked_runs = self._git("ls-files", "--", "diagnostics/runs/")
+            if tracked_runs.returncode != 0 or tracked_runs.stdout.strip():
+                return "skipped_tracked_diagnostic_artifacts"
+
             staged = self._git("diff", "--cached", "--name-only")
             if staged.returncode or staged.stdout.strip():
                 return "skipped_existing_staged_changes"
