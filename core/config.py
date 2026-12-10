@@ -37,11 +37,19 @@ class InspectionConfig:
 
 
 @dataclass(frozen=True)
+class DiagnosticsConfig:
+    enabled: bool = True
+    publish_safe_report: bool = True
+    retain_local_runs: int = 5
+
+
+@dataclass(frozen=True)
 class AppConfig:
     name: str
     log_level: str
     runtime: RuntimeConfig
     inspection: InspectionConfig
+    diagnostics: DiagnosticsConfig
     platforms: dict[str, dict[str, Any]]
 
 
@@ -62,6 +70,7 @@ def load_config() -> AppConfig:
     app = settings.get("app", {})
     runtime = settings.get("runtime", {})
     inspection = settings.get("inspection", {})
+    diagnostics = settings.get("diagnostics", {})
     platforms = platform_data.get("platforms", {})
 
     required_runtime = ("platform", "scenario", "browser")
@@ -105,9 +114,16 @@ def load_config() -> AppConfig:
         ),
         inspection=InspectionConfig(
             max_links=max(1, int(inspection.get("max_links", 80))),
-            max_controls=max(1, int(inspection.get("max_controls", 80))),
+            max_controls=max(1, int(inspection.get("max_controls", 100))),
             save_screenshot=bool(inspection.get("save_screenshot", True)),
             dynamic_wait=max(3, int(inspection.get("dynamic_wait", 25))),
+        ),
+        diagnostics=DiagnosticsConfig(
+            enabled=bool(diagnostics.get("enabled", True)),
+            publish_safe_report=bool(
+                diagnostics.get("publish_safe_report", True)
+            ),
+            retain_local_runs=max(1, int(diagnostics.get("retain_local_runs", 5))),
         ),
         platforms=platforms,
     )
