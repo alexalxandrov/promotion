@@ -1,31 +1,7 @@
 platforms:
-  bongacams:
+  stripchat:
     enabled: true
-    base_url: https://bongacams.com/
-    description: Public landing-page inspection only
+    base_url: https://stripchat.com/
+    description: Public landing-page and public-room interface inspection only
     mirror_discovery:
-      enabled: true
-      database_path: data/mirrors.sqlite3
-      request_timeout: 60
-      max_search_results: 12
-      max_mirrors: 20
-      min_mirrors: 10
-      max_candidates: 20
-      max_probe_candidates: 20
-      max_latency_ms: 1500
-      ping_timeout_seconds: 60
-      geoip_timeout_seconds: 60
-      geoip_cache_days: 30
-      search_engines:
-        - duckduckgo
-        - bing
-      search_queries:
-        - '"BongaCams" mirror domain'
-        - '"BongaCams" зеркало сайт'
-        - '"BongaCams" new domain Russia'
-        - '"BongaCams4.com" OR "BongaCams" mirror'
-        - 'site:bongacash.com "BongaCams" domain'
-      official_sources:
-        - https://bongacash.com/news
-        - https://bongacash.com/news?page=3
-        - https://ru.bongacash.com/news
+      enabled: false
