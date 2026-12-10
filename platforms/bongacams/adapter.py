@@ -269,39 +269,32 @@ class BongaCamsAdapter(PlatformAdapter):
         return output
 
     def open_selected_public_room(self, context, candidate: dict) -> None:
+        """Navigate directly to a configured, already-discovered public room URL."""
         href = str(candidate.get("href") or "")
         if not self.is_allowed_public_room_url(href):
             raise PermissionError("Selected link is not an allowed public room URL")
 
-        matches = context.driver.find_elements("css selector", "a[href]")
-        for element in matches:
-            if self._attribute(element, "href") != href:
-                continue
-            try:
-                if not element.is_displayed() or not element.is_enabled():
-                    continue
-                context.driver.execute_script(
-                    "arguments[0].scrollIntoView({block: 'center'});", element
-                )
-                element.click()
-                context.logger.info(
-                    "Opened one operator-selected public room candidate"
-                )
-                return
-            except WebDriverException as exc:
-                context.logger.warning(
-                    "Room-card click failed: %s", type(exc).__name__
-                )
-                break
+        context.logger.info("Navigating to configured public room: %s", href)
+        try:
+            context.driver.get(href)
+        except TimeoutException:
+            context.logger.warning(
+                "Room navigation reached the page-load timeout; checking current URL"
+            )
 
-        raise RuntimeError(
-            "The selected room card is no longer available in the current DOM. "
-            "Refresh the room list and try again."
-        )
+        current_url = context.driver.current_url
+        if current_url.rstrip("/") != href.rstrip("/"):
+            raise RuntimeError(
+                "Public room navigation was not confirmed: "
+                f"expected {href!r}, got {current_url!r}"
+            )
+        context.logger.info("Public room navigation confirmed: %s", current_url)
 
     def inspect_chat_interface(self, context) -> dict:
-        """Inspect chat UI structure only; never read message text or contents."""
+        """Inspect only the public chat panel structure; never read message text."""
         script = r"""
+        const rootSelector = '#chatContainer, #mls_chatconsole, .chat_resizable_wrp';
+        const roots = Array.from(document.querySelectorAll(rootSelector));
         const visible = (el) => {
           const rect = el.getBoundingClientRect();
           const style = getComputedStyle(el);
@@ -309,70 +302,64 @@ class BongaCamsAdapter(PlatformAdapter):
             style.display !== 'none' && style.visibility !== 'hidden' &&
             Number(style.opacity) !== 0;
         };
-        const chatSelector =
-          '[id*="chat" i], [class*="chat" i], [data-testid*="chat" i]';
-        const visibleContainers = Array.from(document.querySelectorAll(chatSelector))
-          .filter(visible)
-          .slice(0, 30)
-          .map((el) => ({
-            tag: el.tagName.toLowerCase(),
-            id: String(el.id || '').slice(0, 100),
-            class_name: String(el.className || '').slice(0, 220),
-            role: el.getAttribute('role') || '',
-            textarea_count: el.querySelectorAll('textarea').length,
-            text_input_count: el.querySelectorAll(
-              'input:not([type="hidden"]):not([type="password"])'
-            ).length,
-            editable_count: el.querySelectorAll(
-              '[contenteditable="true"], [role="textbox"]'
-            ).length,
-            button_count: el.querySelectorAll('button, [role="button"]').length
-          }));
+        const root = roots.find(visible);
+        if (!root) {
+          return {
+            ready_state: document.readyState,
+            chat_root_found: false,
+            visible_chat_container_count: 0,
+            chat_containers: [],
+            visible_chat_composer_count: 0,
+            chat_composers: [],
+            visible_chat_control_count: 0,
+            chat_controls: [],
+            message_node_count: 0
+          };
+        }
 
-        const fields = Array.from(document.querySelectorAll(
+        const containers = roots.filter(visible).slice(0, 10).map((el) => ({
+          tag: el.tagName.toLowerCase(),
+          id: String(el.id || '').slice(0, 100),
+          class_name: String(el.className || '').slice(0, 220),
+          role: el.getAttribute('role') || ''
+        }));
+        const fields = Array.from(root.querySelectorAll(
           'textarea, input:not([type="hidden"]):not([type="password"]), ' +
           '[contenteditable="true"], [role="textbox"]'
         )).filter(visible);
-
-        const composers = fields
-          .filter((el) => el.closest(chatSelector))
-          .slice(0, 30)
-          .map((el) => ({
-            tag: el.tagName.toLowerCase(),
-            type: el.getAttribute('type') || '',
-            role: el.getAttribute('role') || '',
-            id: String(el.id || '').slice(0, 100),
-            class_name: String(el.className || '').slice(0, 220),
-            contenteditable: el.getAttribute('contenteditable') === 'true',
-            placeholder_present: Boolean(el.getAttribute('placeholder')),
-            enabled: !el.disabled
-          }));
-
-        const chatControls = Array.from(document.querySelectorAll(
-          'button[class*="chat" i], a[class*="chat" i], ' +
-          '[role="button"][class*="chat" i], ' +
-          '[aria-label*="chat" i], [data-testid*="chat" i]'
-        )).filter(visible).slice(0, 20).map((el) => ({
+        const composers = fields.map((el) => ({
+          tag: el.tagName.toLowerCase(),
+          type: el.getAttribute('type') || '',
+          role: el.getAttribute('role') || '',
+          id: String(el.id || '').slice(0, 100),
+          class_name: String(el.className || '').slice(0, 220),
+          contenteditable: el.getAttribute('contenteditable') === 'true',
+          placeholder_present: Boolean(el.getAttribute('placeholder')),
+          enabled: !el.disabled
+        }));
+        const controls = Array.from(root.querySelectorAll(
+          'button, a, [role="button"], [aria-label]'
+        )).filter(visible).slice(0, 30).map((el) => ({
           tag: el.tagName.toLowerCase(),
           role: el.getAttribute('role') || '',
           class_name: String(el.className || '').slice(0, 220),
           id: String(el.id || '').slice(0, 100),
           enabled: !el.disabled
         }));
-
         return {
           ready_state: document.readyState,
-          visible_chat_container_count: visibleContainers.length,
-          chat_containers: visibleContainers,
+          chat_root_found: true,
+          visible_chat_container_count: containers.length,
+          chat_containers: containers,
           visible_chat_composer_count: composers.length,
           chat_composers: composers,
-          visible_chat_control_count: chatControls.length,
-          chat_controls: chatControls,
-          message_node_count: document.querySelectorAll(
+          visible_chat_control_count: controls.length,
+          chat_controls: controls,
+          message_node_count: root.querySelectorAll(
             '[class*="message" i], [data-testid*="message" i]'
           ).length
         };
-        """
+        """;
 
         try:
             raw = context.driver.execute_script(script) or {}
@@ -386,17 +373,12 @@ class BongaCamsAdapter(PlatformAdapter):
         return {
             "available": True,
             "ready_state": raw.get("ready_state"),
-            "visible_chat_container_count": int(
-                raw.get("visible_chat_container_count") or 0
-            ),
+            "chat_root_found": bool(raw.get("chat_root_found")),
+            "visible_chat_container_count": int(raw.get("visible_chat_container_count") or 0),
             "chat_containers": raw.get("chat_containers", []),
-            "visible_chat_composer_count": int(
-                raw.get("visible_chat_composer_count") or 0
-            ),
+            "visible_chat_composer_count": int(raw.get("visible_chat_composer_count") or 0),
             "chat_composers": raw.get("chat_composers", []),
-            "visible_chat_control_count": int(
-                raw.get("visible_chat_control_count") or 0
-            ),
+            "visible_chat_control_count": int(raw.get("visible_chat_control_count") or 0),
             "chat_controls": raw.get("chat_controls", []),
             "message_node_count": int(raw.get("message_node_count") or 0),
             "message_contents_read": False,
