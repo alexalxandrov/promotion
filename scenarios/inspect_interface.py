@@ -81,7 +81,7 @@ class InspectInterfaceScenario:
                     candidates = platform.find_public_room_candidates(context)
                     result["public_room_candidates"] = candidates
                     if candidates and not printed_candidates:
-                        print("\\n[PUBLIC ROOM CANDIDATES]")
+                        print("\n[PUBLIC ROOM CANDIDATES]")
                         for item in candidates:
                             print(
                                 f"#{item.get('number', '?'):>2}  "
