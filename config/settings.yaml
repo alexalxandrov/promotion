@@ -8,16 +8,23 @@ runtime:
   browser: chrome
   headless: false
 
-  # Optional overrides. Leave null for automatic detection.
-  # Parrot OS commonly provides /usr/bin/chromium and /usr/bin/chromedriver.
   browser_binary: null
   driver_path: null
+
+  # "none" returns control immediately after navigation starts.
+  # The inspect scenario then waits for the DOM to become stable.
+  page_load_strategy: none
+
+  # Pause so the operator can manually review any public landing-page prompt.
+  # No buttons, age checks, CAPTCHA or forms are automated.
+  manual_review_pause: true
 
   page_load_timeout: 45
   implicit_wait: 0
   explicit_wait: 12
 
 inspection:
-  max_links: 40
-  max_controls: 40
-  save_screenshot: false
+  max_links: 80
+  max_controls: 100
+  dynamic_wait: 25
+  save_screenshot: true
