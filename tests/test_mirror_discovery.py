@@ -1,0 +1,78 @@
+"""Unit tests for mirror discovery and its local registry."""
+from __future__ import annotations
+
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from core.mirror_discovery import MirrorRegistry, _icmp_ping
+
+
+class MirrorRegistryTests(unittest.TestCase):
+    def test_persists_search_provenance_and_ping_history(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            database = Path(temporary) / "mirrors.sqlite3"
+            registry = MirrorRegistry(database)
+
+            registry.record_discovery(
+                domain="bongacams4.com",
+                source_type="search_engine:bing",
+                source_url="https://www.bing.com/search?q=BongaCams",
+                search_query='"BongaCams" mirror domain',
+                official_reference=True,
+            )
+            registry.record_check(
+                "bongacams4.com",
+                {
+                    "status_code": 200,
+                    "latency_ms": 18.2,
+                    "final_url": "https://bongacams4.com/",
+                    "title": "BongaCams",
+                    "error": None,
+                    "icmp_ping_ms": 16.8,
+                    "tcp_connect_ms": None,
+                    "http_response_ms": 92.4,
+                    "latency_source": "icmp_ping",
+                    "ping_state": "reply",
+                },
+                "officially_referenced_brand_match",
+            )
+
+            summary = registry.summary()
+            candidates = registry.candidate_domains()
+
+            self.assertEqual(summary[0]["domain"], "bongacams4.com")
+            self.assertAlmostEqual(summary[0]["icmp_ping_ms"], 16.8)
+            self.assertEqual(summary[0]["latency_source"], "icmp_ping")
+            self.assertEqual(candidates[0]["search_engine_count"], 1)
+
+
+class IcmpPingTests(unittest.TestCase):
+    def test_parses_linux_ping_reply(self) -> None:
+        completed = subprocess.CompletedProcess(
+            args=["ping"],
+            returncode=0,
+            stdout="64 bytes from 192.0.2.1: icmp_seq=1 ttl=55 time=23.4 ms",
+            stderr="",
+        )
+        with (
+            patch("core.mirror_discovery.shutil.which", return_value="/usr/bin/ping"),
+            patch("core.mirror_discovery.subprocess.run", return_value=completed),
+        ):
+            result = _icmp_ping("example.com", 1.5)
+
+        self.assertEqual(result["state"], "reply")
+        self.assertAlmostEqual(result["latency_ms"], 23.4)
+
+    def test_reports_missing_ping_binary(self) -> None:
+        with patch("core.mirror_discovery.shutil.which", return_value=None):
+            result = _icmp_ping("example.com", 1.5)
+
+        self.assertEqual(result["state"], "ping_binary_missing")
+        self.assertIsNone(result["latency_ms"])
+
+
+if __name__ == "__main__":
+    unittest.main()
