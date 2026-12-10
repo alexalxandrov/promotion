@@ -1180,7 +1180,7 @@ class MirrorDiscovery:
         return info, classification
 
     def discover(self, primary_url: str) -> dict[str, Any]:
-        """Search every run, save all leads, ping them, and choose the fastest usable host."""
+        """Reuse saved mirrors and search again only when the pool reaches its low-water mark."""
         self.logger.info(
             "[DISCOVERY] Checking the persistent BongaCams mirror pool over a direct connection "
             "(Tor and HTTP proxies are disabled)"
@@ -1256,7 +1256,7 @@ class MirrorDiscovery:
         }
         discovered.pop(primary_domain, None)
         self.logger.info(
-            "[DISCOVERY] Search completed: %d unique non-primary candidate(s)",
+            "[DISCOVERY] Candidate collection complete: %d unique non-primary candidate(s)",
             len(discovered),
         )
         for domain, item in sorted(discovered.items()):
