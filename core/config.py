@@ -24,6 +24,8 @@ class RuntimeConfig:
     explicit_wait: int
     browser_binary: str | None = None
     driver_path: str | None = None
+    page_load_strategy: str = "none"
+    manual_review_pause: bool = True
 
 
 @dataclass(frozen=True)
@@ -31,6 +33,7 @@ class InspectionConfig:
     max_links: int
     max_controls: int
     save_screenshot: bool
+    dynamic_wait: int = 25
 
 
 @dataclass(frozen=True)
@@ -69,6 +72,12 @@ def load_config() -> AppConfig:
     if runtime["browser"].lower() not in {"chrome", "firefox"}:
         raise ValueError("runtime.browser must be 'chrome' or 'firefox'")
 
+    page_load_strategy = str(runtime.get("page_load_strategy", "none")).lower()
+    if page_load_strategy not in {"normal", "eager", "none"}:
+        raise ValueError(
+            "runtime.page_load_strategy must be 'normal', 'eager' or 'none'"
+        )
+
     platform_name = str(runtime["platform"]).lower()
     if platform_name not in platforms:
         raise ValueError(f"Unknown platform configured: {platform_name}")
@@ -91,11 +100,14 @@ def load_config() -> AppConfig:
             explicit_wait=int(runtime.get("explicit_wait", 12)),
             browser_binary=str(browser_binary) if browser_binary else None,
             driver_path=str(driver_path) if driver_path else None,
+            page_load_strategy=page_load_strategy,
+            manual_review_pause=bool(runtime.get("manual_review_pause", True)),
         ),
         inspection=InspectionConfig(
-            max_links=max(1, int(inspection.get("max_links", 40))),
-            max_controls=max(1, int(inspection.get("max_controls", 40))),
-            save_screenshot=bool(inspection.get("save_screenshot", False)),
+            max_links=max(1, int(inspection.get("max_links", 80))),
+            max_controls=max(1, int(inspection.get("max_controls", 80))),
+            save_screenshot=bool(inspection.get("save_screenshot", True)),
+            dynamic_wait=max(3, int(inspection.get("dynamic_wait", 25))),
         ),
         platforms=platforms,
     )
