@@ -127,6 +127,76 @@ class ChatStructureTests(unittest.TestCase):
         self.assertFalse(chat['message_contents_read'])
         self.assertNotIn('messages', chat)
 
+
+class PublicRoomAccessAndVideoControlTests(unittest.TestCase):
+    def test_detects_visible_unlock_offer(self):
+        adapter = StripchatAdapter()
+        driver = SimpleNamespace(execute_script=Mock(return_value={
+            "unlock_visible": True,
+            "label": "Unlock",
+        }))
+        result = adapter.inspect_room_unlock(SimpleNamespace(driver=driver))
+        self.assertTrue(result["unlock_visible"])
+        self.assertEqual(result["label"], "Unlock")
+
+    def test_does_not_mark_room_locked_without_unlock_offer(self):
+        adapter = StripchatAdapter()
+        driver = SimpleNamespace(execute_script=Mock(return_value={
+            "unlock_visible": False,
+            "label": "",
+        }))
+        result = adapter.inspect_room_unlock(SimpleNamespace(driver=driver))
+        self.assertFalse(result["unlock_visible"])
+
+    def test_clicks_only_reported_explicit_play_or_live_control(self):
+        adapter = StripchatAdapter()
+        driver = SimpleNamespace(execute_script=Mock(return_value={
+            "clicked": True,
+            "label": "Play",
+        }))
+        result = adapter.activate_public_video_control(SimpleNamespace(driver=driver))
+        self.assertTrue(result["clicked"])
+        self.assertEqual(result["label"], "Play")
+        self.assertEqual(result["status"], "clicked")
+
+    def test_reports_missing_player_control_without_click(self):
+        adapter = StripchatAdapter()
+        driver = SimpleNamespace(execute_script=Mock(return_value={
+            "clicked": False,
+            "reason": "play_or_live_control_not_found",
+        }))
+        result = adapter.activate_public_video_control(SimpleNamespace(driver=driver))
+        self.assertFalse(result["clicked"])
+        self.assertEqual(result["status"], "play_or_live_control_not_found")
+
+    def test_candidate_metadata_preserves_unlock_marker(self):
+        adapter = StripchatAdapter()
+        adapter.allowed_hosts = {"stripchat.com"}
+        driver = SimpleNamespace(execute_script=Mock(return_value=[{
+            "href": "https://stripchat.com/sample-room",
+            "label": "sample",
+            "visible": True,
+            "in_navigation": False,
+            "has_media": True,
+            "unlock_present": True,
+            "image_count": 1,
+            "video_count": 0,
+            "width": 320,
+            "height": 240,
+            "card_class": "room-card",
+        }]))
+        context = SimpleNamespace(
+            driver=driver,
+            logger=Mock(),
+            config=SimpleNamespace(
+                inspection=SimpleNamespace(max_room_candidates=20)
+            ),
+        )
+        candidates = adapter.find_public_room_candidates(context)
+        self.assertEqual(len(candidates), 1)
+        self.assertTrue(candidates[0]["unlock_present"])
+
+
 class PublicChatMessageTests(unittest.TestCase):
     class FakeElement:
         def __init__(self, value="", click_action=None):
