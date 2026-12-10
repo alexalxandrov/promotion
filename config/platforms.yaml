@@ -3,3 +3,19 @@ platforms:
     enabled: true
     base_url: https://bongacams.com/
     description: Public landing-page inspection only
+    mirror_discovery:
+      enabled: true
+      database_path: data/mirrors.sqlite3
+      request_timeout: 8
+      max_search_results: 12
+      max_candidates: 40
+      max_probe_candidates: 8
+      search_engines:
+        - duckduckgo
+        - bing
+      search_queries:
+        - '"BongaCams" mirror domain'
+        - '"BongaCams" new domain Russia'
+        - 'site:bongacash.com "BongaCams" domain'
+      official_sources:
+        - https://bongacash.com/news?page=3
