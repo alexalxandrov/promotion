@@ -44,6 +44,18 @@ class InspectInterfaceScenario:
         )
 
     @staticmethod
+    def _room_document_state(context) -> dict:
+        """Return document readiness without reading page or chat text."""
+        raw = context.driver.execute_script(
+            "return {ready_state: document.readyState, "
+            "body_present: Boolean(document.body)};"
+        ) or {}
+        return {
+            "ready_state": str(raw.get("ready_state") or "unknown"),
+            "body_present": bool(raw.get("body_present")),
+        }
+
+    @staticmethod
     def _print_chat_summary(chat: dict) -> None:
         context_available = chat.get("available", False)
         print("\n[CHAT UI INSPECTION]")
@@ -339,6 +351,8 @@ class InspectInterfaceScenario:
                 last_gate_check = 0.0
                 video_control_attempted = False
                 video_control_deadline = 0.0
+                room_ready_at: float | None = None
+                last_document_wait_log = 0.0
                 skip_current_room = False
                 skip_reason = ""
 
@@ -389,6 +403,29 @@ class InspectInterfaceScenario:
                                     break
                                 last_gate_check = now
 
+                            document_state = self._room_document_state(context)
+                            if not (
+                                document_state.get("body_present")
+                                and document_state.get("ready_state") in {"interactive", "complete"}
+                            ):
+                                if now - last_document_wait_log >= 2.0:
+                                    context.logger.info(
+                                        "[ROOM LOAD] Waiting for document readiness: state=%s body=%s",
+                                        document_state.get("ready_state"),
+                                        document_state.get("body_present"),
+                                    )
+                                    last_document_wait_log = now
+                                time.sleep(room_poll_interval)
+                                continue
+
+                            if room_ready_at is None:
+                                room_ready_at = now
+                                context.logger.info(
+                                    "[ROOM LOAD] Room document is ready; allowing %.1f seconds "
+                                    "for player and chat interface rendering",
+                                    float(getattr(inspection, "video_probe_after_seconds", 5.0)),
+                                )
+
                             access = platform.inspect_room_unlock(context)
                             if access.get("unlock_visible"):
                                 skip_current_room = True
@@ -403,7 +440,7 @@ class InspectInterfaceScenario:
                             video = platform.inspect_video_player(context)
                             now = time.monotonic()
                             if not video.get("playable_video_found"):
-                                elapsed_in_room = now - (room_started or now)
+                                elapsed_in_room = now - (room_ready_at or now)
                                 if (
                                     not video_control_attempted
                                     and elapsed_in_room >= float(
@@ -424,7 +461,8 @@ class InspectInterfaceScenario:
                                         skip_current_room = True
                                         skip_reason = "video_missing_no_play_live_control"
                                         context.logger.info(
-                                            "[ROOM FILTER] No video and no explicit Play/Live control (%s); skipping room",
+                                            "[ROOM FILTER] No video or explicit Play/Live control %.1fs after document readiness (%s); skipping room",
+                                            elapsed_in_room,
                                             control.get("status") or "not_found",
                                         )
                                         break
