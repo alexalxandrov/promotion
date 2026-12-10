@@ -41,6 +41,15 @@ class BrowserManager:
             options.add_argument("--headless=new")
         options.add_argument("--window-size=1440,1000")
         options.add_argument("--no-proxy-server")
+        options.add_argument("--lang=en-US")
+        options.add_experimental_option(
+            "prefs",
+            {
+                "intl.accept_languages": "en-US,en",
+                "translate": {"enabled": False},
+            },
+        )
+        self.logger.info("[BROWSER] Preferred interface language: English (en-US)")
 
         browser_binary = self.config.browser_binary or self._find_chromium_binary()
         if browser_binary:
@@ -85,6 +94,8 @@ class BrowserManager:
             options = FirefoxOptions()
             options.page_load_strategy = self.config.page_load_strategy
             options.set_preference("network.proxy.type", 0)
+            options.set_preference("intl.accept_languages", "en-US,en")
+            options.set_preference("general.useragent.locale", "en-US")
             if self.config.headless:
                 options.add_argument("-headless")
             driver = webdriver.Firefox(options=options)
@@ -93,7 +104,7 @@ class BrowserManager:
         driver.implicitly_wait(self.config.implicit_wait)
         self.driver = driver
         self.logger.info(
-            "Browser started: %s (page_load_strategy=%s)",
+            "[BROWSER] Started: %s (page_load_strategy=%s, locale=en-US)",
             self.config.browser,
             self.config.page_load_strategy,
         )
