@@ -70,7 +70,7 @@ class SecurityVerificationDetectionTests(unittest.TestCase):
     def setUp(self) -> None:
         self.adapter = BongaCamsAdapter()
 
-    def test_detects_english_security_verification_pages(self) -> None:
+    def test_detects_any_english_security_keyword(self) -> None:
         self.assertTrue(
             self.adapter.is_security_verification_text(
                 "Performing security verification. Please wait."
@@ -78,19 +78,24 @@ class SecurityVerificationDetectionTests(unittest.TestCase):
         )
         self.assertTrue(
             self.adapter.is_security_verification_text(
+                "The site's SECURITY section is currently unavailable."
+            )
+        )
+        self.assertFalse(
+            self.adapter.is_security_verification_text(
                 "Checking your browser before accessing the site"
             )
         )
 
-    def test_detects_russian_security_verification_pages(self) -> None:
-        self.assertTrue(
+    def test_russian_page_triggers_only_when_security_word_is_present(self) -> None:
+        self.assertFalse(
             self.adapter.is_security_verification_text(
                 "Выполняется проверка безопасности"
             )
         )
         self.assertTrue(
             self.adapter.is_security_verification_text(
-                "Проверяем ваш браузер"
+                "Проверяем ваш браузер. Security check."
             )
         )
 
