@@ -515,7 +515,14 @@ class MirrorRegistry:
             age_days = (datetime.now(timezone.utc) - checked_at).total_seconds() / 86400
         except (TypeError, ValueError):
             return False, None, None
-        if age_days > max(0, float(max_age_days)):
+        # Failed lookups are retried after one hour; successful country results
+        # are reused for the configured cache lifetime (default 30 days).
+        max_cached_days = (
+            min(float(max_age_days), 1.0 / 24.0)
+            if row["error"]
+            else max(0, float(max_age_days))
+        )
+        if age_days > max_cached_days:
             return False, None, None
         return True, row["country_code"], row["error"]
 
@@ -787,6 +794,10 @@ class MirrorDiscovery:
         self.geoip_cache_days = max(
             1.0, float(self.settings.get("geoip_cache_days", 30))
         )
+
+    def should_search_for_mirrors(self) -> bool:
+        """Search only when the persistent pool has reached its low-water mark."""
+        return self.registry.mirror_count() <= self.min_mirrors
 
     @staticmethod
     def _search_url(engine: str, query: str) -> str | None:
@@ -1167,7 +1178,7 @@ class MirrorDiscovery:
             raise ValueError("Primary BongaCams URL has an invalid hostname")
 
         saved_pool_before_search = self.registry.mirror_count()
-        search_required = saved_pool_before_search <= self.min_mirrors
+        search_required = self.should_search_for_mirrors()
         discovered: dict[str, dict[str, Any]] = {}
         official_refs: list[tuple[str, str]] = []
         queries = self.settings.get("search_queries", DEFAULT_SEARCH_QUERIES)
