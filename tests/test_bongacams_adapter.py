@@ -111,7 +111,7 @@ class SecurityVerificationDetectionTests(unittest.TestCase):
             )
         )
 
-    def test_first_security_detection_immediately_rotates_mirror(self) -> None:
+    def test_first_security_detection_pauses_without_rotating_mirror(self) -> None:
         self.adapter._security_page_text = Mock(return_value="footer: security policy")
         self.adapter._switch_to_next_mirror = Mock(return_value=True)
         self.adapter._click_security_back = Mock(return_value=True)
@@ -121,7 +121,7 @@ class SecurityVerificationDetectionTests(unittest.TestCase):
         )
 
         self.assertTrue(self.adapter.handle_security_verification(context))
-        self.adapter._switch_to_next_mirror.assert_called_once_with(context)
+        self.adapter._switch_to_next_mirror.assert_not_called()
         self.adapter._click_security_back.assert_not_called()
 
     def test_same_security_page_does_not_rotate_repeatedly(self) -> None:
@@ -131,9 +131,9 @@ class SecurityVerificationDetectionTests(unittest.TestCase):
             driver=SimpleNamespace(current_url="https://mirror-a.example/"),
             logger=Mock(),
         )
-        self.adapter.handle_security_verification(context)
-        self.adapter.handle_security_verification(context)
-        self.adapter._switch_to_next_mirror.assert_called_once_with(context)
+        self.assertTrue(self.adapter.handle_security_verification(context))
+        self.assertTrue(self.adapter.handle_security_verification(context))
+        self.adapter._switch_to_next_mirror.assert_not_called()
 
 
 if __name__ == "__main__":
