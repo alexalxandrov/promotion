@@ -54,6 +54,7 @@ DIRECTORY_MARKERS = (
     "зеркал", "mirror list", "mirror directory", "available mirrors",
     "каталог зеркал", "список зеркал",
 )
+UKRAINIAN_TLDS = (".ua", ".xn--j1amh")  # .ua and .укр
 
 
 def utc_now() -> str:
@@ -75,8 +76,15 @@ def _normalize_domain(value: str) -> str | None:
     return value
 
 
+def _is_ukrainian_domain(domain: str) -> bool:
+    normalized = (domain or "").strip().lower().rstrip(".")
+    return any(normalized.endswith(suffix) for suffix in UKRAINIAN_TLDS)
+
+
 def _is_bongacams_candidate(domain: str) -> bool:
     domain = domain.lower()
+    if _is_ukrainian_domain(domain):
+        return False
     if domain == "bongacams.com" or domain.endswith(".bongacams.com"):
         return False
     if domain == "bongacash.com" or domain.endswith(".bongacash.com"):
@@ -420,6 +428,9 @@ class MirrorRegistry:
                             f"ALTER TABLE {table} ADD COLUMN {column} {definition}"
                         )
 
+        self.remove_ukrainian_domains()
+        self.prune_to_limit(20)
+
     @contextmanager
     def _connect(self):
         connection = sqlite3.connect(self.database_path, timeout=15)
@@ -433,14 +444,99 @@ class MirrorRegistry:
         finally:
             connection.close()
 
+    def mirror_count(self) -> int:
+        """Count saved mirror candidates, excluding the configured primary host."""
+        with self._connect() as connection:
+            row = connection.execute(
+                """
+                SELECT COUNT(*) FROM mirrors m
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM mirror_sources s
+                    WHERE s.domain=m.domain AND s.source_type='configured_primary'
+                )
+                """
+            ).fetchone()
+        return int(row[0])
+
+    def _delete_domain(self, connection, domain: str) -> None:
+        connection.execute("DELETE FROM mirror_checks WHERE domain=?", (domain,))
+        connection.execute("DELETE FROM mirror_sources WHERE domain=?", (domain,))
+        connection.execute("DELETE FROM mirrors WHERE domain=?", (domain,))
+
+    def remove_ukrainian_domains(self) -> list[str]:
+        """Remove legacy Ukrainian mirror entries from all local registry tables."""
+        with self._connect() as connection:
+            rows = connection.execute("SELECT domain FROM mirrors").fetchall()
+            removed = [row["domain"] for row in rows if _is_ukrainian_domain(row["domain"])]
+            for domain in removed:
+                self._delete_domain(connection, domain)
+        return removed
+
+    def prune_to_limit(self, limit: int = 20) -> list[str]:
+        """Keep no more than the specified number of non-primary mirror entries."""
+        limit = max(1, int(limit))
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT m.domain FROM mirrors m
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM mirror_sources s
+                    WHERE s.domain=m.domain AND s.source_type='configured_primary'
+                )
+                ORDER BY m.official_reference ASC, m.last_seen ASC, m.domain ASC
+                """
+            ).fetchall()
+            excess = max(0, len(rows) - limit)
+            removed = [row["domain"] for row in rows[:excess]]
+            for domain in removed:
+                self._delete_domain(connection, domain)
+        return removed
+
+    def remove_unhealthy_to_floor(
+        self, domains: list[str], minimum_count: int = 10
+    ) -> tuple[list[str], int]:
+        """Remove the worst unhealthy mirrors, but never shrink the pool below its floor."""
+        minimum_count = max(0, int(minimum_count))
+        removed: list[str] = []
+        with self._connect() as connection:
+            row = connection.execute(
+                """
+                SELECT COUNT(*) FROM mirrors m
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM mirror_sources s
+                    WHERE s.domain=m.domain AND s.source_type='configured_primary'
+                )
+                """
+            ).fetchone()
+            count = int(row[0])
+            for domain in domains:
+                if count <= minimum_count:
+                    break
+                primary = connection.execute(
+                    "SELECT 1 FROM mirror_sources WHERE domain=? AND source_type='configured_primary'",
+                    (domain,),
+                ).fetchone()
+                if primary:
+                    continue
+                exists = connection.execute(
+                    "SELECT 1 FROM mirrors WHERE domain=?", (domain,)
+                ).fetchone()
+                if not exists:
+                    continue
+                self._delete_domain(connection, domain)
+                removed.append(domain)
+                count -= 1
+        return removed, count
+
     def record_discovery(
-        self,
         domain: str,
         source_type: str,
         source_url: str,
         search_query: str = "",
         official_reference: bool = False,
     ) -> None:
+        if _is_ukrainian_domain(domain):
+            return
         now = utc_now()
         with self._connect() as connection:
             connection.execute(
@@ -475,6 +571,7 @@ class MirrorRegistry:
                 """,
                 (domain, source_type, source_url, search_query, now, now),
             )
+        self.prune_to_limit(20)
 
     def record_check(self, domain: str, info: dict[str, Any], classification: str) -> None:
         now = utc_now()
@@ -525,6 +622,10 @@ class MirrorRegistry:
                           AND source_type LIKE 'search_engine:%') AS search_engine_count,
                        latency_ms, icmp_ping_ms, latency_source
                 FROM mirrors
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM mirror_sources s
+                    WHERE s.domain=mirrors.domain AND s.source_type='configured_primary'
+                )
                 ORDER BY last_seen DESC
                 LIMIT ?
                 """,
@@ -577,9 +678,17 @@ class MirrorDiscovery:
         self.max_search_results = max(
             1, int(self.settings.get("max_search_results", 12))
         )
-        self.max_candidates = max(1, int(self.settings.get("max_candidates", 40)))
-        self.max_probe_candidates = max(
-            1, int(self.settings.get("max_probe_candidates", 24))
+        self.max_mirrors = min(20, max(1, int(self.settings.get("max_mirrors", 20))))
+        self.min_mirrors = min(
+            self.max_mirrors,
+            max(0, int(self.settings.get("min_mirrors", 10))),
+        )
+        self.max_candidates = min(
+            self.max_mirrors, max(1, int(self.settings.get("max_candidates", 20)))
+        )
+        self.max_probe_candidates = min(
+            self.max_mirrors,
+            max(1, int(self.settings.get("max_probe_candidates", self.max_mirrors))),
         )
         self.max_latency_ms = max(
             100, float(self.settings.get("max_latency_ms", 1500))
@@ -654,7 +763,10 @@ class MirrorDiscovery:
             if parsed_target.scheme not in {"http", "https"}:
                 continue
             host = _normalize_domain(parsed_target.hostname or "")
-            if not host or host in search_hosts or host.endswith(".bongacash.com"):
+            if (
+                not host or _is_ukrainian_domain(host)
+                or host in search_hosts or host.endswith(".bongacash.com")
+            ):
                 continue
 
             label_lower = " ".join((label or "").lower().split())
@@ -945,6 +1057,10 @@ class MirrorDiscovery:
                         "query": query,
                     })
 
+        discovered = {
+            domain: item for domain, item in discovered.items()
+            if not _is_ukrainian_domain(domain)
+        }
         discovered.pop(primary_domain, None)
         self.logger.info(
             "[DISCOVERY] Search completed: %d unique non-primary candidate(s)",
@@ -990,7 +1106,12 @@ class MirrorDiscovery:
                     search_query=source["query"],
                     official_reference=item["official_reference"],
                 )
-
+        removed_for_capacity = self.registry.prune_to_limit(self.max_mirrors)
+        if removed_for_capacity:
+            self.logger.info(
+                "[REGISTRY] Capacity=%d; evicted oldest mirror(s): %s",
+                self.max_mirrors, ", ".join(removed_for_capacity),
+            )
         self.logger.info(
             "[PING] Checking configured primary domain first: %s", primary_domain
         )
@@ -1020,6 +1141,12 @@ class MirrorDiscovery:
                 "source_engines": sorted(engines_for_domain),
             })
 
+        registered_domains = {
+            item["domain"] for item in self.registry.candidate_domains(self.max_mirrors)
+        }
+        current_targets = [
+            item for item in current_targets if item["domain"] in registered_domains
+        ]
         current_domains = {item["domain"] for item in current_targets}
         history_targets = [
             {
@@ -1036,7 +1163,7 @@ class MirrorDiscovery:
         # Fresh search results are always probed before older stored candidates.
         probe_targets = (
             current_targets + history_targets
-        )[: self.max_probe_candidates]
+        )[: min(self.max_probe_candidates, self.max_mirrors)]
 
         def usable(info: dict[str, Any]) -> bool:
             return bool(
@@ -1094,6 +1221,45 @@ class MirrorDiscovery:
                     classification = "unavailable"
                 self.registry.record_check(domain, info, classification)
                 probe_results.append((domain, info, classification, usable(info)))
+
+        bad_mirrors = [
+            (domain, info)
+            for domain, info, classification, is_usable in probe_results
+            if domain != primary_domain and (
+                not is_usable
+                or info.get("latency_ms") is None
+                or float(info.get("latency_ms") or 0) > self.max_latency_ms
+            )
+        ]
+        bad_mirrors.sort(
+            key=lambda item: (
+                item[1].get("latency_ms") is None,
+                -float(item[1].get("latency_ms") or 0),
+            ),
+            reverse=True,
+        )
+        removed_unhealthy, pool_count = self.registry.remove_unhealthy_to_floor(
+            [domain for domain, _ in bad_mirrors],
+            self.min_mirrors,
+        )
+        if removed_unhealthy:
+            self.logger.warning(
+                "[REGISTRY] Removed %d unhealthy/slow mirror(s); pool=%d/%d: %s",
+                len(removed_unhealthy), pool_count, self.max_mirrors,
+                ", ".join(removed_unhealthy),
+            )
+        else:
+            self.logger.info(
+                "[REGISTRY] Mirror pool health pass complete: %d/%d saved "
+                "(minimum floor=%d); fresh search runs on every startup",
+                pool_count, self.max_mirrors, self.min_mirrors,
+            )
+        if pool_count <= self.min_mirrors:
+            self.logger.info(
+                "[REGISTRY] Pool reached %d mirrors; the next discovery cycle "
+                "will search and refill toward %d",
+                self.min_mirrors, self.max_mirrors,
+            )
 
         latency_sorted = sorted(
             (item for item in probe_results if item[3]),
@@ -1194,6 +1360,19 @@ class MirrorDiscovery:
             "latency_threshold_ms": self.max_latency_ms,
             "ping_timeout_seconds": self.ping_timeout_seconds,
             "latency_report": latency_report,
+            "ranked_candidate_urls": [
+                {
+                    "domain": domain,
+                    "url": "https://" + domain + "/",
+                    "latency_ms": info.get("latency_ms"),
+                    "latency_source": info.get("latency_source"),
+                }
+                for domain, info, _, _ in latency_sorted
+            ],
+            "mirror_pool_count": self.registry.mirror_count(),
+            "mirror_pool_minimum": self.min_mirrors,
+            "mirror_pool_maximum": self.max_mirrors,
+            "removed_unhealthy_mirrors": removed_unhealthy,
             "selected_url": selected_url,
             "selected_domain": selected_domain,
             "selected_latency_ms": selected_info.get("latency_ms"),
