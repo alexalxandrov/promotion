@@ -6,15 +6,15 @@ platforms:
     mirror_discovery:
       enabled: true
       database_path: data/mirrors.sqlite3
-      request_timeout: 8
+      request_timeout: 60
       max_search_results: 12
       max_mirrors: 20
       min_mirrors: 10
       max_candidates: 20
       max_probe_candidates: 20
       max_latency_ms: 1500
-      ping_timeout_seconds: 1.5
-      geoip_timeout_seconds: 4
+      ping_timeout_seconds: 60
+      geoip_timeout_seconds: 60
       geoip_cache_days: 30
       search_engines:
         - duckduckgo
