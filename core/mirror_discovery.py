@@ -1,8 +1,8 @@
-"""Discover BongaCams mirror candidates and keep a local history.
+"""Discover current BongaCams mirror candidates, measure HTTPS latency, and persist history.
 
-Search-engine results are treated as unverified leads. Automatic browser fallback is
-limited to HTTPS domains explicitly referenced by the BongaCash affiliate site and
-whose fetched page contains BongaCams branding.
+Search-engine results are actively probed. Automatic selection requires an HTTPS
+response, BongaCams branding, no mirror-directory markers, and acceptable latency.
+Branding is only a heuristic and does not prove domain ownership.
 """
 from __future__ import annotations
 
@@ -410,7 +410,7 @@ class MirrorRegistry:
 
 
 class MirrorDiscovery:
-    """Search for changing mirror domains and safely select an official-source lead."""
+    """Search every run and select the lowest-latency eligible branded candidate."""
 
     def __init__(self, settings: dict[str, Any] | None, logger) -> None:
         self.settings = settings or {}
@@ -743,8 +743,7 @@ class MirrorDiscovery:
         )
         if discovered:
             self.logger.info(
-                "Mirror candidates (unverified search results are stored but never "
-                "opened automatically): %s",
+                "Mirror candidates discovered in current search results: %s",
                 ", ".join(
                     f"{domain}[{'+'.join(sorted({s['source_type'] for s in item['sources']}))}]"
                     for domain, item in list(discovered.items())[: self.max_candidates]
