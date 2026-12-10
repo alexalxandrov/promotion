@@ -16,12 +16,13 @@ runtime:
   explicit_wait: 12
 
 inspection:
-  max_links: 80
-  max_controls: 100
+  max_links: 120
+  max_controls: 150
   dynamic_wait: 25
   save_screenshot: true
+  max_room_candidates: 60
+  allow_single_room_open: true
 
 diagnostics:
   enabled: true
-  publish_safe_report: false
   retain_local_runs: 5

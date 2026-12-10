@@ -1,15 +1,22 @@
-"""BongaCams adapter limited to public-page inspection."""
+"""BongaCams public-page and chat-UI inspection adapter."""
 from __future__ import annotations
 
 from urllib.parse import urlparse
 
-from selenium.common.exceptions import TimeoutException
+from selenium.common.exceptions import TimeoutException, WebDriverException
 
 from platforms.base import PlatformAdapter
 
 
 class BongaCamsAdapter(PlatformAdapter):
     name = "bongacams"
+
+    BLOCKED_PATH_SEGMENTS = {
+        "login", "members", "join", "signup", "sign-up", "register",
+        "private", "premium", "paid", "payment", "checkout", "purchase",
+        "token", "contest", "support", "help", "terms", "privacy",
+        "all-models", "models", "categories", "tags", "search",
+    }
 
     def __init__(self) -> None:
         self.base_url = ""
@@ -39,6 +46,24 @@ class BongaCamsAdapter(PlatformAdapter):
         except Exception:
             return ""
 
+    @classmethod
+    def is_allowed_public_room_url(cls, href: str) -> bool:
+        try:
+            parsed = urlparse(href)
+            host = (parsed.hostname or "").lower()
+            if parsed.scheme != "https":
+                return False
+            if host != "bongacams.com" and not host.endswith(".bongacams.com"):
+                return False
+            segments = [part.lower() for part in parsed.path.split("/") if part]
+            if not segments:
+                return False
+            if any(part in cls.BLOCKED_PATH_SEGMENTS for part in segments):
+                return False
+            return True
+        except Exception:
+            return False
+
     @staticmethod
     def _action_metadata(element) -> dict:
         tag = (element.tag_name or "").lower()
@@ -53,52 +78,34 @@ class BongaCamsAdapter(PlatformAdapter):
         lowered = f"{label} {title}".lower()
 
         protected_terms = (
-            "captcha",
-            "recaptcha",
-            "turnstile",
-            "verify your age",
-            "age verification",
-            "date of birth",
-            "over 18",
-            "18+",
+            "captcha", "recaptcha", "turnstile", "verify your age",
+            "age verification", "date of birth", "over 18", "18+",
             "adult content",
         )
         ambiguous_continue = label.lower().strip() in {
-            "continue",
-            "continue to site",
-            "enter",
-            "enter site",
+            "continue", "continue to site", "enter", "enter site",
         }
 
         if any(term in lowered for term in protected_terms):
-            action_type = "protected_gate"
-            handling = "manual_only"
+            action_type, handling = "protected_gate", "manual_only"
         elif ambiguous_continue:
-            action_type = "ambiguous_continue"
-            handling = "manual_review"
+            action_type, handling = "ambiguous_continue", "manual_review"
         elif href or tag == "a" or role == "link":
-            action_type = "navigation"
-            handling = "inspect_only"
+            action_type, handling = "navigation", "inspect_only"
         elif tag == "select":
-            action_type = "select_option"
-            handling = "inspect_only"
+            action_type, handling = "select_option", "inspect_only"
         elif tag == "textarea" or (
             tag == "input" and kind not in {"button", "submit"}
         ):
-            action_type = "text_or_form_input"
-            handling = "inspect_only"
+            action_type, handling = "text_or_form_input", "inspect_only"
         elif kind == "submit":
-            action_type = "form_submit"
-            handling = "inspect_only"
+            action_type, handling = "form_submit", "inspect_only"
         elif tag == "button" or role == "button" or kind in {"button", "reset"}:
-            action_type = "button"
-            handling = "inspect_only"
+            action_type, handling = "button", "inspect_only"
         elif element.get_attribute("onclick"):
-            action_type = "javascript_click_target"
-            handling = "inspect_only"
+            action_type, handling = "javascript_click_target", "inspect_only"
         else:
-            action_type = "interactive_candidate"
-            handling = "inspect_only"
+            action_type, handling = "interactive_candidate", "inspect_only"
 
         try:
             visible = bool(element.is_displayed())
@@ -139,13 +146,11 @@ class BongaCamsAdapter(PlatformAdapter):
             try:
                 href = self._attribute(element, "href")
                 label = (element.text or "").strip()
-                links.append(
-                    {
-                        "text": label[:180],
-                        "href": href[:500],
-                        "visible": bool(element.is_displayed()),
-                    }
-                )
+                links.append({
+                    "text": label[:180],
+                    "href": href[:500],
+                    "visible": bool(element.is_displayed()),
+                })
             except Exception as exc:
                 context.logger.debug("Skipping stale link element: %s", exc)
 
@@ -175,8 +180,224 @@ class BongaCamsAdapter(PlatformAdapter):
                 if item["handling"] in {"manual_only", "manual_review"}
             ],
             "note": (
-                "Read-only DOM inspection. The program does not click controls, "
-                "submit forms, pass age checks, solve CAPTCHA, enter private areas "
-                "or send messages. Review listed actions manually."
+                "The scenario may open one operator-selected public room card. "
+                "It does not read chat messages, send messages, open private sessions, "
+                "make purchases, or bypass age/CAPTCHA/authentication gates."
             ),
+        }
+
+    def find_public_room_candidates(self, context) -> list[dict]:
+        """Find visible same-site anchors that look like media-backed room cards."""
+        script = r"""
+        const isVisible = (el) => {
+          const rect = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          return rect.width >= 110 && rect.height >= 90 &&
+            style.display !== 'none' && style.visibility !== 'hidden' &&
+            Number(style.opacity) !== 0;
+        };
+
+        return Array.from(document.querySelectorAll('a[href]')).map((a) => {
+          let card = a;
+          let node = a;
+          let hasMedia = false;
+          for (let depth = 0; node && depth < 5; depth += 1) {
+            if (node.querySelector('img, video, picture, [style*="background-image"]')) {
+              card = node;
+              hasMedia = true;
+              break;
+            }
+            node = node.parentElement;
+          }
+
+          const rect = card.getBoundingClientRect();
+          const label = (
+            a.getAttribute('aria-label') ||
+            a.getAttribute('title') ||
+            (a.innerText || '').replace(/\s+/g, ' ').trim()
+          ).slice(0, 100);
+
+          return {
+            href: a.href,
+            label: label,
+            visible: hasMedia && isVisible(card) && isVisible(a),
+            in_navigation: Boolean(a.closest('header, nav, footer, [role="navigation"]')),
+            has_media: hasMedia,
+            image_count: card.querySelectorAll('img, picture').length,
+            video_count: card.querySelectorAll('video').length,
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            card_class: String(card.className || '').slice(0, 240)
+          };
+        });
+        """
+
+        try:
+            raw_candidates = context.driver.execute_script(script) or []
+        except WebDriverException as exc:
+            context.logger.warning(
+                "Could not enumerate media-backed links: %s", type(exc).__name__
+            )
+            return []
+
+        output = []
+        seen = set()
+        limit = context.config.inspection.max_room_candidates
+        for item in raw_candidates:
+            href = str(item.get("href") or "")
+            if not item.get("visible") or item.get("in_navigation"):
+                continue
+            if not item.get("has_media") or not self.is_allowed_public_room_url(href):
+                continue
+            if href in seen:
+                continue
+            seen.add(href)
+            output.append({
+                "number": len(output) + 1,
+                "label": str(item.get("label") or "Unnamed public room candidate")[:100],
+                "href": href,
+                "image_count": int(item.get("image_count") or 0),
+                "video_count": int(item.get("video_count") or 0),
+                "width": int(item.get("width") or 0),
+                "height": int(item.get("height") or 0),
+                "card_class": str(item.get("card_class") or "")[:240],
+            })
+            if len(output) >= limit:
+                break
+
+        context.logger.info("Detected %d visible public room candidates", len(output))
+        return output
+
+    def open_selected_public_room(self, context, candidate: dict) -> None:
+        href = str(candidate.get("href") or "")
+        if not self.is_allowed_public_room_url(href):
+            raise PermissionError("Selected link is not an allowed public room URL")
+
+        matches = context.driver.find_elements("css selector", "a[href]")
+        for element in matches:
+            if self._attribute(element, "href") != href:
+                continue
+            try:
+                if not element.is_displayed() or not element.is_enabled():
+                    continue
+                context.driver.execute_script(
+                    "arguments[0].scrollIntoView({block: 'center'});", element
+                )
+                element.click()
+                context.logger.info(
+                    "Opened one operator-selected public room candidate"
+                )
+                return
+            except WebDriverException as exc:
+                context.logger.warning(
+                    "Room-card click failed: %s", type(exc).__name__
+                )
+                break
+
+        raise RuntimeError(
+            "The selected room card is no longer available in the current DOM. "
+            "Refresh the room list and try again."
+        )
+
+    def inspect_chat_interface(self, context) -> dict:
+        """Inspect chat UI structure only; never read message text or contents."""
+        script = r"""
+        const visible = (el) => {
+          const rect = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          return rect.width > 0 && rect.height > 0 &&
+            style.display !== 'none' && style.visibility !== 'hidden' &&
+            Number(style.opacity) !== 0;
+        };
+        const chatSelector =
+          '[id*="chat" i], [class*="chat" i], [data-testid*="chat" i]';
+        const visibleContainers = Array.from(document.querySelectorAll(chatSelector))
+          .filter(visible)
+          .slice(0, 30)
+          .map((el) => ({
+            tag: el.tagName.toLowerCase(),
+            id: String(el.id || '').slice(0, 100),
+            class_name: String(el.className || '').slice(0, 220),
+            role: el.getAttribute('role') || '',
+            textarea_count: el.querySelectorAll('textarea').length,
+            text_input_count: el.querySelectorAll(
+              'input:not([type="hidden"]):not([type="password"])'
+            ).length,
+            editable_count: el.querySelectorAll(
+              '[contenteditable="true"], [role="textbox"]'
+            ).length,
+            button_count: el.querySelectorAll('button, [role="button"]').length
+          }));
+
+        const fields = Array.from(document.querySelectorAll(
+          'textarea, input:not([type="hidden"]):not([type="password"]), ' +
+          '[contenteditable="true"], [role="textbox"]'
+        )).filter(visible);
+
+        const composers = fields
+          .filter((el) => el.closest(chatSelector))
+          .slice(0, 30)
+          .map((el) => ({
+            tag: el.tagName.toLowerCase(),
+            type: el.getAttribute('type') || '',
+            role: el.getAttribute('role') || '',
+            id: String(el.id || '').slice(0, 100),
+            class_name: String(el.className || '').slice(0, 220),
+            contenteditable: el.getAttribute('contenteditable') === 'true',
+            placeholder_present: Boolean(el.getAttribute('placeholder')),
+            enabled: !el.disabled
+          }));
+
+        const chatControls = Array.from(document.querySelectorAll(
+          'button[class*="chat" i], a[class*="chat" i], ' +
+          '[role="button"][class*="chat" i], ' +
+          '[aria-label*="chat" i], [data-testid*="chat" i]'
+        )).filter(visible).slice(0, 20).map((el) => ({
+          tag: el.tagName.toLowerCase(),
+          role: el.getAttribute('role') || '',
+          class_name: String(el.className || '').slice(0, 220),
+          id: String(el.id || '').slice(0, 100),
+          enabled: !el.disabled
+        }));
+
+        return {
+          ready_state: document.readyState,
+          visible_chat_container_count: visibleContainers.length,
+          chat_containers: visibleContainers,
+          visible_chat_composer_count: composers.length,
+          chat_composers: composers,
+          visible_chat_control_count: chatControls.length,
+          chat_controls: chatControls,
+          message_node_count: document.querySelectorAll(
+            '[class*="message" i], [data-testid*="message" i]'
+          ).length
+        };
+        """
+
+        try:
+            raw = context.driver.execute_script(script) or {}
+        except WebDriverException as exc:
+            return {
+                "available": False,
+                "error_type": type(exc).__name__,
+                "note": "Chat UI structure could not be inspected.",
+            }
+
+        return {
+            "available": True,
+            "ready_state": raw.get("ready_state"),
+            "visible_chat_container_count": int(
+                raw.get("visible_chat_container_count") or 0
+            ),
+            "chat_containers": raw.get("chat_containers", []),
+            "visible_chat_composer_count": int(
+                raw.get("visible_chat_composer_count") or 0
+            ),
+            "chat_composers": raw.get("chat_composers", []),
+            "visible_chat_control_count": int(
+                raw.get("visible_chat_control_count") or 0
+            ),
+            "chat_controls": raw.get("chat_controls", []),
+            "message_node_count": int(raw.get("message_node_count") or 0),
+            "message_contents_read": False,
         }

@@ -1,4 +1,4 @@
-"""Inspect a dynamic public page without waiting for every network request."""
+"""Inspect public room cards and one operator-selected room."""
 from __future__ import annotations
 
 import json
@@ -77,12 +77,18 @@ class InspectInterfaceScenario:
         )
 
     @staticmethod
-    def _print_action_candidates(context, result: dict) -> None:
+    def _manual_pause(message: str) -> bool:
+        print("\n" + message)
+        try:
+            input("> ")
+            return True
+        except EOFError:
+            print("Interactive terminal input is unavailable; skipping this step.")
+            return False
+
+    @staticmethod
+    def _print_action_candidates(result: dict) -> None:
         candidates = result.get("visible_action_candidates", [])
-        context.logger.info(
-            "Visible action candidates before manual review: %d",
-            len(candidates),
-        )
         print("\n[VISIBLE ACTION CANDIDATES]")
         if not candidates:
             print("No visible buttons or clickable elements detected in the current DOM.")
@@ -94,7 +100,6 @@ class InspectInterfaceScenario:
                 or item.get("text")
                 or item.get("value")
                 or item.get("title")
-                or item.get("href")
                 or item.get("tag")
             )
             print(
@@ -104,41 +109,111 @@ class InspectInterfaceScenario:
             )
 
     @staticmethod
-    def _manual_checkpoint(context) -> None:
-        if not context.config.runtime.manual_review_pause:
+    def _choose_room(context, platform, candidates: list[dict]) -> dict | None:
+        if not context.config.inspection.allow_single_room_open:
+            print("\n[ROOM SELECTION] Disabled in config.")
+            return None
+
+        print("\n[PUBLIC ROOM CANDIDATES]")
+        if not candidates:
+            print("No media-backed public room links were detected.")
+            manual = InspectInterfaceScenario._manual_pause(
+                "Открой одну обычную публичную комнату вручную в Chromium. "
+                "Не переходи в private/paid-разделы и не проходи проверки доступа. "
+                "Затем нажми Enter — программа найдёт элементы публичного чата."
+            )
+            return {"manual_navigation": True} if manual else None
+
+        for item in candidates:
+            label = item.get("label") or "Unnamed public room candidate"
+            print(
+                f"{item['number']:02d}. {label[:80]} "
+                f"| media={item['image_count'] + item['video_count']} "
+                f"| {item['width']}x{item['height']} "
+                f"| {item['href']}"
+            )
+
+        print(
+            "\nВыбери номер одной публичной комнаты. "
+            "M — открыть комнату вручную; Enter — пропустить."
+        )
+        try:
+            answer = input("> ").strip()
+        except EOFError:
+            return None
+
+        if not answer:
+            return None
+        if answer.lower() == "m":
+            manual = InspectInterfaceScenario._manual_pause(
+                "Открой одну публичную комнату вручную в Chromium. "
+                "Не проходи возрастные/CAPTCHA/login/paid-проверки. "
+                "После открытия нажми Enter."
+            )
+            return {"manual_navigation": True} if manual else None
+        if not answer.isdigit():
+            print("Invalid selection; skipping room navigation.")
+            return None
+
+        selected_index = int(answer)
+        if selected_index < 1 or selected_index > len(candidates):
+            print("Selection is outside the available room list.")
+            return None
+
+        selected = candidates[selected_index - 1]
+        platform.open_selected_public_room(context, selected)
+        return selected
+
+    @staticmethod
+    def _print_chat_summary(chat: dict) -> None:
+        print("\n[CHAT UI INSPECTION]")
+        if not chat.get("available"):
+            print("Chat UI inspection failed:", chat.get("error_type", "unknown"))
             return
 
         print(
-            "\n[MANUAL CHECKPOINT] Проверьте открытый Chromium. "
-            "Если сайт показывает обычный публичный экран продолжения, "
-            "можете пройти его вручную. Программа не нажимает Continue и "
-            "не подтверждает возраст/CAPTCHA/проверки доступа.\n"
-            "После ручного действия вернитесь в терминал и нажмите Enter, "
-            "чтобы собрать обновлённый список ссылок и элементов."
+            "Visible chat containers:",
+            chat.get("visible_chat_container_count", 0),
         )
-        try:
-            input("> ")
-        except EOFError:
-            context.logger.warning(
-                "No interactive stdin; skipping manual checkpoint. "
-                "Run 'python main.py' in the VS Code integrated terminal "
-                "to use the manual pause."
+        print(
+            "Visible chat composer fields:",
+            chat.get("visible_chat_composer_count", 0),
+        )
+        print(
+            "Visible chat-related controls:",
+            chat.get("visible_chat_control_count", 0),
+        )
+        print("Message contents read: no")
+
+        for index, field in enumerate(chat.get("chat_composers", []), start=1):
+            print(
+                f"{index:02d}. tag={field.get('tag')} "
+                f"type={field.get('type') or '-'} "
+                f"role={field.get('role') or '-'} "
+                f"enabled={field.get('enabled')}"
             )
 
     def execute(self, context, platform) -> dict:
         self._wait_for_dom_to_settle(context, "initial page load")
 
         before_manual_review = platform.inspect_public_page(context)
-        self._print_action_candidates(context, before_manual_review)
+        self._print_action_candidates(before_manual_review)
         if context.diagnostics:
             context.diagnostics.capture_screenshot(
                 context, "before_manual_review"
             )
 
-        self._manual_checkpoint(context)
-        self._wait_for_dom_to_settle(context, "after manual review")
+        if context.config.runtime.manual_review_pause:
+            self._manual_pause(
+                "Проверь публичную страницу. Если появился обычный экран продолжения, "
+                "выполни разрешённое действие вручную. Не проходи возрастные проверки, "
+                "CAPTCHA, авторизацию или платные барьеры. После этого нажми Enter."
+            )
 
+        self._wait_for_dom_to_settle(context, "after landing-page review")
         result = platform.inspect_public_page(context)
+        room_candidates = platform.find_public_room_candidates(context)
+        result["public_room_candidates"] = room_candidates
         result["before_manual_review"] = {
             "title": before_manual_review.get("title", ""),
             "url": before_manual_review.get("url", ""),
@@ -146,17 +221,64 @@ class InspectInterfaceScenario:
                 "visible_action_candidates", []
             ),
         }
+
         if context.diagnostics:
             context.diagnostics.capture_screenshot(
                 context, "after_manual_review"
             )
 
+        selected = self._choose_room(context, platform, room_candidates)
+        if selected:
+            if not selected.get("manual_navigation"):
+                result["selected_public_room"] = selected
+
+            self._wait_for_dom_to_settle(context, "selected public room")
+            current_url = context.driver.current_url
+            if not platform.is_allowed_public_room_url(current_url):
+                result["room_inspection"] = {
+                    "status": "stopped_on_non_public_or_restricted_route",
+                    "chat_ui": None,
+                }
+                context.logger.warning(
+                    "Stopped room inspection because current route is not an allowed public-room URL"
+                )
+            else:
+                chat_before = platform.inspect_chat_interface(context)
+                self._print_chat_summary(chat_before)
+
+                if (
+                    chat_before.get("visible_chat_container_count", 0) == 0
+                    or chat_before.get("visible_chat_composer_count", 0) == 0
+                ):
+                    self._manual_pause(
+                        "Если публичный чат свёрнут, открой его вручную в Chromium. "
+                        "Не вводи и не отправляй сообщения. Нажми Enter для повторного поиска."
+                    )
+                    self._wait_for_dom_to_settle(context, "after opening public chat UI")
+
+                chat_after = platform.inspect_chat_interface(context)
+                self._print_chat_summary(chat_after)
+                result["room_inspection"] = {
+                    "status": "inspected",
+                    "url": current_url,
+                    "chat_before_manual_open": chat_before,
+                    "chat_ui": chat_after,
+                    "message_contents_read": False,
+                    "messages_sent": 0,
+                }
+
+                if context.diagnostics:
+                    context.diagnostics.capture_screenshot(
+                        context, "selected_public_room_chat"
+                    )
+
         context.logger.info(
-            "Inspection: title=%r links=%d controls=%d visible_actions=%d",
+            "Inspection: title=%r links=%d controls=%d visible_actions=%d room_candidates=%d",
             result.get("title", ""),
             len(result.get("links", [])),
             len(result.get("controls", [])),
             len(result.get("visible_action_candidates", [])),
+            len(room_candidates),
         )
         context.logger.info(
             "Inspection result:\n%s",

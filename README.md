@@ -4,76 +4,58 @@ A modular Selenium framework with a single, no-argument entry point.
 
 ## Current workflow
 
-1. Press F5 in VS Code (or run \`python main.py\`).
+1. Open the repository in VS Code and press F5.
 2. Chromium opens the configured public landing page.
-3. The DOM inspector identifies visible controls and prints safe action classifications.
-4. The program pauses for the operator to review the page manually.
-5. After Enter, it inspects the resulting public page and runs the diagnostics collectors.
-6. A privacy-filtered report is written to \`diagnostics/latest.json\`. When the local Git checkout is clean, on branch \`main\`, synced with \`origin/main\`, and authenticated, the collector attempts to publish that one report file to this repository.
+3. The inspector waits for the DOM, then detects visible controls and media-backed public-room link candidates.
+4. The operator reviews the page manually if a normal public landing-page prompt appears.
+5. The script prints candidate public rooms. Enter one number to click exactly one selected room, enter M to open a public room manually, or press Enter to skip.
+6. In the selected room, the inspector detects visible chat containers, chat-related controls, and composer fields.
+7. If the public chat panel is collapsed, the operator may open it manually and press Enter for a second structural scan.
 
-## Diagnostics collectors
+The room picker is deliberately one-room-at-a-time and requires an explicit operator choice. It does not iterate through or randomly join rooms.
 
-The \`collectors/\` package creates a timestamped local run folder:
+## What the chat inspector collects
 
-\`\`\`text
-diagnostics/
-  latest.json                 # filtered report; safe for GitHub
-  runs/
-    <run-id>/
-      manifest.json           # local run manifest
-      raw_inspection.local.json
-      promotion.log
-      browser_console.json
-      screenshots/
-        before_manual_review.png
-        after_manual_review.png
-\`\`\`
+The chat inspector records DOM structure only: element tag, role, class, ID, input type, visibility, enabled state, and counts of chat containers/composer fields. It does not read message text, usernames from messages, conversation history, or message contents. It never fills a chat field or sends a message.
 
-The local \`diagnostics/runs/\` directory is Git-ignored. Screenshots, raw logs, raw inspection output, browser-console messages, page text, full URLs, and arbitrary button labels are **not uploaded**. The tracked \`diagnostics/latest.json\` contains browser/driver versions, timings, DOM element counts, action-type counts, and allowlisted generic labels such as "Continue"; unknown labels are redacted.
+The only automated room navigation is a standard Selenium click on one selected, visible, same-site public room card. It rejects known login, registration, private, premium, payment, and checkout routes. Age verification, CAPTCHA, login barriers, paid rooms, and other access controls remain manual and are not bypassed.
 
-Automatic publishing is deliberately conservative. It only targets this repository's \`origin\`, only on branch \`main\`, only when the worktree has no unrelated changes, and only when local \`main\` exactly matches \`origin/main\` before the diagnostics commit. If these conditions are not met or Git authentication is unavailable, the report remains locally at \`diagnostics/latest.json\` and the run still completes.
+## Local diagnostics
 
-The collector retains the five most recent local runs by default. Configure this under \`diagnostics.retain_local_runs\` in \`config/settings.yaml\`.
+The collectors package creates a timestamped local run folder under diagnostics/runs/<run-id>/ with:
+- manifest.json
+- summary.json
+- raw_inspection.local.json
+- promotion.log
+- browser_console.json
+- screenshots taken before and after the selected-room inspection
+
+Screenshots, raw inspection data, logs, and browser-console entries stay local. GitHub publication is disabled in code, not merely by a YAML switch. The repository's .gitignore excludes logs/, diagnostics/runs/, diagnostics/latest.json, Python caches, and virtual environments.
 
 ## Requirements
 
 - Python 3.10+
 - Google Chrome or Chromium, or Mozilla Firefox
 - Selenium 4 and PyYAML
-- A network connection to the configured public website
-- Git installed and authenticated for automatic report publication
 
-On Parrot OS:
+On Parrot OS, install chromium, chromium-driver and git using apt, then verify browser and driver versions.
 
-\`\`\`bash
-sudo apt update
-sudo apt install chromium chromium-driver git
-chromium --version
-chromedriver --version
-\`\`\`
+## Run
 
-## Install and run
-
-\`\`\`bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python main.py
-\`\`\`
-
-For the manual checkpoint, run with the VS Code integrated terminal selected for the Python debugger (not the Debug Console), or run \`python main.py\` in that terminal.
+Create and activate a Python virtual environment, install requirements.txt, then run python main.py. The VS Code F5 configuration launches main.py in the integrated terminal, which supports the manual checkpoints.
 
 ## Configuration
 
-- \`runtime.headless\`: \`false\` displays Chromium.
-- \`runtime.page_load_strategy\`: \`none\`, \`eager\`, or \`normal\`.
-- \`runtime.manual_review_pause\`: pause for manual operator review.
-- \`inspection.dynamic_wait\`: maximum DOM-stability wait per phase.
-- \`inspection.save_screenshot\`: capture local-only screenshots.
-- \`diagnostics.enabled\`: enable diagnostic collection.
-- \`diagnostics.publish_safe_report\`: attempt to publish the filtered report.
-- \`diagnostics.retain_local_runs\`: number of local runs to retain.
+- runtime.headless: false displays Chromium.
+- runtime.page_load_strategy: none, eager, or normal.
+- runtime.manual_review_pause: pause for manual operator review.
+- inspection.dynamic_wait: maximum DOM-stability wait per phase.
+- inspection.max_room_candidates: maximum media-backed public room candidates to display.
+- inspection.allow_single_room_open: enable the one-room manual selection step.
+- inspection.save_screenshot: save local-only screenshots.
+- diagnostics.enabled: enable local diagnostic collection.
+- diagnostics.retain_local_runs: number of local runs to retain.
 
 ## Safety boundary
 
-The project is for read-only inspection of public pages. It does not automate age/identity checks, CAPTCHA, login barriers, paid/private areas, or unsolicited communication. Any future communication workflow must be limited to test environments or recipients with documented, explicit opt-in.
+This project is for read-only inspection of public pages and one operator-selected public room. It does not automate age/identity checks, CAPTCHA, login barriers, paid/private areas, direct messages, or unsolicited communication.

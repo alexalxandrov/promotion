@@ -34,12 +34,13 @@ class InspectionConfig:
     max_controls: int
     save_screenshot: bool
     dynamic_wait: int = 25
+    max_room_candidates: int = 60
+    allow_single_room_open: bool = True
 
 
 @dataclass(frozen=True)
 class DiagnosticsConfig:
     enabled: bool = True
-    publish_safe_report: bool = False
     retain_local_runs: int = 5
 
 
@@ -113,16 +114,19 @@ def load_config() -> AppConfig:
             manual_review_pause=bool(runtime.get("manual_review_pause", True)),
         ),
         inspection=InspectionConfig(
-            max_links=max(1, int(inspection.get("max_links", 80))),
-            max_controls=max(1, int(inspection.get("max_controls", 100))),
+            max_links=max(1, int(inspection.get("max_links", 120))),
+            max_controls=max(1, int(inspection.get("max_controls", 150))),
             save_screenshot=bool(inspection.get("save_screenshot", True)),
             dynamic_wait=max(3, int(inspection.get("dynamic_wait", 25))),
+            max_room_candidates=max(
+                1, int(inspection.get("max_room_candidates", 60))
+            ),
+            allow_single_room_open=bool(
+                inspection.get("allow_single_room_open", True)
+            ),
         ),
         diagnostics=DiagnosticsConfig(
             enabled=bool(diagnostics.get("enabled", True)),
-            publish_safe_report=bool(
-                diagnostics.get("publish_safe_report", True)
-            ),
             retain_local_runs=max(1, int(diagnostics.get("retain_local_runs", 5))),
         ),
         platforms=platforms,

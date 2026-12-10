@@ -1,3 +1,5 @@
-# Diagnostics
+# Local diagnostics
 
-`latest.json` is the privacy-filtered report intended for GitHub. Full logs, screenshots, raw inspection data, and browser-console entries are stored under `runs/`, which is excluded by `.gitignore`.
+Each run creates a timestamped directory under runs/.
+
+Screenshots, raw DOM inspection, browser console logs and the application log stay on the local machine. Runtime diagnostic artifacts are not published to the public GitHub repository.

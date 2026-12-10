@@ -1,4 +1,4 @@
-"""Collect local diagnostics and publish only a privacy-filtered report."""
+"""Collect diagnostics locally; never publish runtime artifacts to GitHub."""
 from __future__ import annotations
 
 import json
@@ -12,8 +12,6 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import selenium
-
-from collectors.git_publisher import GitPublisher
 
 
 SAFE_LABELS = {
@@ -167,7 +165,7 @@ class DiagnosticsCollector:
             encoding="utf-8",
         )
 
-    def _make_public_report(self, context, result, error, console_summary) -> dict:
+    def _make_local_summary(self, context, result, error, console_summary) -> dict:
         result = result or {}
         candidates = result.get("visible_action_candidates", [])
         before = result.get("before_manual_review", {}).get(
@@ -178,6 +176,9 @@ class DiagnosticsCollector:
 
         browser = self._browser_snapshot(context)
         page = browser.pop("page", {})
+        room_inspection = result.get("room_inspection", {}) or {}
+        chat_ui = room_inspection.get("chat_ui", {}) or {}
+
         return {
             "schema_version": 1,
             "run_id": self.run_id,
@@ -200,24 +201,20 @@ class DiagnosticsCollector:
                 "control_count": len(result.get("controls", [])),
                 "visible_action_count": len(candidates),
                 "before_manual_review_count": len(before),
+                "room_candidate_count": len(result.get("public_room_candidates", [])),
                 "action_type_counts": dict(action_counts),
                 "handling_counts": dict(handling_counts),
-                "visible_actions": self._safe_candidates(candidates),
-                "before_manual_review": self._safe_candidates(before),
+                "chat_container_count": chat_ui.get("visible_chat_container_count", 0),
+                "chat_composer_count": chat_ui.get("visible_chat_composer_count", 0),
+                "message_contents_read": False,
+                "messages_sent": 0,
             },
             "browser_console": console_summary,
             "local_artifacts": {
                 "screenshots": len(self.screenshot_files),
-                "folder": "diagnostics/runs/<run-id>/ (not uploaded)",
+                "folder": "diagnostics/runs/<run-id>/",
                 "raw_log": "local-only",
                 "raw_inspection": "local-only",
-            },
-            "privacy": {
-                "raw_screenshots_uploaded": False,
-                "raw_html_uploaded": False,
-                "raw_page_text_uploaded": False,
-                "raw_console_uploaded": False,
-                "arbitrary_button_text_uploaded": False,
             },
         }
 
@@ -237,11 +234,10 @@ class DiagnosticsCollector:
             if log_path.is_file():
                 shutil.copy2(log_path, self.run_dir / "promotion.log")
 
-            public_report = self._make_public_report(
+            summary = self._make_local_summary(
                 context, result, error, console_summary
             )
-            report_path = self.root_dir / "diagnostics" / "latest.json"
-            self._write_json(report_path, public_report)
+            self._write_json(self.run_dir / "summary.json", summary)
 
             manifest = {
                 "run_id": self.run_id,
@@ -250,31 +246,28 @@ class DiagnosticsCollector:
                 "created_at_utc": datetime.now(timezone.utc).isoformat(),
                 "screenshots": self.screenshot_files,
                 "local_only_files": [
-                    "raw_inspection.local.json", "promotion.log",
+                    "raw_inspection.local.json",
+                    "promotion.log",
                     "browser_console.json",
+                    "summary.json",
                 ],
-                "public_report": "diagnostics/latest.json",
             }
             self._write_json(self.run_dir / "manifest.json", manifest)
 
-            publication = "disabled"
-            if self.config.diagnostics.publish_safe_report:
-                publication = GitPublisher(self.root_dir).publish(report_path)
-
             self._prune_old_runs()
             self.logger.info(
-                "Diagnostics ready: local=%s public_report=diagnostics/latest.json publication=%s",
+                "Diagnostics ready: local=%s (GitHub publication disabled)",
                 self.run_dir.relative_to(self.root_dir),
-                publication,
             )
             return {
                 "run_id": self.run_id,
                 "local_artifacts": self.run_dir.relative_to(self.root_dir).as_posix(),
-                "public_report": "diagnostics/latest.json",
-                "publication": publication,
+                "publication": "disabled_by_privacy_policy",
             }
         except Exception as exc:
-            self.logger.exception("Diagnostics collector failed: %s", type(exc).__name__)
+            self.logger.exception(
+                "Diagnostics collector failed: %s", type(exc).__name__
+            )
             return {
                 "run_id": self.run_id,
                 "local_artifacts": self.run_dir.relative_to(self.root_dir).as_posix(),

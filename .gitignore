@@ -15,4 +15,5 @@ logs/*
 !logs/.gitkeep
 diagnostics/runs/
 diagnostics/private/
+diagnostics/latest.json
 .DS_Store
