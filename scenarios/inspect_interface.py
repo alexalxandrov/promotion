@@ -319,13 +319,26 @@ class InspectInterfaceScenario:
                         chat = platform.inspect_chat_interface(context)
                         if chat.get("chat_root_found"):
                             self._print_chat_summary(chat)
+                            composer_ready = bool(chat.get("composer_enabled"))
+                            login_visible = bool(chat.get("login_control_visible"))
+                            if composer_ready:
+                                status = "public_chat_composer_ready"
+                            elif login_visible:
+                                status = "public_chat_requires_manual_login"
+                            else:
+                                status = "public_chat_found_composer_disabled"
                             result["room_inspection"] = {
-                                "status": "inspected",
+                                "status": status,
                                 "url": current_url,
                                 "chat_ui": chat,
+                                "manual_action_required": not composer_ready,
                                 "message_contents_read": False,
                                 "messages_sent": 0,
                             }
+                            context.logger.info(
+                                "[CHAT] root_found=true composer_enabled=%s login_control_visible=%s status=%s",
+                                composer_ready, login_visible, status,
+                            )
                             if context.diagnostics:
                                 context.diagnostics.capture_screenshot(
                                     context, "selected_public_room_chat"
