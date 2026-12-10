@@ -36,6 +36,7 @@ class InspectionConfig:
     dynamic_wait: int = 25
     max_room_candidates: int = 60
     allow_single_room_open: bool = True
+    preferred_room_url: str | None = None
 
 
 @dataclass(frozen=True)
@@ -123,6 +124,10 @@ def load_config() -> AppConfig:
             ),
             allow_single_room_open=bool(
                 inspection.get("allow_single_room_open", True)
+            ),
+            preferred_room_url=(
+                str(inspection.get("preferred_room_url")).strip()
+                if inspection.get("preferred_room_url") else None
             ),
         ),
         diagnostics=DiagnosticsConfig(
