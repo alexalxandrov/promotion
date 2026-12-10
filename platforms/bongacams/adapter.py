@@ -479,6 +479,30 @@ class BongaCamsAdapter(PlatformAdapter):
             str(state.get("text") or ""),
         ))
 
+    def has_manual_gate(self, context) -> bool:
+        """Return True when the current page requires a human to pass a protective gate."""
+        protected_markers = (
+            "captcha", "recaptcha", "turnstile", "verify your age",
+            "age verification", "date of birth", "access denied",
+            "forbidden", "login required", "sign in to continue",
+            "authentication required",
+        )
+        try:
+            page_text = self._page_text(context).casefold()
+        except (InvalidSessionIdException, WebDriverException):
+            return True
+        if any(marker in page_text for marker in protected_markers):
+            return True
+        try:
+            page = self.inspect_public_page(context)
+        except WebDriverException:
+            return True
+        return bool(page.get("protected_or_ambiguous_gates"))
+
+    def switch_to_next_mirror_for_chat_retry(self, context) -> bool:
+        """Try one remaining pre-checked mirror when a public room has no chat UI."""
+        return self._switch_to_next_mirror(context, "public chat UI not detected")
+
     def _switch_to_next_mirror(self, context, matched_keyword: str) -> bool:
         """Switch to the next untried, pre-checked mirror and retain the current room path."""
         for candidate_url in self.mirror_candidate_urls:
@@ -498,7 +522,7 @@ class BongaCamsAdapter(PlatformAdapter):
 
             current_host = urlparse(context.driver.current_url).hostname or "unknown"
             context.logger.warning(
-                "[MIRROR] Page keyword %r detected; switching %s -> %s",
+                "[MIRROR] Retry condition %r detected; switching %s -> %s",
                 matched_keyword, current_host, host,
             )
             try:
