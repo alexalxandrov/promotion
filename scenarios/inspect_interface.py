@@ -111,7 +111,7 @@ class InspectInterfaceScenario:
                 candidates = platform.find_public_room_candidates(context)
                 result["public_room_candidates"] = candidates
                 if candidates and not printed_candidates:
-                    print("\\n[PUBLIC ROOM CANDIDATES]")
+                    print("\n[PUBLIC ROOM CANDIDATES]")
                     for item in candidates:
                         print(
                             f"#{item.get('number', '?'):>2}  "
@@ -161,7 +161,6 @@ class InspectInterfaceScenario:
             )
         else:
             room_deadline = room_started + room_load_timeout
-            expected_url = str(selected.get("href") or "")
             base_url = str(
                 context.config.platforms[
                     context.config.runtime.platform
