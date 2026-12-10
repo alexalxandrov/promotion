@@ -1,8 +1,13 @@
 """Selenium WebDriver lifecycle management."""
 from __future__ import annotations
 
+import shutil
+from pathlib import Path
+
 from selenium import webdriver
+from selenium.common.exceptions import NoSuchDriverException
 from selenium.webdriver.chrome.options import Options as ChromeOptions
+from selenium.webdriver.chrome.service import Service as ChromeService
 from selenium.webdriver.firefox.options import Options as FirefoxOptions
 from selenium.webdriver.remote.webdriver import WebDriver
 
@@ -15,16 +20,68 @@ class BrowserManager:
         self.logger = logger
         self.driver: WebDriver | None = None
 
+    @staticmethod
+    def _find_chromium_binary() -> str | None:
+        """Find Chrome or Chromium on PATH; Selenium Manager handles other locations."""
+        for name in (
+            "google-chrome",
+            "google-chrome-stable",
+            "chrome",
+            "chromium",
+            "chromium-browser",
+        ):
+            binary = shutil.which(name)
+            if binary:
+                return binary
+        return None
+
+    def _start_chrome(self) -> WebDriver:
+        options = ChromeOptions()
+        if self.config.headless:
+            options.add_argument("--headless=new")
+        options.add_argument("--window-size=1440,1000")
+
+        browser_binary = self.config.browser_binary or self._find_chromium_binary()
+        if browser_binary:
+            if not Path(browser_binary).is_file():
+                raise FileNotFoundError(
+                    f"Configured browser_binary does not exist: {browser_binary}"
+                )
+            options.binary_location = browser_binary
+            self.logger.info("Using browser binary: %s", browser_binary)
+
+        driver_path = self.config.driver_path or shutil.which("chromedriver")
+        try:
+            if driver_path:
+                if not Path(driver_path).is_file():
+                    raise FileNotFoundError(
+                        f"Configured driver_path does not exist: {driver_path}"
+                    )
+                self.logger.info("Using ChromeDriver: %s", driver_path)
+                return webdriver.Chrome(
+                    service=ChromeService(executable_path=driver_path),
+                    options=options,
+                )
+
+            self.logger.info(
+                "ChromeDriver was not found on PATH; trying Selenium Manager"
+            )
+            return webdriver.Chrome(options=options)
+        except NoSuchDriverException as exc:
+            raise RuntimeError(
+                "Selenium could not obtain ChromeDriver. On Parrot OS, install "
+                "the browser and its matching driver with: "
+                "'sudo apt update && sudo apt install chromium chromium-driver'. "
+                "Then verify them with 'chromium --version' and "
+                "'chromedriver --version'."
+            ) from exc
+
     def start(self) -> WebDriver:
         if self.driver is not None:
             return self.driver
 
         if self.config.browser == "chrome":
-            options = ChromeOptions()
-            if self.config.headless:
-                options.add_argument("--headless=new")
-            options.add_argument("--window-size=1440,1000")
-            driver = webdriver.Chrome(options=options)
+            driver = self._start_chrome()
         else:
             options = FirefoxOptions()
             if self.config.headless:
