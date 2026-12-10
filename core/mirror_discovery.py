@@ -539,7 +539,9 @@ class MirrorDiscovery:
             raise ValueError("Primary BongaCams URL has an invalid hostname")
 
         queries = self.settings.get("search_queries", DEFAULT_SEARCH_QUERIES)
-        engines = self.settings.get("search_engines", ["duckduckgo", "bing"])
+        engines = self.settings.get(
+            "search_engines", ["yandex", "duckduckgo", "bing"]
+        )
         jobs = [(str(engine), str(query)) for engine in engines for query in queries]
 
         discovered: dict[str, dict[str, Any]] = {}
