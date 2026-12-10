@@ -1,6 +1,7 @@
 """BongaCams public-page and chat-UI inspection adapter."""
 from __future__ import annotations
 
+import time
 from urllib.parse import urlparse
 
 from selenium.common.exceptions import InvalidSessionIdException, TimeoutException, WebDriverException
@@ -479,51 +480,152 @@ class BongaCamsAdapter(PlatformAdapter):
             str(state.get("text") or ""),
         ))
 
+    def _wait_for_mirror_navigation(
+        self,
+        context,
+        previous_host: str,
+        previous_time_origin: float | None,
+        timeout: float,
+    ) -> bool:
+        """Wait until a new document is loaded on a different allowed site host."""
+        driver = context.driver
+        deadline = time.monotonic() + max(0.1, float(timeout))
+
+        while time.monotonic() < deadline:
+            try:
+                current_url = driver.current_url
+                state = driver.execute_script(
+                    """
+                    return {
+                      url: window.location.href,
+                      ready: document.readyState,
+                      body: Boolean(document.body),
+                      timeOrigin: window.performance
+                        ? window.performance.timeOrigin : null
+                    };
+                    """
+                ) or {}
+                document_url = str(state.get("url") or current_url)
+                current_host = (urlparse(document_url).hostname or "").lower()
+                current_time_origin = state.get("timeOrigin")
+                new_document = (
+                    previous_time_origin is None
+                    or current_time_origin is None
+                    or current_time_origin != previous_time_origin
+                )
+
+                if (
+                    current_host
+                    and current_host != previous_host
+                    and self.is_allowed_public_site_url(document_url)
+                    and state.get("body")
+                    and state.get("ready") in {"interactive", "complete"}
+                    and new_document
+                ):
+                    context.logger.info(
+                        "[MIRROR] Navigation confirmed: host=%s ready_state=%s",
+                        current_host, state.get("ready"),
+                    )
+                    return True
+            except InvalidSessionIdException:
+                raise
+            except WebDriverException:
+                # Navigation may temporarily make the current browsing context unavailable.
+                pass
+
+            time.sleep(0.25)
+
+        try:
+            observed_url = driver.current_url
+        except WebDriverException:
+            observed_url = "unavailable"
+        context.logger.warning(
+            "[MIRROR] Navigation was not confirmed within %.1f seconds "
+            "(expected host different from %s; current URL=%s)",
+            max(0.1, float(timeout)), previous_host or "unknown", observed_url,
+        )
+        return False
+
     def _switch_to_next_mirror(self, context, matched_keyword: str) -> bool:
-        """Switch to the next untried, pre-checked mirror and retain the current room path."""
+        """Try each unvisited checked mirror, confirming a new document before returning."""
         for candidate_url in self.mirror_candidate_urls:
             parsed = urlparse(candidate_url)
             host = (parsed.hostname or "").lower()
             if not host or host in self.attempted_mirror_hosts:
                 continue
 
+            # Mark before navigation so even a failed host is never retried in this run.
             self.attempted_mirror_hosts.add(host)
             target_url = "https://" + host + (self.current_room_path or "/")
-            self.base_url = "https://" + host + "/"
             self.allowed_hosts.add(host)
+
+            try:
+                previous_url = context.driver.current_url
+                previous_host = (urlparse(previous_url).hostname or "").lower()
+                previous_state = context.driver.execute_script(
+                    """
+                    return window.performance
+                      ? window.performance.timeOrigin : null;
+                    """
+                )
+            except InvalidSessionIdException:
+                raise
+            except WebDriverException as exc:
+                context.logger.warning(
+                    "[MIRROR] Cannot inspect current document before trying %s: %s",
+                    host, type(exc).__name__,
+                )
+                continue
+
+            context.logger.warning(
+                "[MIRROR] Page keyword %r detected; trying mirror %s -> %s",
+                matched_keyword, previous_host or "unknown", host,
+            )
+            try:
+                context.driver.get(target_url)
+            except TimeoutException:
+                # With page_load_strategy='normal', a timeout can occur after the
+                # navigation has started. Confirm the resulting document below.
+                context.logger.warning(
+                    "[MIRROR] Page-load timeout while navigating to %s; "
+                    "waiting for the resulting document",
+                    host,
+                )
+            except InvalidSessionIdException:
+                raise
+            except WebDriverException as exc:
+                context.logger.warning(
+                    "[MIRROR] Navigation request to %s failed: %s",
+                    host, type(exc).__name__,
+                )
+                continue
+
+            timeout = getattr(
+                context.config.inspection, "landing_page_timeout", 30
+            )
+            if not self._wait_for_mirror_navigation(
+                context, previous_host, previous_state, timeout
+            ):
+                continue
+
+            final_url = context.driver.current_url
+            final_host = (urlparse(final_url).hostname or host).lower()
+            self.attempted_mirror_hosts.add(final_host)
+            self.allowed_hosts.add(final_host)
+            self.base_url = "https://" + final_host + "/"
             try:
                 context.config.platforms[self.name]["base_url"] = self.base_url
             except (AttributeError, KeyError, TypeError):
                 pass
 
-            current_host = urlparse(context.driver.current_url).hostname or "unknown"
-            context.logger.warning(
-                "[MIRROR] Page keyword %r detected; switching %s -> %s",
-                matched_keyword, current_host, host,
-            )
-            try:
-                context.driver.get(target_url)
-            except TimeoutException:
-                context.logger.warning(
-                    "[MIRROR] Page load timed out after switching to %s; "
-                    "the currently available DOM will be inspected",
-                    host,
-                )
-            except WebDriverException as exc:
-                context.logger.warning(
-                    "[MIRROR] Switch to %s failed: %s",
-                    host, type(exc).__name__,
-                )
-                continue
-
             context.logger.info(
                 "[MIRROR] Now using alternate mirror: %s",
-                target_url,
+                final_url,
             )
             return True
 
         context.logger.warning(
-            "[MIRROR] Keyword %r matched, but no untried mirror remains",
+            "[MIRROR] Keyword %r matched, but no untried mirror could be loaded",
             matched_keyword,
         )
         return False
