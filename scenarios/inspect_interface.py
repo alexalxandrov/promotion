@@ -72,8 +72,13 @@ class InspectInterfaceScenario:
 
         if context.diagnostics:
             context.diagnostics.capture_screenshot(
-                context, "page_before_continue_or_room_detection"
+                context,
+                "rooms_listing_after_continue" if continue_clicked
+                else "page_before_continue_or_room_detection"
             )
+        if continue_clicked:
+            time.sleep(2.0)
+            result = platform.inspect_public_page(context)
 
         context.logger.info(
             "Starting continuous public-room and chat detection; total budget=180 seconds"
