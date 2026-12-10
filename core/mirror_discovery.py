@@ -376,26 +376,28 @@ class MirrorDiscovery:
 
     @staticmethod
     def _search_url(engine: str, query: str) -> str | None:
-        encoded = urlencode({"q": query})
         if engine == "duckduckgo":
-            return f"https://html.duckduckgo.com/html/?{encoded}"
+            return f"https://html.duckduckgo.com/html/?{urlencode({'q': query})}"
         if engine == "bing":
-            return f"https://www.bing.com/search?{encoded}"
+            return f"https://www.bing.com/search?{urlencode({'q': query})}"
+        if engine == "yandex":
+            return f"https://yandex.ru/search/?{urlencode({'text': query})}"
         return None
 
     @staticmethod
     def _unwrap_search_link(href: str, engine: str) -> str:
-        absolute = urljoin(
-            "https://html.duckduckgo.com/" if engine == "duckduckgo"
-            else "https://www.bing.com/",
-            href or "",
-        )
+        base_url = {
+            "duckduckgo": "https://html.duckduckgo.com/",
+            "yandex": "https://yandex.ru/",
+            "bing": "https://www.bing.com/",
+        }.get(engine, "https://www.bing.com/")
+        absolute = urljoin(base_url, href or "")
         parsed = urlsplit(absolute)
         query = parse_qs(parsed.query)
         if engine == "duckduckgo":
             target = query.get("uddg", [None])[0]
             return target or absolute
-        for key in ("url", "u"):
+        for key in ("url", "u", "target"):
             target = query.get(key, [None])[0]
             if target and target.startswith(("https://", "http://")):
                 return target
