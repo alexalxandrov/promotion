@@ -203,9 +203,13 @@ class DiagnosticsCollector:
         const visible = (el) => {
           const r = el.getBoundingClientRect();
           const s = getComputedStyle(el);
-          return r.width >= 160 && r.height >= 90 &&
+          return r.width > 0 && r.height > 0 &&
             s.display !== 'none' && s.visibility !== 'hidden' &&
             Number(s.opacity) !== 0;
+        };
+        const playerSized = (el) => {
+          const r = el.getBoundingClientRect();
+          return visible(el) && r.width >= 160 && r.height >= 90;
         };
         const chatSelector = [
           '.model-chat-container', '.model-chat-public',
