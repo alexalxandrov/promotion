@@ -355,6 +355,7 @@ class InspectInterfaceScenario:
                 last_document_wait_log = 0.0
                 skip_current_room = False
                 skip_reason = ""
+                player_diagnostics_captured = False
 
                 while time.monotonic() < room_deadline:
                     try:
@@ -441,6 +442,18 @@ class InspectInterfaceScenario:
                             now = time.monotonic()
                             if not video.get("playable_video_found"):
                                 elapsed_in_room = now - (room_ready_at or now)
+                                if (
+                                    not player_diagnostics_captured
+                                    and elapsed_in_room >= float(
+                                        getattr(inspection, "video_probe_after_seconds", 5.0)
+                                    )
+                                ):
+                                    player_diagnostics_captured = True
+                                    if context.diagnostics and attempted_room_count <= 3:
+                                        context.diagnostics.capture_player_diagnostics(
+                                            context,
+                                            f"room-{attempted_room_count:02d}",
+                                        )
                                 if (
                                     not video_control_attempted
                                     and elapsed_in_room >= float(

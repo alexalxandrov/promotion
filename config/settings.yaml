@@ -38,3 +38,4 @@ inspection:
 diagnostics:
   enabled: true
   retain_local_runs: 5
+  publish_player_diagnostics: true
