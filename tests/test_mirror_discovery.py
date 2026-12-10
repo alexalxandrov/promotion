@@ -154,6 +154,21 @@ class MirrorSearchScheduleTests(unittest.TestCase):
                 )
             self.assertFalse(discovery.should_search_for_mirrors())
 
+    def test_unknown_or_ukrainian_geography_cannot_be_selected(self) -> None:
+        self.assertFalse(MirrorDiscovery.is_usable_mirror({
+            "reachable": True, "brand_match": True, "directory_match": False,
+            "latency_ms": 20, "country_lookup_unverified": True,
+        }))
+        self.assertFalse(MirrorDiscovery.is_usable_mirror({
+            "reachable": True, "brand_match": True, "directory_match": False,
+            "latency_ms": 20, "country_code": "UA",
+        }))
+        self.assertTrue(MirrorDiscovery.is_usable_mirror({
+            "reachable": True, "brand_match": True, "directory_match": False,
+            "latency_ms": 20, "country_codes": ["US"],
+            "country_lookup_unverified": False,
+        }))
+
     def test_search_starts_at_ten_saved_mirrors(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             discovery = self._discovery(Path(temporary) / "mirrors.sqlite3")
