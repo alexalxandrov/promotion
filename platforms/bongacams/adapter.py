@@ -458,20 +458,46 @@ class BongaCamsAdapter(PlatformAdapter):
 
     @classmethod
     def is_security_verification_text(cls, value: str) -> bool:
-        # Intentionally broad: any occurrence of the literal word "security"
-        # anywhere in the page title/body triggers mirror rotation.
-        return "security" in (value or "").casefold()
+        """Identify provider anti-automation challenges; never attempt to solve them."""
+        text = (value or "").casefold()
+        challenge_markers = (
+            "security",
+            "captcha",
+            "recaptcha",
+            "hcaptcha",
+            "turnstile",
+            "cloudflare",
+            "cf_chl",
+            "challenge-platform",
+            "verify you are human",
+            "checking your browser",
+            "attention required",
+            " робот",
+        )
+        return any(marker in text for marker in challenge_markers)
 
     def _security_page_text(self, context) -> str:
         state = context.driver.execute_script(
             """
             return {
               title: document.title || '',
-              text: document.body ? (document.body.innerText || '') : ''
+              url: location.href || '',
+              text: document.body ? (document.body.innerText || '') : '',
+              challenge_markers: Boolean(
+                document.querySelector(
+                  '#challenge-form, .cf-turnstile, iframe[src*="challenges.cloudflare.com"], ' +
+                  'input[name="cf-turnstile-response"], [data-sitekey]'
+                )
+              )
             };
             """
         ) or {}
-        return str(state.get("title") or "") + " " + str(state.get("text") or "")
+        return " ".join((
+            str(state.get("title") or ""),
+            str(state.get("url") or ""),
+            str(state.get("text") or ""),
+            "challenge_marker_present" if state.get("challenge_markers") else "",
+        ))
 
     def _click_security_back(self, context) -> bool:
         script = r"""
@@ -574,14 +600,17 @@ class BongaCamsAdapter(PlatformAdapter):
             self._security_last_handled_host = None
             return False
 
-        current_host = (urlparse(context.driver.current_url).hostname or "").lower()
+        try:
+            current_host = (urlparse(context.driver.current_url).hostname or "").lower()
+        except InvalidSessionIdException:
+            raise
         if not self._security_page_active:
             self._security_page_active = True
             self._security_last_handled_host = current_host
             self.security_verification_count += 1
             context.logger.warning(
-                "[SECURITY] Verification/security wording detected on %s. "
-                "Automation paused for manual review; no mirror rotation or challenge bypass.",
+                "[BLOCKED] Provider security/CAPTCHA challenge detected on %s. "
+                "Stopping this run; no repeated attempts, mirror rotation, or challenge bypass.",
                 current_host or "unknown",
             )
         return True
