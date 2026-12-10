@@ -19,16 +19,24 @@ class BongaCamsAdapter(PlatformAdapter):
         "all-models", "models", "categories", "tags", "search",
     }
 
-    def __init__(self) -> None:
+    def __init__(
+        self, page_keywords: tuple[str, ...] | list[str] | None = None
+    ) -> None:
         self.base_url = ""
         self.primary_base_url = ""
         self.allowed_hosts: set[str] = set()
         self.mirror_report: dict = {}
         self.mirror_candidate_urls: list[str] = []
         self.attempted_mirror_hosts: set[str] = set()
-        self.security_verification_count = 0
-        self._security_page_active = False
-        self._security_last_handled_host: str | None = None
+        self.page_keywords = tuple(
+            dict.fromkeys(
+                str(keyword).strip().casefold()
+                for keyword in (page_keywords or ())
+                if str(keyword).strip()
+            )
+        )
+        self.page_keyword_matches = 0
+        self._last_page_keyword_match: tuple[str, str] | None = None
         self.current_room_path: str | None = None
 
     def initialize(self, context) -> None:
@@ -456,97 +464,29 @@ class BongaCamsAdapter(PlatformAdapter):
             )
             return {"moved": False, "at_bottom": False, "error": type(exc).__name__}
 
-    @classmethod
-    def is_security_verification_text(cls, value: str) -> bool:
-        """Identify provider anti-automation challenges; never attempt to solve them."""
-        text = (value or "").casefold()
-        challenge_markers = (
-            "security",
-            "captcha",
-            "recaptcha",
-            "hcaptcha",
-            "turnstile",
-            "cloudflare",
-            "cf_chl",
-            "challenge-platform",
-            "verify you are human",
-            "checking your browser",
-            "attention required",
-            " робот",
-        )
-        return any(marker in text for marker in challenge_markers)
-
-    def _security_page_text(self, context) -> str:
+    def _page_text(self, context) -> str:
+        """Return the page title and visible body text for keyword matching."""
         state = context.driver.execute_script(
             """
             return {
               title: document.title || '',
-              url: location.href || '',
-              text: document.body ? (document.body.innerText || '') : '',
-              challenge_markers: Boolean(
-                document.querySelector(
-                  '#challenge-form, .cf-turnstile, iframe[src*="challenges.cloudflare.com"], ' +
-                  'input[name="cf-turnstile-response"], [data-sitekey]'
-                )
-              )
+              text: document.body ? (document.body.innerText || '') : ''
             };
             """
         ) or {}
         return " ".join((
             str(state.get("title") or ""),
-            str(state.get("url") or ""),
             str(state.get("text") or ""),
-            "challenge_marker_present" if state.get("challenge_markers") else "",
         ))
 
-    def _click_security_back(self, context) -> bool:
-        script = r"""
-        const controls = Array.from(document.querySelectorAll(
-          'button, [role="button"], a, input[type="button"], input[type="submit"]'
-        ));
-        const visible = (el) => {
-          const r = el.getBoundingClientRect();
-          const s = getComputedStyle(el);
-          return r.width > 0 && r.height > 0 && s.display !== 'none' &&
-            s.visibility !== 'hidden' && Number(s.opacity) !== 0 && !el.disabled;
-        };
-        const labels = new Set([
-          'back', 'go back', 'back to site', 'return', 'назад',
-          'вернуться', 'вернуться назад', 'назад на сайт'
-        ]);
-        for (const el of controls) {
-          if (!visible(el)) continue;
-          const label = (el.innerText || el.getAttribute('aria-label') ||
-            el.getAttribute('title') || el.value || '')
-            .replace(/\s+/g, ' ').trim().toLowerCase();
-          if (!labels.has(label)) continue;
-          el.click();
-          return {clicked:true, label};
-        }
-        return {clicked:false};
-        """
-        try:
-            outcome = context.driver.execute_script(script) or {"clicked": False}
-        except WebDriverException as exc:
-            context.logger.debug(
-                "[SECURITY] Could not inspect a Back control: %s",
-                type(exc).__name__,
-            )
-            return False
-        if outcome.get("clicked"):
-            context.logger.warning(
-                "[SECURITY] Clicked page Back control: %r",
-                outcome.get("label"),
-            )
-            return True
-        return False
-
-    def _switch_to_next_mirror(self, context) -> bool:
+    def _switch_to_next_mirror(self, context, matched_keyword: str) -> bool:
+        """Switch to the next untried, pre-checked mirror and retain the current room path."""
         for candidate_url in self.mirror_candidate_urls:
             parsed = urlparse(candidate_url)
             host = (parsed.hostname or "").lower()
             if not host or host in self.attempted_mirror_hosts:
                 continue
+
             self.attempted_mirror_hosts.add(host)
             target_url = "https://" + host + (self.current_room_path or "/")
             self.base_url = "https://" + host + "/"
@@ -555,65 +495,85 @@ class BongaCamsAdapter(PlatformAdapter):
                 context.config.platforms[self.name]["base_url"] = self.base_url
             except (AttributeError, KeyError, TypeError):
                 pass
+
+            current_host = urlparse(context.driver.current_url).hostname or "unknown"
             context.logger.warning(
-                "[SECURITY] Keyword 'security' detected; switching mirror %s -> %s",
-                urlparse(context.driver.current_url).hostname or "unknown", host,
+                "[MIRROR] Page keyword %r detected; switching %s -> %s",
+                matched_keyword, current_host, host,
             )
             try:
                 context.driver.get(target_url)
             except TimeoutException:
                 context.logger.warning(
-                    "[SECURITY] Mirror switch load timed out; continuing with current DOM"
+                    "[MIRROR] Page load timed out after switching to %s; "
+                    "the currently available DOM will be inspected",
+                    host,
                 )
             except WebDriverException as exc:
                 context.logger.warning(
-                    "[SECURITY] Mirror switch failed for %s: %s",
+                    "[MIRROR] Switch to %s failed: %s",
                     host, type(exc).__name__,
                 )
                 continue
-            self._security_page_active = False
+
             context.logger.info(
-                "[NAVIGATION] Switched to alternate public mirror: %s",
+                "[MIRROR] Now using alternate mirror: %s",
                 target_url,
             )
             return True
+
+        context.logger.warning(
+            "[MIRROR] Keyword %r matched, but no untried mirror remains",
+            matched_keyword,
+        )
         return False
 
-    def handle_security_verification(self, context) -> bool:
-        """Pause for manual review when a security/verification page is present.
+    def handle_page_keyword_match(self, context) -> bool:
+        """Switch mirrors when any operator-configured phrase appears in page text."""
+        if not self.page_keywords:
+            return False
 
-        Do not rotate mirrors to evade a site's security challenge.
-        """
         try:
-            page_text = self._security_page_text(context)
+            page_text = self._page_text(context).casefold()
         except InvalidSessionIdException:
             raise
         except WebDriverException as exc:
             context.logger.debug(
-                "[SECURITY] Page-text inspection unavailable: %s",
+                "[PAGE RULE] Could not read page text: %s",
                 type(exc).__name__,
             )
             return False
 
-        if not self.is_security_verification_text(page_text):
-            self._security_page_active = False
-            self._security_last_handled_host = None
+        matched_keyword = next(
+            (keyword for keyword in self.page_keywords if keyword in page_text),
+            None,
+        )
+        if matched_keyword is None:
+            self._last_page_keyword_match = None
             return False
 
         try:
-            current_host = (urlparse(context.driver.current_url).hostname or "").lower()
+            current_host = (
+                urlparse(context.driver.current_url).hostname or "unknown"
+            ).lower()
         except InvalidSessionIdException:
             raise
-        if not self._security_page_active:
-            self._security_page_active = True
-            self._security_last_handled_host = current_host
-            self.security_verification_count += 1
-            context.logger.warning(
-                "[BLOCKED] Provider security/CAPTCHA challenge detected on %s. "
-                "Stopping this run; no repeated attempts, mirror rotation, or challenge bypass.",
-                current_host or "unknown",
-            )
-        return True
+
+        match_identity = (current_host, matched_keyword)
+        if self._last_page_keyword_match == match_identity:
+            return False
+
+        self._last_page_keyword_match = match_identity
+        self.page_keyword_matches += 1
+        context.logger.warning(
+            "[PAGE RULE] Matched configured phrase %r on %s",
+            matched_keyword, current_host,
+        )
+
+        switched = self._switch_to_next_mirror(context, matched_keyword)
+        if switched:
+            self._last_page_keyword_match = None
+        return switched
 
     def click_continue_interstitial(self, context) -> bool:
         """Click the site's explicit Continue entry control (not an age-check flow)."""

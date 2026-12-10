@@ -16,9 +16,23 @@ from platforms.bongacams.adapter import BongaCamsAdapter
 from scenarios.inspect_interface import InspectInterfaceScenario
 
 
+# Add two or more phrases that should trigger a mirror switch.
+# Matching is case-insensitive and checks the page title + visible body text.
+# Example:
+#     "stream is offline",
+#     "room is unavailable",
+PAGE_KEYWORDS: tuple[str, ...] = (
+    # "your phrase 1",
+    # "your phrase 2",
+)
+
+
 def build_registry() -> Registry:
     registry = Registry()
-    registry.register_platform("bongacams", BongaCamsAdapter)
+    registry.register_platform(
+        "bongacams",
+        lambda: BongaCamsAdapter(page_keywords=PAGE_KEYWORDS),
+    )
     registry.register_scenario("inspect", InspectInterfaceScenario)
     return registry
 

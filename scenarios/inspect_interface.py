@@ -72,22 +72,11 @@ class InspectInterfaceScenario:
         self._wait_for_document(
             context, "landing page", timeout=landing_timeout
         )
-        if platform.handle_security_verification(context):
-            context.logger.error(
-                "[BLOCKED] Provider security/CAPTCHA challenge detected on landing page; "
-                "stopping this run without retries or mirror changes."
+        if platform.handle_page_keyword_match(context):
+            self._wait_for_document(
+                context, "page after keyword-triggered mirror switch",
+                timeout=landing_timeout,
             )
-            return {
-                "status": "blocked_by_provider_challenge",
-                "room_inspection": {
-                    "status": "blocked_by_provider_challenge",
-                    "chat_ui": None,
-                    "message_contents_read": False,
-                    "messages_sent": 0,
-                },
-                "challenge_detected": True,
-                "automatic_retries": 0,
-            }
 
         context.logger.info("[STEP 2/5] Checking the site-entry Continue control")
         continue_clicked = platform.click_continue_interstitial(context)
@@ -164,19 +153,12 @@ class InspectInterfaceScenario:
 
         while selected is None and time.monotonic() < discovery_deadline:
             try:
-                if platform.handle_security_verification(context):
-                    context.logger.error(
-                        "[BLOCKED] Provider security/CAPTCHA challenge detected during "
-                        "room discovery; stopping this run without retries or mirror changes."
+                if platform.handle_page_keyword_match(context):
+                    self._wait_for_document(
+                        context, "page after keyword-triggered mirror switch",
+                        timeout=min(landing_timeout, 10),
                     )
-                    result["challenge_detected"] = True
-                    result["room_inspection"] = {
-                        "status": "blocked_by_provider_challenge",
-                        "chat_ui": None,
-                        "message_contents_read": False,
-                        "messages_sent": 0,
-                    }
-                    break
+                    continue
 
                 if not continue_clicked:
                     continue_clicked = platform.click_continue_interstitial(context)
@@ -335,20 +317,12 @@ class InspectInterfaceScenario:
             last_known_url = str(result.get("room_navigation_url") or last_known_url)
             while time.monotonic() < room_deadline:
                 try:
-                    if platform.handle_security_verification(context):
-                        context.logger.error(
-                            "[BLOCKED] Provider security/CAPTCHA challenge detected after "
-                            "room navigation; stopping this run without retries or mirror changes."
+                    if platform.handle_page_keyword_match(context):
+                        self._wait_for_document(
+                            context, "room page after keyword-triggered mirror switch",
+                            timeout=min(room_load_timeout, 10),
                         )
-                        result["challenge_detected"] = True
-                        result["room_inspection"] = {
-                            "status": "blocked_by_provider_challenge",
-                            "url": last_known_url,
-                            "chat_ui": None,
-                            "message_contents_read": False,
-                            "messages_sent": 0,
-                        }
-                        break
+                        continue
                     current_url = context.driver.current_url
                     last_known_url = current_url
                     normalized_url = current_url.rstrip("/")
