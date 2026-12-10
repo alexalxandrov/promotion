@@ -624,7 +624,11 @@ class InspectInterfaceScenario:
                     while remaining:
                         selected = random.choice(remaining)
                         try:
-                            platform.open_selected_public_room(context, selected)
+                            open_mode = platform.open_public_room_candidate(context, selected)
+                            context.logger.info(
+                                "[NAVIGATION] Next candidate opened using %s",
+                                open_mode,
+                            )
                             opened_next = True
                             break
                         except (WebDriverException, RuntimeError, PermissionError) as exc:
