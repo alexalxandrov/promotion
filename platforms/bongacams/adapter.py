@@ -19,6 +19,17 @@ class BongaCamsAdapter(PlatformAdapter):
         "all-models", "models", "categories", "tags", "search",
     }
 
+    # These are manual-intervention gates, not mirror-selection triggers.
+    # Never rotate domains in an attempt to get around CAPTCHA, age, or
+    # authentication/security checks.
+    MANUAL_GATE_TERMS = (
+        "captcha", "recaptcha", "turnstile", "cloudflare",
+        "verify you are human", "verify you're human", "human verification",
+        "security check", "access denied",
+        "verify your age", "age verification", "date of birth",
+        "login required", "log in to continue", "sign in to continue",
+    )
+
     def __init__(
         self, page_keywords: tuple[str, ...] | list[str] | None = None
     ) -> None:
@@ -37,6 +48,7 @@ class BongaCamsAdapter(PlatformAdapter):
         )
         self.page_keyword_matches = 0
         self._last_page_keyword_match: tuple[str, str] | None = None
+        self._last_manual_gate: tuple[str, str] | None = None
         self.current_room_path: str | None = None
 
     def initialize(self, context) -> None:
@@ -479,6 +491,63 @@ class BongaCamsAdapter(PlatformAdapter):
             str(state.get("text") or ""),
         ))
 
+    def manual_gate_reason(self, context) -> str | None:
+        """Return a recognized protection/authentication gate requiring human action."""
+        try:
+            page_text = self._page_text(context).casefold()
+        except InvalidSessionIdException:
+            raise
+        except WebDriverException as exc:
+            context.logger.debug(
+                "[GATE DEBUG] Could not inspect page for manual gates: %s",
+                type(exc).__name__,
+            )
+            return None
+
+        reason = next(
+            (term for term in self.MANUAL_GATE_TERMS if term in page_text),
+            None,
+        )
+        if reason is None:
+            self._last_manual_gate = None
+            return None
+
+        try:
+            host = (urlparse(context.driver.current_url).hostname or "unknown").lower()
+        except InvalidSessionIdException:
+            raise
+        identity = (host, reason)
+        if identity != self._last_manual_gate:
+            context.logger.warning(
+                "[GATE] Detected %r on %s; mirror rotation is paused for manual handling",
+                reason, host,
+            )
+            self._last_manual_gate = identity
+        return reason
+
+    def untried_mirror_count(self) -> int:
+        """Count distinct discovered mirror hosts that have not been attempted."""
+        hosts = {
+            (urlparse(candidate_url).hostname or "").lower()
+            for candidate_url in self.mirror_candidate_urls
+        }
+        hosts.discard("")
+        return len(hosts - self.attempted_mirror_hosts)
+
+    def has_untried_mirrors(self) -> bool:
+        return self.untried_mirror_count() > 0
+
+    def advance_to_next_mirror(self, context, reason: str) -> bool:
+        """Try one unvisited mirror, unless the current page is a manual gate."""
+        gate_reason = self.manual_gate_reason(context)
+        if gate_reason:
+            context.logger.warning(
+                "[MIRROR] Not switching mirrors because manual gate %r is present",
+                gate_reason,
+            )
+            return False
+        return self._switch_to_next_mirror(context, reason)
+
     def _switch_to_next_mirror(self, context, matched_keyword: str) -> bool:
         """Switch to the next untried, pre-checked mirror and retain the current room path."""
         for candidate_url in self.mirror_candidate_urls:
@@ -531,6 +600,11 @@ class BongaCamsAdapter(PlatformAdapter):
     def handle_page_keyword_match(self, context) -> bool:
         """Switch mirrors when any operator-configured phrase appears in page text."""
         if not self.page_keywords:
+            return False
+
+        # A configured phrase must never cause rotation around a known
+        # CAPTCHA, age-verification, authentication, or security gate.
+        if self.manual_gate_reason(context):
             return False
 
         try:
