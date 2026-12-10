@@ -4,6 +4,7 @@ from __future__ import annotations
 from urllib.parse import urlparse
 
 from selenium.common.exceptions import TimeoutException, WebDriverException
+import time
 
 from platforms.base import PlatformAdapter
 
@@ -266,52 +267,109 @@ class BongaCamsAdapter(PlatformAdapter):
                 break
 
         context.logger.info("Detected %d visible public room candidates", len(output))
-        return output
-
-    def click_continue_interstitial(self, context) -> bool:
-        """Click the site's explicit Continue entry control (not an age-check flow)."""
-        script = r"""
-        const visible = (el) => {
-          const r = el.getBoundingClientRect();
-          const s = getComputedStyle(el);
-          return r.width > 0 && r.height > 0 && s.display !== 'none' &&
-            s.visibility !== 'hidden' && Number(s.opacity) !== 0;
-        };
-        const controls = Array.from(document.querySelectorAll(
-          'button, [role="button"], a, input[type="button"], input[type="submit"]'
-        ));
-        const exact = controls.filter((el) => {
-          if (!visible(el) || el.disabled) return false;
-          const label = (el.innerText || el.getAttribute('aria-label') ||
-            el.getAttribute('title') || el.value || '')
-            .replace(/\s+/g, ' ').trim().toLowerCase();
-          return label === 'continue' || label === 'continue to site';
-        });
-        if (!exact.length) return {clicked:false, matching_controls:0};
-        const el = exact[0];
-        const label = (el.innerText || el.getAttribute('aria-label') ||
-          el.getAttribute('title') || el.value || '').replace(/\s+/g, ' ').trim();
-        el.click();
-        return {clicked:true, label, matching_controls:exact.length,
-          tag:el.tagName.toLowerCase(), class_name:String(el.className || '').slice(0,160)};
-        """;
-        try:
-            outcome = context.driver.execute_script(script) or {"clicked": False};
-        except WebDriverException as exc:
-            context.logger.warning("Continue control click failed: %s", type(exc).__name__);
-            return False
-        if outcome.get("clicked"):
-            context.logger.info(
-                "Clicked site-entry Continue control: label=%r tag=%s class=%r matches=%s",
-                outcome.get("label"), outcome.get("tag"),
-                outcome.get("class_name"), outcome.get("matching_controls")
-            )
-            return True
-        context.logger.info(
-            "Site-entry Continue control not currently visible; matching controls=%s",
-            outcome.get("matching_controls", 0)
+        ret    def click_continue_interstitial(self, context) -> bool:
+        """Click the site's explicit Continue entry control with a native WebDriver click."""
+        selector = (
+            "button, [role='button'], a, "
+            "input[type='button'], input[type='submit']"
         )
-        return False
+        controls = context.driver.find_elements("css selector", selector)
+        target = None
+        matching_count = 0
+
+        for element in controls:
+            try:
+                if not element.is_displayed() or not element.is_enabled():
+                    continue
+                label = (
+                    element.text
+                    or self._attribute(element, "aria-label")
+                    or self._attribute(element, "title")
+                    or self._attribute(element, "value")
+                )
+                normalized = " ".join(label.split()).strip().lower()
+                if normalized in {"continue", "continue to site"}:
+                    matching_count += 1
+                    if target is None:
+                        target = element
+            except WebDriverException:
+                continue
+
+        if target is None:
+            context.logger.info(
+                "Site-entry Continue control not currently visible; matching controls=%s",
+                matching_count,
+            )
+            return False
+
+        try:
+            label = (
+                target.text
+                or self._attribute(target, "aria-label")
+                or self._attribute(target, "title")
+                or self._attribute(target, "value")
+            )
+            tag = (target.tag_name or "").lower()
+            class_name = self._attribute(target, "class")[:160]
+            # WebDriver click generates the normal pointer/mouse interaction sequence.
+            # Do not replace this with JavaScript element.click().
+            target.click()
+        except WebDriverException as exc:
+            context.logger.warning(
+                "Native site-entry Continue click failed: %s", type(exc).__name__
+            )
+            return False
+
+        context.logger.info(
+            "Dispatched native WebDriver click on site-entry Continue: "
+            "label=%r tag=%s class=%r matches=%s",
+            label, tag, class_name, matching_count,
+        )
+
+        # Verify whether the exact entry control was dismissed. Keep the result
+        # diagnostic-only: a site may navigate asynchronously after the click.
+        remaining_visible = None
+        for _ in range(12):
+            try:
+                remaining_visible = context.driver.execute_script(
+                    """
+                    const visible = (el) => {
+                      const r = el.getBoundingClientRect();
+                      const s = getComputedStyle(el);
+                      return r.width > 0 && r.height > 0 &&
+                        s.display !== 'none' && s.visibility !== 'hidden' &&
+                        Number(s.opacity) !== 0;
+                    };
+                    return Array.from(document.querySelectorAll(
+                      'button, [role="button"], a, input[type="button"], input[type="submit"]'
+                    )).filter((el) => {
+                      if (!visible(el) || el.disabled) return false;
+                      const label = (el.innerText || el.getAttribute('aria-label') ||
+                        el.getAttribute('title') || el.value || '')
+                        .replace(/\\s+/g, ' ').trim().toLowerCase();
+                      return label === 'continue' || label === 'continue to site';
+                    }).length;
+                    """
+                )
+                if not remaining_visible:
+                    context.logger.info(
+                        "Site-entry Continue control is no longer visible after native click"
+                    )
+                    break
+            except WebDriverException:
+                # A navigation can temporarily invalidate the current document.
+                remaining_visible = 0
+                break
+            time.sleep(0.5)
+
+        if remaining_visible:
+            context.logger.warning(
+                "Native Continue click was dispatched, but the Continue control "
+                "remained visible after 6 seconds"
+            )
+        return True
+
+turn False
 
     def accept_cookie_consent(self, context) -> bool:
         """Accept only an explicitly identified cookie-consent control."""
