@@ -109,9 +109,9 @@ def load_config() -> AppConfig:
             scenario=str(runtime["scenario"]).lower(),
             browser=str(runtime["browser"]).lower(),
             headless=bool(runtime.get("headless", False)),
-            page_load_timeout=max(60, int(runtime.get("page_load_timeout", 60))),
-            implicit_wait=max(60, int(runtime.get("implicit_wait", 60))),
-            explicit_wait=max(60, int(runtime.get("explicit_wait", 60))),
+            page_load_timeout=60,
+            implicit_wait=60,
+            explicit_wait=60,
             browser_binary=str(browser_binary) if browser_binary else None,
             driver_path=str(driver_path) if driver_path else None,
             page_load_strategy=page_load_strategy,
@@ -121,7 +121,7 @@ def load_config() -> AppConfig:
             max_links=max(1, int(inspection.get("max_links", 120))),
             max_controls=max(1, int(inspection.get("max_controls", 150))),
             save_screenshot=bool(inspection.get("save_screenshot", True)),
-            dynamic_wait=max(60, int(inspection.get("dynamic_wait", 60))),
+            dynamic_wait=60,
             max_room_candidates=max(
                 1, int(inspection.get("max_room_candidates", 60))
             ),
@@ -132,15 +132,9 @@ def load_config() -> AppConfig:
                 str(inspection.get("preferred_room_url")).strip()
                 if inspection.get("preferred_room_url") else None
             ),
-            landing_page_timeout=max(
-                60, int(inspection.get("landing_page_timeout", 60))
-            ),
-            room_discovery_timeout=max(
-                60, int(inspection.get("room_discovery_timeout", 60))
-            ),
-            room_load_timeout=max(
-                60, int(inspection.get("room_load_timeout", 60))
-            ),
+            landing_page_timeout=60,
+            room_discovery_timeout=60,
+            room_load_timeout=60,
         ),
         diagnostics=DiagnosticsConfig(
             enabled=bool(diagnostics.get("enabled", True)),
