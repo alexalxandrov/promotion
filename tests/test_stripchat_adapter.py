@@ -148,21 +148,38 @@ class PublicRoomAccessAndVideoControlTests(unittest.TestCase):
         result = adapter.inspect_room_unlock(SimpleNamespace(driver=driver))
         self.assertFalse(result["unlock_visible"])
 
-    def test_clicks_only_reported_explicit_play_or_live_control(self):
+    def test_clicks_only_reported_explicit_play_or_live_control_with_native_webdriver(self):
         adapter = StripchatAdapter()
+        target = SimpleNamespace(
+            is_displayed=Mock(return_value=True),
+            click=Mock(),
+        )
         driver = SimpleNamespace(execute_script=Mock(return_value={
-            "clicked": True,
+            "candidate": target,
             "label": "Play",
+            "control_kind": "semantic_control",
+            "player_root_count": 1,
+            "live_overlay_count": 0,
         }))
         result = adapter.activate_public_video_control(SimpleNamespace(driver=driver))
         self.assertTrue(result["clicked"])
         self.assertEqual(result["label"], "Play")
         self.assertEqual(result["status"], "clicked")
+        self.assertEqual(result["click_method"], "webdriver_native")
+        target.is_displayed.assert_called_once()
+        target.click.assert_called_once()
+        script = driver.execute_script.call_args.args[0]
+        self.assertNotIn("el.click()", script)
+        self.assertIn("candidate: el", script)
 
     def test_recognizes_stripchat_live_overlay_only_inside_a_video_player(self):
         adapter = StripchatAdapter()
+        target = SimpleNamespace(
+            is_displayed=Mock(return_value=True),
+            click=Mock(),
+        )
         driver = SimpleNamespace(execute_script=Mock(return_value={
-            "clicked": True,
+            "candidate": target,
             "label": "Stripchat toggle overlay",
             "control_kind": "stripchat_toggle_overlay",
             "player_root_count": 6,
@@ -175,6 +192,7 @@ class PublicRoomAccessAndVideoControlTests(unittest.TestCase):
         self.assertEqual(result["control_kind"], "stripchat_toggle_overlay")
         self.assertEqual(result["player_root_count"], 6)
         self.assertEqual(result["live_overlay_count"], 1)
+        target.click.assert_called_once()
 
         script = driver.execute_script.call_args.args[0]
         self.assertIn(".player-controls-layers__layer--toggle", script)
@@ -182,8 +200,9 @@ class PublicRoomAccessAndVideoControlTests(unittest.TestCase):
         self.assertIn("const overlayElements = new Set();", script)
         self.assertIn("label: label || 'Stripchat toggle overlay'", script)
         self.assertIn("control_kind: label ? 'live_overlay' : 'stripchat_toggle_overlay'", script)
-        overlay_logic = script.split("// Retain support", 1)[0]
-        self.assertNotIn("if (!label) continue;", overlay_logic)
+        overlay_logic = script.split("// Keep the semantic fallback", 1)[0]
+        self.assertNotIn("el.click()", overlay_logic)
+        self.assertIn("candidate: el", script)
         self.assertIn("button, [role=\"button\"]", script)
         self.assertIn("excludedChat", script)
         self.assertNotIn("[onclick]", script)
@@ -197,6 +216,46 @@ class PublicRoomAccessAndVideoControlTests(unittest.TestCase):
         result = adapter.activate_public_video_control(SimpleNamespace(driver=driver))
         self.assertFalse(result["clicked"])
         self.assertEqual(result["status"], "play_or_live_control_not_found")
+
+    def test_video_probe_preserves_hidden_video_state_for_diagnosis(self):
+        adapter = StripchatAdapter()
+        video_state = {
+            "visible": False,
+            "ready_state": 0,
+            "network_state": 3,
+            "width": 0,
+            "height": 0,
+            "paused": True,
+            "current_source_present": False,
+            "css_display": "none",
+            "css_visibility": "visible",
+            "css_opacity": "1",
+            "rect_width": 0,
+            "rect_height": 0,
+            "parent_class": "VideoPlayer",
+            "error_code": 0,
+            "has_decoded_frame": False,
+            "playable": False,
+        }
+        driver = SimpleNamespace(execute_script=Mock(return_value={
+            "video_element_count": 1,
+            "visible_video_count": 0,
+            "decoded_video_count": 0,
+            "ready_video_count": 0,
+            "playable_video_found": False,
+            "videos": [video_state],
+        }))
+        result = adapter.inspect_video_player(SimpleNamespace(driver=driver))
+        self.assertFalse(result["playable_video_found"])
+        self.assertEqual(result["video_element_count"], 1)
+        self.assertEqual(result["videos"][0]["network_state"], 3)
+        self.assertEqual(result["videos"][0]["css_display"], "none")
+        self.assertEqual(result["videos"][0]["parent_class"], "VideoPlayer")
+        script = driver.execute_script.call_args.args[0]
+        self.assertIn("network_state", script)
+        self.assertIn("error_code", script)
+        self.assertIn("parent_class", script)
+        self.assertNotIn("currentSrc:", script)
 
     def test_candidate_metadata_preserves_unlock_marker(self):
         adapter = StripchatAdapter()
