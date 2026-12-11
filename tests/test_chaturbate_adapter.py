@@ -7,6 +7,7 @@ from unittest.mock import Mock, patch
 
 from platforms.chaturbate.adapter import ChaturbateAdapter
 from scenarios.inspect_interface import InspectInterfaceScenario
+from core.dual_gate import PlatformGateDetected
 
 
 class FakeChatElement:
@@ -124,15 +125,17 @@ class ChaturbateAdapterTests(unittest.TestCase):
 
         driver.get.assert_not_called()
 
-    def test_auth_watchdog_waits_until_both_sites_are_clear(self):
+    def test_auth_watchdog_stops_without_terminal_prompt(self):
         context = Mock()
         context.logger = Mock()
-        context.gate_watchdog = Mock(side_effect=[True, True, False])
-        with patch("builtins.input") as input_mock, patch("scenarios.inspect_interface.time.sleep"):
-            resumed = InspectInterfaceScenario._wait_if_manual_gate(context, Mock())
-        self.assertTrue(resumed)
-        self.assertEqual(input_mock.call_count, 2)
-        self.assertEqual(context.gate_watchdog.call_count, 3)
+        context.gate_watchdog = Mock(
+            side_effect=PlatformGateDetected("chaturbate", "cloudflare_challenge")
+        )
+        with patch("builtins.input", side_effect=AssertionError("input must not be called")) as input_mock:
+            with self.assertRaises(PlatformGateDetected):
+                InspectInterfaceScenario._wait_if_manual_gate(context, Mock())
+        input_mock.assert_not_called()
+        context.gate_watchdog.assert_called_once_with()
 
 
 if __name__ == "__main__":
