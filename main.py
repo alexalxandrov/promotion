@@ -103,3 +103,23 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+# ---------------------------------------------------------------------------
+# Draft message sequence for ONE public room.
+# Documentation only: every line below is commented out and has no runtime
+# effect. Intervals are seconds to wait AFTER the previous message.
+#
+# MESSAGE_TEMPLATES = [
+#     "Привет всем! Рада видеть вас в комнате 😊",
+#     "Как настроение? Как проходит ваш вечер?",
+#     "Спасибо, что заглянули и остаетесь на общение!",
+# ]
+#
+# MESSAGE_INTERVALS_SECONDS = [
+#     45,  # pause between message 1 and message 2
+#     60,  # pause between message 2 and message 3
+# ]
+#
+# Keep one interval for each gap between consecutive messages.
+# This draft is intended for one room only; it does not configure room rotation.
+# ---------------------------------------------------------------------------
