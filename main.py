@@ -14,6 +14,7 @@ from core.logger import configure_logging
 from core.orchestrator import Orchestrator
 from core.registry import Registry
 from platforms.stripchat.adapter import StripchatAdapter
+from platforms.chaturbate.adapter import ChaturbateAdapter
 from scenarios.inspect_interface import InspectInterfaceScenario
 
 
@@ -34,6 +35,10 @@ def build_registry() -> Registry:
             continue_button_text=CONTINUE_BUTTON_TEXT,
             chat_message_text=CHAT_MESSAGE_TEXT,
         ),
+    )
+    registry.register_platform(
+        "chaturbate",
+        lambda: ChaturbateAdapter(chat_message_text=CHAT_MESSAGE_TEXT),
     )
     registry.register_scenario("inspect", InspectInterfaceScenario)
     return registry

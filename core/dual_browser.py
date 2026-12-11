@@ -20,6 +20,7 @@ class DualBrowserManager:
         self.logger = logger
         self.primary_manager: BrowserManager | None = None
         self.secondary_manager: BrowserManager | None = None
+        self.secondary_driver = None
 
         runtime = config.runtime
         if not runtime.dual_browser_enabled:
@@ -80,6 +81,7 @@ class DualBrowserManager:
         try:
             primary_driver = self.primary_manager.start()
             secondary_driver = self.secondary_manager.start()
+            self.secondary_driver = secondary_driver
             secondary_driver.get(self.secondary_url)
             self.logger.info(
                 "[BROWSER] Split layout: Stripchat left (%sx%s), Chaturbate right (%sx%s)",
@@ -113,5 +115,6 @@ class DualBrowserManager:
                     "[BROWSER] Could not close one browser session: %s",
                     type(exc).__name__,
                 )
+        self.secondary_driver = None
         if first_error is not None:
             raise first_error
