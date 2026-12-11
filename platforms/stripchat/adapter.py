@@ -254,10 +254,10 @@ class StripchatAdapter(PlatformAdapter):
             ],
             "note": (
                 "The scenario may open one operator-selected public room card. "
-                "It does not read chat messages. If CHAT_MESSAGE_TEXT is configured, it may make "
-                "at most one send attempt per public room during the run, only when an authenticated "
-                "public composer and its send control are available. It does not open private "
-                "sessions, make purchases, or bypass age/CAPTCHA/authentication gates."
+                "It does not read chat messages. If CHAT_DRAFT_TEXT is configured, it may type "
+                "one unsent draft into the visible public composer per program run. It never "
+                "clicks Send and does not open private sessions, make purchases, or bypass "
+                "age/CAPTCHA/authentication gates."
             ),
         }
 
