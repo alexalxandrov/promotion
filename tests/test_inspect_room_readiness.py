@@ -3,6 +3,7 @@ import unittest
 from types import SimpleNamespace
 
 from scenarios.inspect_interface import InspectInterfaceScenario
+from core.dual_gate import PlatformGateDetected
 
 
 class StubDriver:
@@ -160,28 +161,30 @@ class RoomDocumentReadinessTests(unittest.TestCase):
         self.assertEqual(result["status"], "duration_elapsed")
         self.assertEqual(result["configured_seconds"], 0.0)
 
-    def test_ready_room_dwell_pauses_until_a_protective_gate_is_cleared(self):
+    def test_ready_room_dwell_stops_when_a_protective_gate_is_detected(self):
         from unittest.mock import Mock, patch
 
         context = SimpleNamespace(
-            logger=SimpleNamespace(info=lambda *args: None),
+            logger=Mock(),
             driver=SimpleNamespace(current_url="https://stripchat.com/sample"),
         )
         platform = SimpleNamespace(
+            name="stripchat",
             classify_public_route=lambda _url: "public_room",
-            has_manual_gate=Mock(side_effect=[True, False]),
+            manual_gate_report=lambda _context: {
+                "detected": True, "reason": "cloudflare_challenge"
+            },
         )
         with (
-            patch("scenarios.inspect_interface.time.monotonic", side_effect=[10.0, 10.0, 20.0, 20.0]),
+            patch("scenarios.inspect_interface.time.monotonic", side_effect=[10.0, 11.0]),
             patch("scenarios.inspect_interface.time.sleep"),
-            patch("builtins.input") as input_mock,
+            patch("builtins.input", side_effect=AssertionError("input must not be called")) as input_mock,
         ):
-            result = InspectInterfaceScenario._hold_ready_room(
-                context, platform, deadline=20.0
-            )
-        self.assertEqual(result["status"], "duration_elapsed")
-        self.assertEqual(platform.has_manual_gate.call_count, 2)
-        input_mock.assert_called_once()
+            with self.assertRaises(PlatformGateDetected):
+                InspectInterfaceScenario._hold_ready_room(
+                    context, platform, deadline=20.0
+                )
+        input_mock.assert_not_called()
 
 
 if __name__ == "__main__":
