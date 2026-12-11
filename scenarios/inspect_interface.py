@@ -1165,21 +1165,21 @@ class InspectInterfaceScenario:
 
                     if timeout_chat.get("chat_root_found") and timeout_chat.get("composer_enabled"):
                         self._print_chat_summary(timeout_chat)
-                        timeout_send = platform.send_public_chat_message(context)
+                        timeout_send = platform.type_public_chat_draft(context)
                         timeout_url = context.driver.current_url
                         timeout_status = (
-                            "public_chat_message_sent"
-                            if timeout_send.get("sent")
-                            else "public_chat_send_" + str(timeout_send.get("status") or "failed")
+                            "public_chat_draft_ready_for_manual_review"
+                            if timeout_send.get("status") == "draft_typed"
+                            else "public_chat_draft_" + str(timeout_send.get("status") or "failed")
                         )
                         result["room_inspection"] = {
                             "status": timeout_status,
                             "url": timeout_url,
                             "chat_ui": timeout_chat,
                             "video": timeout_video,
-                            "manual_action_required": False,
+                            "manual_action_required": True,
                             "message_contents_read": False,
-                            "messages_sent": 1 if timeout_send.get("sent") else 0,
+                            "messages_sent": 0,
                             "message_send": timeout_send,
                             "room_dwell": {
                                 "status": "single_room_chat_action_completed",
@@ -1189,10 +1189,11 @@ class InspectInterfaceScenario:
                         }
                         room_inspected = True
                         context.logger.info(
-                            "[CHAT MESSAGE] Final composer check: attempted=%s sent_confirmed=%s status=%s",
+                            "[CHAT DRAFT] Final composer check: attempted=%s status=%s field=%s class=%s",
                             timeout_send.get("attempted"),
-                            timeout_send.get("sent"),
                             timeout_send.get("status"),
+                            timeout_send.get("field_tag", "-"),
+                            timeout_send.get("field_class", "-"),
                         )
                     else:
                         skip_current_room = True
