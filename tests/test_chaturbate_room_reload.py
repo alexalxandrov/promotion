@@ -30,7 +30,7 @@ class PublicRoomReloadTests(unittest.TestCase):
         wait_page.assert_called_once()
         self.assertIn("public room after one reload", wait_page.call_args.args[1])
 
-    def test_continuous_room_scan_retries_after_an_empty_listing(self):
+    def test_continuous_room_scan_retries_after_an_empty_chaturbate_listing(self):
         from types import SimpleNamespace
 
         candidate = {
@@ -71,7 +71,64 @@ class PublicRoomReloadTests(unittest.TestCase):
             ),
             patch("scenarios.inspect_interface.time.sleep"),
         ):
-            selected = InspectInterfaceScenario._open_chaturbate_room_until_available(
+            selected = InspectInterfaceScenario._open_public_room_until_available(
+                context,
+                platform,
+                candidate_pool={},
+                attempted_candidates=set(),
+                discovery_timeout=0,
+                scan_interval=0.1,
+                scroll_interval=0.1,
+                poll_interval=0.1,
+            )
+
+        self.assertEqual(selected, candidate)
+        self.assertEqual(platform.find_public_room_candidates.call_count, 2)
+        driver.refresh.assert_called_once_with()
+
+    def test_continuous_room_scan_also_recovers_stripchat(self):
+        from types import SimpleNamespace
+
+        candidate = {
+            "href": "https://stripchat.com/example_room/",
+            "label": "Example",
+        }
+        driver = SimpleNamespace(
+            current_url="https://stripchat.com/",
+            refresh=Mock(),
+        )
+        context = SimpleNamespace(driver=driver, logger=Mock())
+        platform = Mock()
+        platform.name = "stripchat"
+        platform.fresh_room_candidates_only = False
+        platform.is_allowed_public_landing_url.side_effect = (
+            lambda url: url == "https://stripchat.com/"
+        )
+        platform.is_allowed_public_room_url.side_effect = (
+            lambda url: url == candidate["href"]
+        )
+        platform.matches_preferred_room_url.side_effect = (
+            lambda current, expected: current == expected
+        )
+        platform.find_public_room_candidates.side_effect = [[], [candidate]]
+
+        def open_candidate(_context, selected):
+            driver.current_url = selected["href"]
+            return "card_click"
+
+        platform.open_public_room_candidate.side_effect = open_candidate
+
+        with (
+            patch.object(InspectInterfaceScenario, "_wait_if_manual_gate"),
+            patch.object(InspectInterfaceScenario, "_wait_for_document"),
+            patch.object(
+                InspectInterfaceScenario,
+                "_refresh_public_room_candidates",
+                return_value=[],
+            ),
+            patch("scenarios.inspect_interface.time.sleep"),
+        ):
+            selected = InspectInterfaceScenario._open_public_room_until_available(
                 context,
                 platform,
                 candidate_pool={},
