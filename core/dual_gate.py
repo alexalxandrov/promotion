@@ -1,15 +1,25 @@
-"""Coordinate authentication/access pauses across independent browser workers."""
+"""Detect protective/access gates without terminal prompts or cross-site pauses."""
 from __future__ import annotations
 
 import threading
 
 
-class DualGateCoordinator:
-    """Pause every worker when either platform requires manual account verification.
+class PlatformGateDetected(RuntimeError):
+    """Raised when one platform presents a login or protective-access gate."""
 
-    Each worker inspects only its own WebDriver, avoiding cross-thread Selenium
-    access. Workers meet at scenario checkpoints and resume only after every
-    configured platform has independently cleared its gate.
+    def __init__(self, platform_name: str, reason: str = "protective_or_access_gate"):
+        self.platform_name = str(platform_name or "unknown")
+        self.reason = str(reason or "protective_or_access_gate")
+        super().__init__(
+            f"{self.platform_name} presented a protective/access gate ({self.reason})"
+        )
+
+
+class DualGateCoordinator:
+    """Check each browser independently; never pause a peer or prompt for input.
+
+    A detected gate ends only the affected platform worker. It is not solved,
+    clicked through, hidden, or retried on another host.
     """
 
     def __init__(self, platform_names, logger):
@@ -17,101 +27,50 @@ class DualGateCoordinator:
         if len(self.platform_names) < 2:
             raise ValueError("DualGateCoordinator requires at least two platforms")
         self.logger = logger
-        self._condition = threading.Condition()
-        self._prompt_lock = threading.Lock()
-        self._paused = False
-        self._ready = set()
+        self._lock = threading.Lock()
         self._failure = None
 
     def abort(self, error: BaseException) -> None:
-        with self._condition:
+        """Propagate unexpected worker failures to the peer at its next checkpoint."""
+        with self._lock:
             if self._failure is None:
                 self._failure = error
-            self._condition.notify_all()
 
     def wait_if_needed(self, context, platform) -> bool:
+        """Return immediately when clear; raise for a gate on this worker only."""
         site = str(getattr(context, "platform_name", platform.name))
         if site not in self.platform_names:
             raise RuntimeError(f"Unregistered platform worker: {site}")
 
-        was_paused = False
-        while True:
-            with self._condition:
-                if self._failure is not None:
-                    raise RuntimeError(
-                        "The parallel inspection was stopped because its peer failed"
-                    ) from self._failure
+        with self._lock:
+            failure = self._failure
+        if failure is not None:
+            raise RuntimeError(
+                "The parallel inspection was stopped because its peer failed"
+            ) from failure
 
-            try:
-                # This call is made only by the worker that owns this WebDriver.
-                gate_detected = bool(platform.has_manual_gate(context))
-            except Exception as exc:
-                self.abort(exc)
-                raise RuntimeError(
-                    f"Could not verify account/access state for {site}; stopping both sites"
-                ) from exc
-
-            with self._condition:
-                if self._failure is not None:
-                    raise RuntimeError(
-                        "The parallel inspection was stopped because its peer failed"
-                    ) from self._failure
-
-                if gate_detected:
-                    if not self._paused:
-                        self.logger.warning(
-                            "[AUTH PAUSE] %s requires manual verification; pausing both sites",
-                            site,
-                        )
-                        self._paused = True
-                        self._ready.clear()
-                    self._ready.discard(site)
-                elif self._paused:
-                    self._ready.add(site)
-
-                if not self._paused:
-                    return was_paused
-
-                was_paused = True
-
-                if self._ready == self.platform_names:
-                    self._paused = False
-                    self._ready.clear()
-                    resumed = True
-                    self.logger.info(
-                        "[AUTH PAUSE] Both sites are clear; resuming parallel inspection"
-                    )
-                    self._condition.notify_all()
-                    return True
-
-                self._condition.notify_all()
-
-            if gate_detected:
-                # Only one terminal prompt is active at a time. Recheck after
-                # acquiring the lock because another worker may have cleared
-                # its gate while this worker waited for the prompt.
-                with self._prompt_lock:
-                    try:
-                        if platform.has_manual_gate(context):
-                            print(
-                                f"\n[AUTH PAUSE] {site} needs manual login/verification. "
-                                "Both browser windows are paused and remain open."
-                            )
-                            input(
-                                "[AUTH PAUSE] Complete the check in the browser, "
-                                "then press Enter..."
-                            )
-                    except EOFError as exc:
-                        error = RuntimeError(
-                            "No interactive terminal is available for manual account verification"
-                        )
-                        self.abort(error)
-                        raise error from exc
-                    except Exception as exc:
-                        self.abort(exc)
-                        raise RuntimeError(
-                            f"Could not recheck account/access state for {site}"
-                        ) from exc
+        try:
+            report_method = getattr(platform, "manual_gate_report", None)
+            if callable(report_method):
+                report = report_method(context) or {}
+                detected = bool(report.get("detected"))
+                reason = str(report.get("reason") or "protective_or_access_gate")
             else:
-                with self._condition:
-                    self._condition.wait(timeout=0.35)
+                detected = bool(platform.has_manual_gate(context))
+                reason = "protective_or_access_gate"
+        except Exception as exc:
+            self.abort(exc)
+            raise RuntimeError(
+                f"Could not verify account/access state for {site}; stopping safely"
+            ) from exc
+
+        if detected:
+            self.logger.warning(
+                "[ACCESS GATE] %s presented a protective/access gate (%s); "
+                "stopping only this platform worker without a manual prompt",
+                site,
+                reason,
+            )
+            raise PlatformGateDetected(site, reason)
+
+        return False
