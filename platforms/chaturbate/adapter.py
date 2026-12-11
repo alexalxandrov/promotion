@@ -128,9 +128,14 @@ class ChaturbateAdapter(StripchatAdapter):
             room_path = urlparse(current_url).path.rstrip("/") or "/"
             room_key = room_path.casefold()
             self.current_room_path = room_path
-            if room_key in self._chat_message_attempted_rooms:
-                return {"attempted": False, "sent": False, "status": "already_attempted"}
-            self._chat_message_attempted_rooms.add(room_key)
+            attempts_for_room = self._chat_message_attempts_by_room.get(room_key, 0)
+            if attempts_for_room >= self._max_chat_message_attempts_per_room:
+                return {
+                    "attempted": False,
+                    "sent": False,
+                    "status": "room_send_limit_reached",
+                    "attempts_for_room": attempts_for_room,
+                }
 
             gate = self.manual_gate_report(context)
             if gate.get("detected"):
@@ -187,8 +192,13 @@ class ChaturbateAdapter(StripchatAdapter):
                 if send_button is None:
                     continue
 
-                if not self._reserve_public_chat_send_attempt():
-                    return {"attempted": False, "sent": False, "status": "run_send_limit_reached"}
+                if not self._reserve_public_chat_send_attempt(room_key):
+                    return {
+                        "attempted": False,
+                        "sent": False,
+                        "status": "room_send_limit_reached",
+                        "attempts_for_room": self._chat_message_attempts_by_room.get(room_key, 0),
+                    }
 
                 field.click()
                 field.send_keys(message)
