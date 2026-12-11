@@ -2,10 +2,47 @@
 from __future__ import annotations
 
 import unittest
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from platforms.chaturbate.adapter import ChaturbateAdapter
 from scenarios.inspect_interface import InspectInterfaceScenario
+
+
+class FakeChatElement:
+    def __init__(self, *, text="", children=None, on_click=None):
+        self.text_content = text
+        self.children = children or {}
+        self.on_click = on_click
+        self.selectors = []
+
+    def is_displayed(self):
+        return True
+
+    def is_enabled(self):
+        return True
+
+    def get_attribute(self, name):
+        if name in {"textContent", "innerText"}:
+            return self.text_content
+        if name == "value":
+            return ""
+        return ""
+
+    def find_elements(self, _by, selector):
+        self.selectors.append(selector)
+        if "contenteditable" in selector:
+            return self.children.get("field", [])
+        if "SendButton" in selector:
+            return self.children.get("send", [])
+        return []
+
+    def click(self):
+        if self.on_click:
+            self.on_click()
+
+    def send_keys(self, value):
+        self.text_content += value
 
 
 class ChaturbateAdapterTests(unittest.TestCase):
@@ -28,6 +65,64 @@ class ChaturbateAdapterTests(unittest.TestCase):
         context.config.platforms = {"chaturbate": {"base_url": "https://example.com/"}}
         with self.assertRaises(ValueError):
             adapter.initialize(context)
+
+    def test_cloudflare_challenge_url_is_a_manual_gate(self):
+        adapter = ChaturbateAdapter()
+        context = SimpleNamespace(
+            driver=SimpleNamespace(
+                current_url="https://chaturbate.com/some_model/?__cf_chl_rt_tk=temporary-token"
+            )
+        )
+        gate = adapter.manual_gate_report(context)
+        self.assertTrue(gate["detected"])
+        self.assertEqual(gate["reason"], "cloudflare_challenge")
+
+    def test_chaturbate_public_composer_uses_contenteditable_div_and_send_button(self):
+        adapter = ChaturbateAdapter(chat_message_text="hiiii)")
+        adapter.allowed_hosts = {"chaturbate.com"}
+
+        field = FakeChatElement()
+        send_button = FakeChatElement(on_click=lambda: setattr(field, "text_content", ""))
+        form = FakeChatElement(children={"field": [field], "send": [send_button]})
+
+        context = SimpleNamespace(
+            driver=SimpleNamespace(
+                current_url="https://chaturbate.com/some_model/",
+                find_elements=Mock(return_value=[form]),
+            ),
+            logger=SimpleNamespace(info=Mock(), warning=Mock()),
+        )
+        adapter.manual_gate_report = Mock(return_value={"detected": False})
+        adapter.inspect_chat_interface = Mock(return_value={
+            "chat_root_found": True,
+            "composer_enabled": True,
+            "login_control_visible": True,
+        })
+
+        result = adapter.send_public_chat_message(context)
+
+        self.assertTrue(result["attempted"])
+        self.assertTrue(result["sent"])
+        self.assertEqual(result["status"], "sent_confirmed")
+        self.assertIn("contenteditable", form.selectors[0])
+        self.assertIn("SendButton", form.selectors[1])
+
+    def test_failed_card_click_does_not_fall_back_to_direct_navigation(self):
+        adapter = ChaturbateAdapter()
+        adapter.allowed_hosts = {"chaturbate.com"}
+        adapter.open_selected_public_room = Mock(side_effect=RuntimeError("anchor_missing"))
+        driver = SimpleNamespace(
+            current_url="https://chaturbate.com/",
+            get=Mock(),
+        )
+        context = SimpleNamespace(driver=driver)
+
+        with self.assertRaises(RuntimeError):
+            adapter.open_public_room_candidate(
+                context, {"href": "https://chaturbate.com/some_model/"}
+            )
+
+        driver.get.assert_not_called()
 
     def test_auth_watchdog_waits_until_both_sites_are_clear(self):
         context = Mock()
