@@ -108,7 +108,45 @@ class ChaturbateAdapterTests(unittest.TestCase):
         self.assertEqual(result["status"], "sent_confirmed")
         self.assertEqual(field.text_content, "")
         self.assertEqual(driver.find_elements.call_args.args[1], "form.chat-input-form")
-        self.assertEqual(field.sent if hasattr(field, "sent") else None, None)
+
+        second = adapter.send_public_chat_message(context)
+        third = adapter.send_public_chat_message(context)
+        self.assertEqual(second["status"], "sent_confirmed")
+        self.assertEqual(third["status"], "room_send_limit_reached")
+
+    def test_finds_public_composer_outside_form_using_logged_dom_classes(self):
+        adapter = ChaturbateAdapter(chat_message_text="hiiii)")
+        adapter.allowed_hosts = {"chaturbate.com"}
+        field = FakeChatElement()
+        button = FakeChatElement(
+            on_click=lambda: setattr(field, "text_content", ""),
+            class_name="Button SendButton SplitMode chat",
+        )
+
+        def find_elements(_by, selector):
+            if selector == "form.chat-input-form":
+                return []
+            if "contenteditable" in selector:
+                return [field]
+            if "SendButton.chat" in selector:
+                return [button]
+            return []
+
+        driver = SimpleNamespace(
+            current_url="https://chaturbate.com/brazilians_doitbetter/",
+            find_elements=Mock(side_effect=find_elements),
+        )
+        context = SimpleNamespace(driver=driver, logger=Mock())
+        adapter.manual_gate_report = Mock(return_value={"detected": False})
+        adapter.inspect_chat_interface = Mock(return_value={
+            "chat_root_found": True,
+            "composer_enabled": True,
+        })
+
+        result = adapter.send_public_chat_message(context)
+
+        self.assertEqual(result["status"], "sent_confirmed")
+        self.assertEqual(button.class_name, "Button SendButton SplitMode chat")
 
     def test_chaturbate_respects_two_attempts_per_room(self):
         adapter = ChaturbateAdapter(chat_message_text="hiiii)")
