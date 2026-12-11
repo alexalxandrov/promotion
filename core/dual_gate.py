@@ -98,30 +98,30 @@ class DualGateCoordinator:
                     )
                 except WebDriverException as exc:
                     self.logger.warning(
-                        "[CLOUDFLARE] Normal refresh failed (%s); protective gate remains active",
+                        "[CLOUDFLARE] Normal refresh failed (%s); rechecking current page state",
                         type(exc).__name__,
                     )
-                else:
-                    deadline = time.monotonic() + 4.0
-                    while time.monotonic() < deadline:
-                        time.sleep(0.25)
-                        try:
-                            refreshed_report = report_method(context) if callable(report_method) else {}
-                            refreshed_report = refreshed_report or {}
-                            if not refreshed_report.get("detected"):
-                                self.logger.info(
-                                    "[CLOUDFLARE] Interstitial cleared after ordinary refresh; "
-                                    "continuing normal page checks"
-                                )
-                                return False
-                            reason = str(
-                                refreshed_report.get("reason") or "protective_or_access_gate"
+
+                deadline = time.monotonic() + 4.0
+                while time.monotonic() < deadline:
+                    time.sleep(0.25)
+                    try:
+                        refreshed_report = report_method(context) if callable(report_method) else {}
+                        refreshed_report = refreshed_report or {}
+                        if not refreshed_report.get("detected"):
+                            self.logger.info(
+                                "[CLOUDFLARE] Interstitial cleared after ordinary refresh; "
+                                "continuing normal page checks"
                             )
-                        except Exception as exc:
-                            self.abort(exc)
-                            raise RuntimeError(
-                                f"Could not recheck account/access state for {site} after refresh"
-                            ) from exc
+                            return False
+                        reason = str(
+                            refreshed_report.get("reason") or "protective_or_access_gate"
+                        )
+                    except Exception as exc:
+                        self.abort(exc)
+                        raise RuntimeError(
+                            f"Could not recheck account/access state for {site} after refresh"
+                        ) from exc
 
                 self.logger.warning(
                     "[CLOUDFLARE] Gate remains after one ordinary refresh; "
