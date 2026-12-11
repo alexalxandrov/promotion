@@ -26,7 +26,7 @@ class RuntimeConfig:
     driver_path: str | None = None
     chrome_user_data_dir: str | None = None
     page_load_strategy: str = "none"
-    manual_review_pause: bool = True
+    manual_review_pause: bool = False
     dual_browser_enabled: bool = False
     secondary_platform: str = "chaturbate"
     secondary_chrome_user_data_dir: str | None = None
@@ -171,7 +171,7 @@ def load_config() -> AppConfig:
             driver_path=str(driver_path) if driver_path else None,
             chrome_user_data_dir=primary_profile,
             page_load_strategy=page_load_strategy,
-            manual_review_pause=bool(runtime.get("manual_review_pause", True)),
+            manual_review_pause=bool(runtime.get("manual_review_pause", False)),
             dual_browser_enabled=dual_browser_enabled,
             secondary_platform=secondary_platform,
             secondary_chrome_user_data_dir=secondary_profile,

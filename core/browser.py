@@ -127,10 +127,20 @@ class BrowserManager:
             x, y, width, height = self.window_rect
             try:
                 driver.set_window_rect(x=x, y=y, width=width, height=height)
+                actual = driver.get_window_rect()
+                requested = {"x": x, "y": y, "width": width, "height": height}
+                if any(actual.get(key) != value for key, value in requested.items()):
+                    self.logger.warning(
+                        "[BROWSER] Desktop changed requested window geometry: requested=%s actual=%s",
+                        requested,
+                        actual,
+                    )
+                else:
+                    self.logger.info("[BROWSER] Window geometry confirmed: %s", actual)
             except WebDriverException as exc:
                 # Some Wayland compositors ignore client-requested window geometry.
                 self.logger.warning(
-                    "[BROWSER] Window placement was not accepted by the desktop: %s",
+                    "[BROWSER] Could not apply/verify requested window geometry: %s",
                     type(exc).__name__,
                 )
         self.driver = driver

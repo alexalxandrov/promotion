@@ -7,6 +7,7 @@ from unittest.mock import Mock, patch
 
 from core.config import load_config
 from core.dual_browser import DualBrowserManager
+from main import CONTINUE_BUTTON_TEXT, build_registry
 from core.screen_layout import WindowRect
 
 
@@ -16,6 +17,7 @@ class DualBrowserManagerTests(unittest.TestCase):
         runtime = config.runtime
 
         self.assertTrue(runtime.dual_browser_enabled)
+        self.assertFalse(runtime.manual_review_pause)
         self.assertEqual(runtime.platform, "stripchat")
         self.assertEqual(runtime.secondary_platform, "chaturbate")
         self.assertNotEqual(
@@ -26,6 +28,8 @@ class DualBrowserManagerTests(unittest.TestCase):
             config.platforms["chaturbate"]["base_url"],
             "https://chaturbate.com/",
         )
+        chaturbate = build_registry().create_platform("chaturbate")
+        self.assertEqual(chaturbate.continue_button_text, CONTINUE_BUTTON_TEXT)
 
     @patch("core.dual_browser.detect_primary_screen")
     @patch("core.dual_browser.BrowserManager")

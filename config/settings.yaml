@@ -11,7 +11,7 @@ runtime:
   driver_path: null
   chrome_user_data_dir: "~/.local/share/promotion/chrome-profile"
   page_load_strategy: none
-  manual_review_pause: true
+  manual_review_pause: false
   page_load_timeout: 30
   implicit_wait: 2
   explicit_wait: 10
