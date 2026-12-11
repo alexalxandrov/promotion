@@ -5,7 +5,7 @@ from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
 
 from collectors.diagnostics import DiagnosticsCollector
 from core.context import ExecutionContext
-from core.dual_gate import DualGateCoordinator
+from core.dual_gate import DualGateCoordinator, PlatformGateDetected
 from core.safety import validate_scenario
 
 
@@ -15,6 +15,29 @@ class Orchestrator:
         self.registry = registry
         self.browser_manager = browser_manager
         self.logger = logger
+
+    @staticmethod
+    def _gate_stop_result(context, gate: PlatformGateDetected) -> dict:
+        try:
+            url = str(context.driver.current_url or "")
+            url = url.split("?", 1)[0].split("#", 1)[0]
+        except Exception:
+            url = "unavailable"
+        return {
+            "room_inspection": {
+                "status": "stopped_by_protective_or_access_gate",
+                "url": url,
+                "chat_ui": None,
+                "message_contents_read": False,
+                "messages_sent": 0,
+            },
+            "room_batch": {"status": "stopped_by_protective_or_access_gate"},
+            "access_gate": {
+                "platform": gate.platform_name,
+                "reason": gate.reason,
+            },
+            "messages_sent": 0,
+        }
 
     def run(self) -> dict:
         runtime = self.config.runtime
@@ -68,7 +91,14 @@ class Orchestrator:
             )
             if secondary_platform is None:
                 primary_platform.initialize(primary_context)
-                primary_result = scenario.execute(primary_context, primary_platform)
+                try:
+                    primary_result = scenario.execute(primary_context, primary_platform)
+                except PlatformGateDetected as gate:
+                    self.logger.warning(
+                        "[ACCESS GATE] %s inspection ended without a terminal prompt",
+                        gate.platform_name,
+                    )
+                    primary_result = self._gate_stop_result(primary_context, gate)
                 results = {"platform": runtime.platform, "primary": primary_result}
             else:
                 self.logger.info(
@@ -79,6 +109,12 @@ class Orchestrator:
                 def execute_worker(context, platform):
                     try:
                         return scenario.execute(context, platform)
+                    except PlatformGateDetected as gate:
+                        self.logger.warning(
+                            "[ACCESS GATE] %s worker stopped; the other platform continues",
+                            gate.platform_name,
+                        )
+                        return self._gate_stop_result(context, gate)
                     except BaseException as exc:
                         coordinator.abort(exc)
                         raise
@@ -125,15 +161,4 @@ class Orchestrator:
             diagnostics.finish(primary_context, error=exc)
             raise
         finally:
-            if completed and runtime.manual_review_pause:
-                try:
-                    print(
-                        "\\n[REVIEW] Both browser windows are still open. "
-                        "Press Enter to close both sessions."
-                    )
-                    input()
-                except EOFError:
-                    self.logger.warning(
-                        "No interactive terminal available; closing both browser sessions"
-                    )
             self.browser_manager.close()
