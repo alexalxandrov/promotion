@@ -98,6 +98,36 @@ class RoomDocumentReadinessTests(unittest.TestCase):
         )
         platform.find_public_room_candidates.assert_called_once_with(context)
 
+
+    def test_fresh_only_refresh_does_not_return_stale_cached_cards(self):
+        from unittest.mock import Mock
+
+        candidate_pool = {
+            "stale": {"href": "https://chaturbate.com/stale-room/"}
+        }
+        platform = SimpleNamespace(
+            find_public_room_candidates=Mock(return_value=[]),
+            scroll_public_room_listing=Mock(return_value={"moved": False}),
+        )
+        context = SimpleNamespace(
+            logger=SimpleNamespace(info=Mock(), debug=Mock())
+        )
+
+        remaining = InspectInterfaceScenario._refresh_public_room_candidates(
+            context,
+            platform,
+            candidate_pool,
+            set(),
+            timeout=0.12,
+            scan_interval=0.05,
+            scroll_interval=0.05,
+            poll_interval=0.02,
+            fresh_only=True,
+        )
+
+        self.assertEqual(remaining, [])
+        self.assertIn("https://chaturbate.com/stale-room/", candidate_pool)
+
     def test_room_dwell_duration_is_randomized_within_configured_bounds(self):
         from unittest.mock import patch
 
