@@ -1168,7 +1168,8 @@ class InspectInterfaceScenario:
                                         browser_session_lost = True
                                 room_result["video_wait"] = video_wait
                                 context.logger.info(
-                                    "[CHAT MESSAGE] attempted=%s sent_confirmed=%s status=%s field=%s class=%s",
+                                    "[CHAT MESSAGE] platform=%s attempted=%s sent_confirmed=%s status=%s field=%s class=%s",
+                                    platform.name,
                                     message_send.get("attempted"),
                                     message_send.get("sent"),
                                     message_send.get("status"),
