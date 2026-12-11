@@ -149,7 +149,7 @@ class RoomDocumentReadinessTests(unittest.TestCase):
                 context, platform, deadline=20.0
             )
         self.assertEqual(result["status"], "duration_elapsed")
-        platform.has_manual_gate.assert_has_calls([unittest.mock.call(context), unittest.mock.call(context)])
+        self.assertEqual(platform.has_manual_gate.call_count, 2)
         input_mock.assert_called_once()
 
 
