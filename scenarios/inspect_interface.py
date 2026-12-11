@@ -995,12 +995,12 @@ class InspectInterfaceScenario:
                                     "message_contents_read": False,
                                     "messages_sent": 0,
                                 }
-                                message_send = platform.send_public_chat_message(context)
-                                if message_send.get("sent"):
-                                    room_result["status"] = "public_chat_message_sent"
+                                message_send = platform.type_public_chat_draft(context)
+                                if message_send.get("status") == "draft_typed":
+                                    room_result["status"] = "public_chat_draft_ready_for_manual_review"
                                 elif message_send.get("attempted"):
                                     room_result["status"] = (
-                                        "public_chat_send_" + str(message_send.get("status") or "failed")
+                                        "public_chat_draft_" + str(message_send.get("status") or "failed")
                                     )
                                 room_result["message_send"] = message_send
                                 room_result["messages_sent"] = (
@@ -1013,9 +1013,9 @@ class InspectInterfaceScenario:
                                     message_send.get("status"),
                                 )
                                 if (
-                                    platform.name == "chaturbate"
-                                    or message_send.get("attempted")
-                                    or message_send.get("status") == "run_send_limit_reached"
+                                    message_send.get("attempted")
+                                    or message_send.get("status") == "composer_not_empty"
+                                    or message_send.get("status") == "draft_probe_already_completed"
                                 ):
                                     dwell_result = {
                                         "status": "single_room_chat_action_completed",
@@ -1228,14 +1228,13 @@ class InspectInterfaceScenario:
                     result["room_attempts"] = room_attempt_results
 
                     if (
-                        platform.name == "chaturbate"
-                        or message_send_result.get("attempted")
-                        or message_send_result.get("status") == "run_send_limit_reached"
+                        message_send_result.get("attempted")
+                        or message_send_result.get("status") == "composer_not_empty"
+                        or message_send_result.get("status") == "draft_probe_already_completed"
                     ):
                         result["room_inspection"] = completed_result
                         context.logger.info(
-                            "[CHAT MESSAGE] Single public chat action completed; stopping this platform "
-                            "after its one allowed send attempt"
+                            "[CHAT DRAFT] Input check completed; leaving the public room open for manual review"
                         )
                         break
 
