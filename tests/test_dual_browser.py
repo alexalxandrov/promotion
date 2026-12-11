@@ -18,7 +18,7 @@ class DualBrowserManagerTests(unittest.TestCase):
         runtime = config.runtime
 
         self.assertTrue(runtime.dual_browser_enabled)
-        self.assertTrue(runtime.manual_review_pause)
+        self.assertFalse(runtime.manual_review_pause)
         self.assertEqual(runtime.platform, "stripchat")
         self.assertEqual(runtime.secondary_platform, "chaturbate")
         self.assertNotEqual(
@@ -35,6 +35,8 @@ class DualBrowserManagerTests(unittest.TestCase):
         self.assertEqual(chaturbate.continue_button_text, CONTINUE_BUTTON_TEXT)
         self.assertEqual(chaturbate.chat_message_text, "hiiii)")
         self.assertEqual(stripchat.chat_message_text, "hiiii)")
+        self.assertEqual(stripchat._max_public_messages_per_run, 2)
+        self.assertEqual(chaturbate._max_public_messages_per_run, 2)
         self.assertEqual(chaturbate.CHAT_DRAFT_PROBE_TEXT, "hiiii)")
 
     @patch("core.dual_browser.detect_primary_screen")
