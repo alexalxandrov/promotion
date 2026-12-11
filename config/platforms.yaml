@@ -8,4 +8,4 @@ platforms:
   chaturbate:
     enabled: true
     base_url: https://chaturbate.com/
-    description: Separate manual browser session; no automated inspection or interaction
+    description: Same public landing-page and public-room inspection workflow as Stripchat
