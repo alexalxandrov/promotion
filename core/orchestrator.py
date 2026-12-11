@@ -1,8 +1,11 @@
-"""Coordinate both independent platform sessions and shared safety pauses."""
+"""Coordinate parallel platform inspections and shared safety pauses."""
 from __future__ import annotations
+
+from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
 
 from collectors.diagnostics import DiagnosticsCollector
 from core.context import ExecutionContext
+from core.dual_gate import DualGateCoordinator
 from core.safety import validate_scenario
 
 
@@ -24,9 +27,11 @@ class Orchestrator:
             config=self.config, driver=primary_driver, logger=self.logger,
             diagnostics=diagnostics,
         )
+        primary_context.platform_name = runtime.platform
 
         secondary_platform = None
         secondary_context = None
+        coordinator = None
         if runtime.dual_browser_enabled:
             secondary_manager = getattr(self.browser_manager, "secondary_manager", None)
             secondary_driver = getattr(secondary_manager, "driver", None)
@@ -37,38 +42,77 @@ class Orchestrator:
                 config=self.config, driver=secondary_driver, logger=self.logger,
                 diagnostics=diagnostics,
             )
+            secondary_context.platform_name = runtime.secondary_platform
+
+            # Initialize both independent sessions before starting either worker.
             primary_platform.initialize(primary_context)
             secondary_platform.initialize(secondary_context)
-
-            def gate_watchdog() -> bool:
-                return bool(
-                    primary_platform.has_manual_gate(primary_context)
-                    or secondary_platform.has_manual_gate(secondary_context)
-                )
-
-            primary_context.gate_watchdog = gate_watchdog
-            secondary_context.gate_watchdog = gate_watchdog
+            coordinator = DualGateCoordinator(
+                (runtime.platform, runtime.secondary_platform), self.logger
+            )
+            primary_context.coordinated_gate_watchdog = True
+            primary_context.gate_watchdog = (
+                lambda: coordinator.wait_if_needed(primary_context, primary_platform)
+            )
+            secondary_context.coordinated_gate_watchdog = True
+            secondary_context.gate_watchdog = (
+                lambda: coordinator.wait_if_needed(secondary_context, secondary_platform)
+            )
 
         completed = False
         try:
             diagnostics.start()
-            self.logger.info("Starting platform=%s scenario=%s", runtime.platform, runtime.scenario)
-            if not runtime.dual_browser_enabled:
+            self.logger.info(
+                "Starting platform=%s scenario=%s",
+                runtime.platform, runtime.scenario,
+            )
+            if secondary_platform is None:
                 primary_platform.initialize(primary_context)
-
-            primary_result = scenario.execute(primary_context, primary_platform)
-            results = {"platform": runtime.platform, "primary": primary_result}
-
-            if secondary_platform is not None and secondary_context is not None:
+                primary_result = scenario.execute(primary_context, primary_platform)
+                results = {"platform": runtime.platform, "primary": primary_result}
+            else:
                 self.logger.info(
-                    "[DUAL] Running the same inspection scenario on %s; both windows remain open",
-                    runtime.secondary_platform,
+                    "[DUAL] Running the same inspection scenario concurrently on %s and %s",
+                    runtime.platform, runtime.secondary_platform,
                 )
-                secondary_result = scenario.execute(secondary_context, secondary_platform)
-                results["secondary"] = secondary_result
-                results["platform_results"] = {
-                    runtime.platform: primary_result,
-                    runtime.secondary_platform: secondary_result,
+
+                def execute_worker(context, platform):
+                    try:
+                        return scenario.execute(context, platform)
+                    except BaseException as exc:
+                        coordinator.abort(exc)
+                        raise
+
+                with ThreadPoolExecutor(
+                    max_workers=2, thread_name_prefix="platform-inspection"
+                ) as executor:
+                    primary_future = executor.submit(
+                        execute_worker, primary_context, primary_platform
+                    )
+                    secondary_future = executor.submit(
+                        execute_worker, secondary_context, secondary_platform
+                    )
+                    futures = (primary_future, secondary_future)
+                    done, _ = wait(futures, return_when=FIRST_EXCEPTION)
+                    failed = next(
+                        (future for future in done if future.exception() is not None),
+                        None,
+                    )
+                    if failed is not None:
+                        coordinator.abort(failed.exception())
+                    # The executor joins both workers; a peer blocked at an
+                    # auth checkpoint is released by coordinator.abort().
+                    primary_result = primary_future.result()
+                    secondary_result = secondary_future.result()
+
+                results = {
+                    "platform": runtime.platform,
+                    "primary": primary_result,
+                    "secondary": secondary_result,
+                    "platform_results": {
+                        runtime.platform: primary_result,
+                        runtime.secondary_platform: secondary_result,
+                    },
                 }
 
             self.logger.info("[DONE] All configured platform inspections completed")
@@ -83,8 +127,13 @@ class Orchestrator:
         finally:
             if completed and runtime.manual_review_pause:
                 try:
-                    print("\n[REVIEW] Both browser windows are still open. Press Enter to close both sessions.")
+                    print(
+                        "\\n[REVIEW] Both browser windows are still open. "
+                        "Press Enter to close both sessions."
+                    )
                     input()
                 except EOFError:
-                    self.logger.warning("No interactive terminal available; closing both browser sessions")
+                    self.logger.warning(
+                        "No interactive terminal available; closing both browser sessions"
+                    )
             self.browser_manager.close()
