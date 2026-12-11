@@ -1014,15 +1014,13 @@ class InspectInterfaceScenario:
                                     "message_contents_read": False,
                                     "messages_sent": 0,
                                 }
-                                if platform.name == "chaturbate":
-                                    message_send = platform.send_public_chat_message(context)
+                                message_send = platform.send_public_chat_message(context)
+                                if message_send.get("sent"):
+                                    room_result["status"] = "public_chat_message_sent"
+                                elif message_send.get("attempted"):
                                     room_result["status"] = (
-                                        "public_chat_message_sent"
-                                        if message_send.get("sent")
-                                        else "public_chat_send_" + str(message_send.get("status") or "failed")
+                                        "public_chat_send_" + str(message_send.get("status") or "failed")
                                     )
-                                else:
-                                    message_send = platform.send_public_chat_message(context)
                                 room_result["message_send"] = message_send
                                 room_result["messages_sent"] = (
                                     1 if message_send.get("sent") else 0
@@ -1065,7 +1063,8 @@ class InspectInterfaceScenario:
                                     composer_ready, login_visible, status,
                                 )
                                 context.logger.info(
-                                    "[VIDEO] playable_video_found=true visible=%s ready=%s elements=%s",
+                                    "[VIDEO] playable_video_found=%s visible=%s ready=%s elements=%s",
+                                    video.get("playable_video_found"),
                                     video.get("visible_video_count"),
                                     video.get("ready_video_count"),
                                     video.get("video_element_count"),
