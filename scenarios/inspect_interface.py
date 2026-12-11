@@ -258,8 +258,8 @@ class InspectInterfaceScenario:
             else max(started, probe_deadline) + control_wait,
         )
         control_result = {
-            "clicked": False,
-            "status": "not_attempted",
+            "clicked": bool(control_attempted and control_deadline > 0),
+            "status": "already_attempted" if control_attempted else "not_attempted",
         }
 
         while True:
