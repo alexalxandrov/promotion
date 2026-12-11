@@ -71,7 +71,7 @@ class DualGateCoordinatorTests(unittest.TestCase):
 
         with (
             patch("core.dual_gate.time.sleep"),
-            patch("core.dual_gate.time.monotonic", side_effect=[10.0, 15.0]),
+            patch("core.dual_gate.time.monotonic", side_effect=[10.0, 11.0, 15.0]),
         ):
             with self.assertRaises(PlatformGateDetected):
                 coordinator.wait_if_needed(context, platform)
