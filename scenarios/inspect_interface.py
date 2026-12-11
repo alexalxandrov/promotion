@@ -467,9 +467,10 @@ class InspectInterfaceScenario:
                                             getattr(inspection, "video_control_wait_seconds", 6.0)
                                         )
                                         context.logger.info(
-                                            "[VIDEO] Clicked explicit player control %r (kind=%s player_roots=%s live_overlays=%s); waiting for decoded frame",
+                                            "[VIDEO] Clicked explicit player control %r (kind=%s method=%s player_roots=%s live_overlays=%s); waiting for decoded frame",
                                             control.get("label"),
                                             control.get("control_kind") or "semantic_control",
+                                            control.get("click_method") or "unknown",
                                             control.get("player_root_count", 0),
                                             control.get("live_overlay_count", 0),
                                         )
