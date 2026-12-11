@@ -43,6 +43,8 @@ class StripchatAdapter(PlatformAdapter):
         # Bound public-composer attempts independently for each room.
         self._chat_message_attempts_by_room: dict[str, int] = {}
         self._max_chat_message_attempts_per_room = 2
+        # Hard cap: at most one public chat message attempt during this run.
+        self._send_attempt_used = False
         self._last_page_keyword_match: tuple[str, str] | None = None
         self.current_room_path: str | None = None
 
@@ -1160,7 +1162,9 @@ class StripchatAdapter(PlatformAdapter):
         message = self.chat_message_text
         if not message:
             return {"attempted": False, "sent": False, "status": "disabled"}
-        
+        if self._send_attempt_used:
+            return {"attempted": False, "sent": False, "status": "run_send_limit_reached"}
+
         if len(message) > 500:
             context.logger.warning("[CHAT MESSAGE] Skipped: configured text exceeds 500 characters")
             return {"attempted": False, "sent": False, "status": "message_too_long"}
@@ -1254,6 +1258,8 @@ class StripchatAdapter(PlatformAdapter):
                         "attempts_for_room": self._chat_message_attempts_by_room.get(room_key, 0),
                     }
 
+                # Reserve the single run-level input/send attempt before typing.
+                self._send_attempt_used = True
                 field.click()
                 field.send_keys(message)
                 entered_text = (
