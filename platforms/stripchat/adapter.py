@@ -918,8 +918,8 @@ class StripchatAdapter(PlatformAdapter):
 
         // Stripchat renders its central LIVE/play overlay as a div in this
         // dedicated player-controls layer, not as a button or role=button.
-        // Only accept that exact layer when it has an explicit Play/Live label
-        // and belongs to a visible container that also contains a video element.
+        // Only accept that exact layer inside a visible, video-owning player
+        // root. A text or ARIA label is useful when present, but not required.
         const liveOverlaySelector = '.player-controls-layers__layer--toggle';
         const overlayElements = new Set();
         let visibleLiveOverlayCount = 0;
