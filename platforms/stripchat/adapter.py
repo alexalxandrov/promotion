@@ -41,6 +41,9 @@ class StripchatAdapter(PlatformAdapter):
         self.continue_button_text = str(continue_button_text or "").strip()
         self.chat_message_text = " ".join(str(chat_message_text or "").split())
         self._chat_message_attempted_rooms: set[str] = set()
+        # Hard cap across all rooms in one platform run; never fan out indefinitely.
+        self._chat_message_attempts_this_run = 0
+        self._max_chat_message_attempts_per_run = 2
         self._last_page_keyword_match: tuple[str, str] | None = None
         self.current_room_path: str | None = None
 
@@ -1090,6 +1093,13 @@ class StripchatAdapter(PlatformAdapter):
             "videos": raw.get("videos", []),
         }
 
+    def _reserve_public_chat_send_attempt(self) -> bool:
+        """Reserve one of at most two public-chat sends for this platform run."""
+        if self._chat_message_attempts_this_run >= self._max_chat_message_attempts_per_run:
+            return False
+        self._chat_message_attempts_this_run += 1
+        return True
+
     def send_public_chat_message(self, context) -> dict:
         """Attempt one configured message per public room; never use private chat."""
         message = self.chat_message_text
@@ -1177,6 +1187,9 @@ class StripchatAdapter(PlatformAdapter):
                 )
                 if send_button is None:
                     continue
+
+                if not self._reserve_public_chat_send_attempt():
+                    return {"attempted": False, "sent": False, "status": "run_send_limit_reached"}
 
                 field.click()
                 field.send_keys(message)
