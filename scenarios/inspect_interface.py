@@ -283,17 +283,17 @@ class InspectInterfaceScenario:
         return False
 
     @staticmethod
-    def _reload_chaturbate_room_once(
+    def _reload_public_room_once(
         context, platform, already_reloaded: bool, timeout: float
     ) -> bool:
-        """Reload one public room once when its UI fails to become ready."""
-        if getattr(platform, "name", "") != "chaturbate" or already_reloaded:
+        """Reload the same public room once after a transient UI-readiness failure."""
+        if already_reloaded:
             return False
 
         # Never refresh through a login, CAPTCHA, age, or other access gate.
         InspectInterfaceScenario._wait_if_manual_gate(context, platform)
         context.logger.warning(
-            "[ROOM RELOAD] Chaturbate public-room UI was not ready; "
+            "[ROOM RELOAD] Public-room UI was not ready; "
             "refreshing the same room once before skipping it"
         )
         try:
@@ -311,7 +311,7 @@ class InspectInterfaceScenario:
 
         InspectInterfaceScenario._wait_for_document(
             context,
-            "Chaturbate public room after one reload",
+            "public room after one reload",
             timeout=min(8.0, max(2.0, float(timeout))),
         )
         try:
@@ -326,7 +326,7 @@ class InspectInterfaceScenario:
             return False
 
         context.logger.info(
-            "[ROOM RELOAD] Refreshed the same Chaturbate room; room inspection continues"
+            "[ROOM RELOAD] Refreshed the same public room; room inspection continues"
         )
         return True
 
@@ -1209,7 +1209,7 @@ class InspectInterfaceScenario:
                         "video_not_decoded_after_play_live",
                         "room_ui_not_ready_after_timeout",
                     }
-                    if retryable_room_state and platform.name == "chaturbate":
+                    if retryable_room_state:
                         context.logger.info(
                             "[ROOM RELOAD] Evaluating same-room reload: reason=%s already_reloaded=%s",
                             skip_reason,
@@ -1218,7 +1218,7 @@ class InspectInterfaceScenario:
                     if (
                         retryable_room_state
                         and not room_reload_attempted
-                        and self._reload_chaturbate_room_once(
+                        and self._reload_public_room_once(
                             context, platform, room_reload_attempted, room_load_timeout
                         )
                     ):
