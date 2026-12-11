@@ -16,7 +16,7 @@ class DualGateCoordinatorTests(unittest.TestCase):
         blocked_platform.name = "chaturbate"
         blocked_platform.manual_gate_report.return_value = {
             "detected": True,
-            "reason": "cloudflare_challenge",
+            "reason": "captcha_element",
         }
         peer_platform = Mock()
         peer_platform.name = "stripchat"
@@ -30,11 +30,54 @@ class DualGateCoordinatorTests(unittest.TestCase):
                 coordinator.wait_if_needed(blocked_context, blocked_platform)
 
             self.assertEqual(raised.exception.platform_name, "chaturbate")
-            self.assertEqual(raised.exception.reason, "cloudflare_challenge")
+            self.assertEqual(raised.exception.reason, "captcha_element")
             self.assertFalse(coordinator.wait_if_needed(peer_context, peer_platform))
 
         prompt.assert_not_called()
         peer_platform.manual_gate_report.assert_called_once_with(peer_context)
+
+    def test_cloudflare_interstitial_gets_one_normal_refresh_and_is_rechecked(self):
+        logger = Mock()
+        coordinator = DualGateCoordinator(("stripchat", "chaturbate"), logger)
+        platform = Mock()
+        platform.name = "chaturbate"
+        platform.manual_gate_report.side_effect = [
+            {"detected": True, "reason": "cloudflare_challenge"},
+            {"detected": False, "reason": "no_visible_gate"},
+        ]
+        driver = Mock()
+        driver.current_url = "https://chaturbate.com/example_room/?__cf_chl_rt_tk=x"
+        context = Mock(platform_name="chaturbate", driver=driver)
+
+        with patch("core.dual_gate.time.sleep"):
+            result = coordinator.wait_if_needed(context, platform)
+
+        self.assertFalse(result)
+        driver.refresh.assert_called_once_with()
+        self.assertEqual(platform.manual_gate_report.call_count, 2)
+
+    def test_cloudflare_gate_still_stops_after_one_refresh_if_it_persists(self):
+        logger = Mock()
+        coordinator = DualGateCoordinator(("stripchat", "chaturbate"), logger)
+        platform = Mock()
+        platform.name = "chaturbate"
+        platform.manual_gate_report.return_value = {
+            "detected": True,
+            "reason": "cloudflare_challenge",
+        }
+        driver = Mock()
+        driver.current_url = "https://chaturbate.com/example_room/?__cf_chl_rt_tk=x"
+        context = Mock(platform_name="chaturbate", driver=driver)
+
+        with (
+            patch("core.dual_gate.time.sleep"),
+            patch("core.dual_gate.time.monotonic", side_effect=[10.0, 15.0]),
+        ):
+            with self.assertRaises(PlatformGateDetected):
+                coordinator.wait_if_needed(context, platform)
+
+        driver.refresh.assert_called_once_with()
+        self.assertEqual(platform.manual_gate_report.call_count, 2)
 
     def test_verification_error_aborts_peer_at_its_next_checkpoint(self):
         coordinator = DualGateCoordinator(("stripchat", "chaturbate"), Mock())
