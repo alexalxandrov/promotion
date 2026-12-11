@@ -368,35 +368,32 @@ class PublicChatMessageTests(unittest.TestCase):
         })
         return adapter, SimpleNamespace(driver=driver, logger=Mock()), field, button
 
-    def test_sends_at_most_one_message_to_the_public_composer(self):
+    def test_allows_two_attempts_then_stops_in_the_same_public_room(self):
         adapter, context, field, button = self._adapter_context()
-        result = adapter.send_public_chat_message(context)
-        self.assertTrue(result["attempted"])
-        self.assertTrue(result["sent"])
-        self.assertEqual(result["status"], "sent_confirmed")
-        self.assertEqual(field.sent, ["Hello!"])
-        self.assertEqual(button.clicked, 1)
-        second = adapter.send_public_chat_message(context)
-        self.assertEqual(second["status"], "already_attempted")
-        self.assertEqual(button.clicked, 1)
-
-    def test_allows_at_most_one_message_in_each_public_room(self):
-        adapter, context, field, button = self._adapter_context()
-
         first = adapter.send_public_chat_message(context)
-        context.driver.current_url = "https://stripchat.com/another-room"
         second = adapter.send_public_chat_message(context)
+        third = adapter.send_public_chat_message(context)
 
         self.assertEqual(first["status"], "sent_confirmed")
         self.assertEqual(second["status"], "sent_confirmed")
+        self.assertEqual(third["status"], "room_send_limit_reached")
         self.assertEqual(field.sent, ["Hello!", "Hello!"])
         self.assertEqual(button.clicked, 2)
-        context.driver.current_url = "https://stripchat.com/third-room"
+
+    def test_room_attempt_limit_resets_for_a_different_public_room(self):
+        adapter, context, field, button = self._adapter_context()
+        first = adapter.send_public_chat_message(context)
+        second = adapter.send_public_chat_message(context)
+        context.driver.current_url = "https://stripchat.com/another-room"
+        third = adapter.send_public_chat_message(context)
+        fourth = adapter.send_public_chat_message(context)
+
         self.assertEqual(
-            adapter.send_public_chat_message(context)["status"],
-            "run_send_limit_reached",
+            [first["status"], second["status"], third["status"], fourth["status"]],
+            ["sent_confirmed", "sent_confirmed", "sent_confirmed", "sent_confirmed"],
         )
-        self.assertEqual(button.clicked, 2)
+        self.assertEqual(field.sent, ["Hello!"] * 4)
+        self.assertEqual(button.clicked, 4)
 
     def test_ignores_site_wide_login_link_when_public_composer_is_enabled(self):
         adapter, context, field, button = self._adapter_context()
