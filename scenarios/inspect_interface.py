@@ -945,39 +945,20 @@ class InspectInterfaceScenario:
                                             control.get("live_overlay_count", 0),
                                         )
                                     else:
-                                        if chat.get("chat_root_found") and chat.get("composer_enabled"):
-                                            context.logger.info(
-                                                "[VIDEO] No Play/Live control, but public chat composer is ready; "
-                                                "continuing with chat independently of video"
-                                            )
-                                        else:
-                                            skip_current_room = True
-                                            skip_reason = "video_missing_no_play_live_control"
-                                            context.logger.info(
-                                                "[ROOM FILTER] No video or explicit Play/Live control %.1fs after document readiness (%s; player_roots=%s live_overlays=%s); no usable public chat composer either, skipping room",
-                                                elapsed_in_room,
-                                                control.get("status") or "not_found",
-                                                control.get("player_root_count", 0),
-                                                control.get("live_overlay_count", 0),
-                                            )
-                                            break
+                                        context.logger.info(
+                                            "[VIDEO] No Play/Live control (%s); not skipping yet because chat has its own load budget",
+                                            control.get("status") or "not_found",
+                                        )
                                 elif (
                                     video_control_attempted
                                     and video_control_deadline
                                     and now >= video_control_deadline
                                 ):
-                                    if chat.get("chat_root_found") and chat.get("composer_enabled"):
-                                        context.logger.info(
-                                            "[VIDEO] Video did not decode after Play/Live, but public chat composer is ready; "
-                                            "continuing with chat"
-                                        )
-                                    else:
-                                        skip_current_room = True
-                                        skip_reason = "video_not_decoded_after_play_live"
-                                        context.logger.info(
-                                            "[ROOM FILTER] Video did not become playable and no usable public chat composer was found; skipping room"
-                                        )
-                                        break
+                                    context.logger.info(
+                                        "[VIDEO] Video did not decode after Play/Live; continuing chat detection "
+                                        "until the independent room-load deadline"
+                                    )
+                                    video_control_deadline = 0.0
 
                             if not chat.get("chat_root_found") and now - last_chat_status_log >= 5.0:
                                 context.logger.info(
@@ -1162,34 +1143,61 @@ class InspectInterfaceScenario:
                     time.sleep(room_poll_interval)
 
                 if (
-                    platform.name == "chaturbate"
-                    and not room_inspected
+                    not room_inspected
                     and not skip_current_room
                     and not browser_session_lost
                     and "room_inspection" not in result
                 ):
-                    # A room can expose video without mounting its chat root,
-                    # or vice versa. Treat that timeout as a candidate-level
-                    # failure so the main room loop can retry/skip it.
+                    # Final readiness is based on the public chat composer only.
+                    # Video playback is useful diagnostics, but is not a chat prerequisite.
                     try:
                         timeout_chat = platform.inspect_chat_interface(context)
                         timeout_video = platform.inspect_video_player(context)
                     except WebDriverException as exc:
-                        timeout_chat = {"chat_root_found": False}
+                        timeout_chat = {"chat_root_found": False, "composer_enabled": False}
                         timeout_video = {"playable_video_found": False}
                         context.logger.warning(
-                            "[ROOM LOAD] Final Chaturbate UI check failed: %s",
+                            "[ROOM LOAD] Final public chat check failed: %s",
                             type(exc).__name__,
                         )
-                    if (
-                        not timeout_chat.get("chat_root_found")
-                        or not timeout_video.get("playable_video_found")
-                    ):
+
+                    if timeout_chat.get("chat_root_found") and timeout_chat.get("composer_enabled"):
+                        self._print_chat_summary(timeout_chat)
+                        timeout_send = platform.send_public_chat_message(context)
+                        timeout_url = context.driver.current_url
+                        timeout_status = (
+                            "public_chat_message_sent"
+                            if timeout_send.get("sent")
+                            else "public_chat_send_" + str(timeout_send.get("status") or "failed")
+                        )
+                        result["room_inspection"] = {
+                            "status": timeout_status,
+                            "url": timeout_url,
+                            "chat_ui": timeout_chat,
+                            "video": timeout_video,
+                            "manual_action_required": False,
+                            "message_contents_read": False,
+                            "messages_sent": 1 if timeout_send.get("sent") else 0,
+                            "message_send": timeout_send,
+                            "room_dwell": {
+                                "status": "single_room_chat_action_completed",
+                                "elapsed_seconds": 0.0,
+                                "configured_seconds": 0.0,
+                            },
+                        }
+                        room_inspected = True
+                        context.logger.info(
+                            "[CHAT MESSAGE] Final composer check: attempted=%s sent_confirmed=%s status=%s",
+                            timeout_send.get("attempted"),
+                            timeout_send.get("sent"),
+                            timeout_send.get("status"),
+                        )
+                    else:
                         skip_current_room = True
-                        skip_reason = "room_ui_not_ready_after_timeout"
+                        skip_reason = "chat_composer_not_ready_after_timeout"
                         context.logger.warning(
-                            "[ROOM FILTER] Chaturbate room UI did not become ready "
-                            "within the load budget; routing through the reload/skip path"
+                            "[ROOM FILTER] Public chat composer did not become ready within the room-load budget; "
+                            "video readiness was not used to decide chat availability"
                         )
 
                 continue_to_next_room = False
@@ -1259,6 +1267,7 @@ class InspectInterfaceScenario:
                         "video_missing_no_play_live_control",
                         "video_not_decoded_after_play_live",
                         "room_ui_not_ready_after_timeout",
+                        "chat_composer_not_ready_after_timeout",
                     }
                     if retryable_room_state:
                         context.logger.info(
