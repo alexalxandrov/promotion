@@ -32,7 +32,8 @@ class DualBrowserManagerTests(unittest.TestCase):
         chaturbate = registry.create_platform("chaturbate")
         stripchat = registry.create_platform("stripchat")
         self.assertEqual(chaturbate.continue_button_text, CONTINUE_BUTTON_TEXT)
-        self.assertEqual(chaturbate.chat_message_text, "")
+        self.assertEqual(chaturbate.chat_message_text, "hiiii)")
+        self.assertEqual(stripchat.chat_message_text, "")
         self.assertEqual(chaturbate.CHAT_DRAFT_PROBE_TEXT, "hiiii)")
 
     @patch("core.dual_browser.detect_primary_screen")
