@@ -391,10 +391,12 @@ class PublicChatMessageTests(unittest.TestCase):
         self.assertEqual(second["status"], "sent_confirmed")
         self.assertEqual(field.sent, ["Hello!", "Hello!"])
         self.assertEqual(button.clicked, 2)
+        context.driver.current_url = "https://stripchat.com/third-room"
         self.assertEqual(
             adapter.send_public_chat_message(context)["status"],
-            "already_attempted",
+            "run_send_limit_reached",
         )
+        self.assertEqual(button.clicked, 2)
 
     def test_ignores_site_wide_login_link_when_public_composer_is_enabled(self):
         adapter, context, field, button = self._adapter_context()
