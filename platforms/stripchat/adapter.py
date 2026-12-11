@@ -40,10 +40,9 @@ class StripchatAdapter(PlatformAdapter):
         self.page_keyword_matches = 0
         self.continue_button_text = str(continue_button_text or "").strip()
         self.chat_message_text = " ".join(str(chat_message_text or "").split())
-        self._chat_message_attempted_rooms: set[str] = set()
-        # Hard cap across all rooms in one platform run; never fan out indefinitely.
-        self._chat_message_attempts_this_run = 0
-        self._max_chat_message_attempts_per_run = 2
+        # Bound public-composer attempts independently for each room.
+        self._chat_message_attempts_by_room: dict[str, int] = {}
+        self._max_chat_message_attempts_per_room = 2
         self._last_page_keyword_match: tuple[str, str] | None = None
         self.current_room_path: str | None = None
 
@@ -1093,11 +1092,12 @@ class StripchatAdapter(PlatformAdapter):
             "videos": raw.get("videos", []),
         }
 
-    def _reserve_public_chat_send_attempt(self) -> bool:
-        """Reserve one of at most two public-chat sends for this platform run."""
-        if self._chat_message_attempts_this_run >= self._max_chat_message_attempts_per_run:
+    def _reserve_public_chat_send_attempt(self, room_key: str) -> bool:
+        """Reserve one of at most two public-chat attempts for this room."""
+        attempts = self._chat_message_attempts_by_room.get(room_key, 0)
+        if attempts >= self._max_chat_message_attempts_per_room:
             return False
-        self._chat_message_attempts_this_run += 1
+        self._chat_message_attempts_by_room[room_key] = attempts + 1
         return True
 
     def send_public_chat_message(self, context) -> dict:
@@ -1119,11 +1119,14 @@ class StripchatAdapter(PlatformAdapter):
             room_path = urlparse(current_url).path.rstrip("/") or "/"
             room_key = room_path.casefold()
             self.current_room_path = room_path
-            if room_key in self._chat_message_attempted_rooms:
-                return {"attempted": False, "sent": False, "status": "already_attempted"}
-            # Reserve the room before interacting with its composer to avoid duplicate sends
-            # if Selenium raises after the site has accepted the message.
-            self._chat_message_attempted_rooms.add(room_key)
+            attempts_for_room = self._chat_message_attempts_by_room.get(room_key, 0)
+            if attempts_for_room >= self._max_chat_message_attempts_per_room:
+                return {
+                    "attempted": False,
+                    "sent": False,
+                    "status": "room_send_limit_reached",
+                    "attempts_for_room": attempts_for_room,
+                }
 
             gate = self.manual_gate_report(context)
             if gate.get("detected"):
@@ -1188,8 +1191,13 @@ class StripchatAdapter(PlatformAdapter):
                 if send_button is None:
                     continue
 
-                if not self._reserve_public_chat_send_attempt():
-                    return {"attempted": False, "sent": False, "status": "run_send_limit_reached"}
+                if not self._reserve_public_chat_send_attempt(room_key):
+                    return {
+                        "attempted": False,
+                        "sent": False,
+                        "status": "room_send_limit_reached",
+                        "attempts_for_room": self._chat_message_attempts_by_room.get(room_key, 0),
+                    }
 
                 field.click()
                 field.send_keys(message)
