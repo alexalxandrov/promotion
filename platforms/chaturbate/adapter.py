@@ -22,8 +22,14 @@ class ChaturbateAdapter(StripchatAdapter):
         page_keywords=None,
         continue_button_text: str = "",
         chat_message_text: str = "",
+        max_public_messages_per_run: int = 2,
     ) -> None:
-        super().__init__(page_keywords, continue_button_text, chat_message_text)
+        super().__init__(
+            page_keywords,
+            continue_button_text,
+            chat_message_text,
+            max_public_messages_per_run=max_public_messages_per_run,
+        )
         self._draft_probe_completed = False
         self._send_attempt_used = False
 
@@ -258,15 +264,8 @@ class ChaturbateAdapter(StripchatAdapter):
         return "card_click"
 
     def send_public_chat_message(self, context) -> dict:
-        """Keep delivery manual; the automated path only types an unsent draft."""
-        context.logger.info(
-            "[CHAT MESSAGE] Chaturbate Send remains manual; automated draft input is separate"
-        )
-        return {
-            "attempted": False,
-            "sent": False,
-            "status": "manual_send_only",
-        }
+        """Send through the verified public composer using the shared bounded sender."""
+        return super().send_public_chat_message(context)
 
     def adapt_preferred_room_url(self, value: str) -> str:
         """Accept only an explicitly configured Chaturbate public-room URL."""
