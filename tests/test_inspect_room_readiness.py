@@ -42,5 +42,41 @@ class RoomDocumentReadinessTests(unittest.TestCase):
         self.assertFalse(state["body_present"])
 
 
+    def test_ready_room_dwell_is_skipped_when_configured_duration_is_zero(self):
+        import time
+
+        context = SimpleNamespace(
+            logger=SimpleNamespace(info=lambda *args: None),
+            driver=SimpleNamespace(current_url="https://stripchat.com/sample"),
+        )
+        platform = SimpleNamespace(
+            classify_public_route=lambda _url: "public_room",
+            has_manual_gate=lambda _context: False,
+        )
+        result = InspectInterfaceScenario._hold_ready_room(
+            context, platform, deadline=time.monotonic()
+        )
+        self.assertEqual(result["status"], "duration_elapsed")
+        self.assertEqual(result["configured_seconds"], 0.0)
+
+    def test_ready_room_dwell_stops_when_a_protective_gate_appears(self):
+        from unittest.mock import Mock, patch
+
+        context = SimpleNamespace(
+            logger=SimpleNamespace(info=lambda *args: None),
+            driver=SimpleNamespace(current_url="https://stripchat.com/sample"),
+        )
+        platform = SimpleNamespace(
+            classify_public_route=lambda _url: "public_room",
+            has_manual_gate=Mock(return_value=True),
+        )
+        with patch("scenarios.inspect_interface.time.monotonic", side_effect=[10.0, 10.0, 10.0]):
+            result = InspectInterfaceScenario._hold_ready_room(
+                context, platform, deadline=20.0
+            )
+        self.assertEqual(result["status"], "manual_protective_gate_detected")
+        platform.has_manual_gate.assert_called_once_with(context)
+
+
 if __name__ == "__main__":
     unittest.main()

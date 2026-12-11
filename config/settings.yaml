@@ -29,6 +29,7 @@ inspection:
   room_poll_interval_seconds: 0.35
   video_probe_after_seconds: 5
   video_control_wait_seconds: 6
+  room_dwell_seconds: 30
   max_room_attempts: 12
   save_screenshot: true
   max_room_candidates: 60

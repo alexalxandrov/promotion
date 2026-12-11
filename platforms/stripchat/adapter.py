@@ -855,9 +855,10 @@ class StripchatAdapter(PlatformAdapter):
           'button, [role="button"], a, [class*="unlock" i]'
         ));
         const found = controls.find((el) => {
+          // An Unlock control inside the public composer can mean that
+          // sending requires tokens. Detect it, but never click it.
           if (!visible(el) || el.closest(
-            'header, nav, footer, [role="navigation"], ' +
-            '.model-chat-container, .model-chat-public, [class*="chat" i]'
+            'header, nav, footer, [role="navigation"]'
           )) return false;
           const label = [
             el.innerText || '', el.getAttribute('aria-label') || '',

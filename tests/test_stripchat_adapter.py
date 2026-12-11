@@ -148,6 +148,20 @@ class PublicRoomAccessAndVideoControlTests(unittest.TestCase):
         result = adapter.inspect_room_unlock(SimpleNamespace(driver=driver))
         self.assertFalse(result["unlock_visible"])
 
+    def test_unlock_detector_includes_public_chat_composer_controls(self):
+        adapter = StripchatAdapter()
+        driver = SimpleNamespace(execute_script=Mock(return_value={
+            "unlock_visible": True,
+            "label": "Unlock for 10 tokens",
+        }))
+        result = adapter.inspect_room_unlock(SimpleNamespace(driver=driver))
+        self.assertTrue(result["unlock_visible"])
+        self.assertEqual(result["label"], "Unlock for 10 tokens")
+        script = driver.execute_script.call_args.args[0]
+        self.assertIn("An Unlock control inside the public composer", script)
+        self.assertIn("header, nav, footer, [role=\"navigation\"]", script)
+        self.assertNotIn(".model-chat-container", script)
+
     def test_clicks_only_reported_explicit_play_or_live_control_with_native_webdriver(self):
         adapter = StripchatAdapter()
         target = SimpleNamespace(
