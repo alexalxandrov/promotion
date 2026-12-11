@@ -1654,8 +1654,8 @@ class StripchatAdapter(PlatformAdapter):
 
             context.logger.warning(
                 "[CHAT MESSAGE] platform=%s Send was clicked but delivery could not be confirmed; "
+                "no duplicate retry will be attempted",
                 self.name,
-                "no duplicate retry will be attempted"
             )
             return {
                 "attempted": True,
