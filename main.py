@@ -9,6 +9,7 @@ import sys
 
 from core.browser import BrowserManager
 from core.config import load_config
+from core.dual_browser import DualBrowserManager
 from core.logger import configure_logging
 from core.orchestrator import Orchestrator
 from core.registry import Registry
@@ -23,6 +24,7 @@ CONTINUE_BUTTON_TEXT = "I'm Over 18"
 # One optional message for each eligible public room (one attempt per room per run).
 # Set to an empty string to disable sending.
 CHAT_MESSAGE_TEXT = "hiiii)"
+
 
 def build_registry() -> Registry:
     registry = Registry()
@@ -45,7 +47,16 @@ def main() -> int:
         logger.info("Starting %s", config.name)
 
         registry = build_registry()
-        browser_manager = BrowserManager(config.runtime, logger)
+        if config.runtime.dual_browser_enabled:
+            browser_manager = DualBrowserManager(config, logger)
+            logger.info(
+                "Dual-window mode enabled: %s left, %s right",
+                config.runtime.platform,
+                config.runtime.secondary_platform,
+            )
+        else:
+            browser_manager = BrowserManager(config.runtime, logger)
+
         orchestrator = Orchestrator(
             config=config,
             registry=registry,
