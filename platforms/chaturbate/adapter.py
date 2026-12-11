@@ -151,9 +151,11 @@ class ChaturbateAdapter(StripchatAdapter):
             if not chat.get("composer_enabled"):
                 return {"attempted": False, "sent": False, "status": "composer_disabled"}
 
-            # Chaturbate's current public composer is a contenteditable DIV
-            # inside form.chat-input-form (not Stripchat's ChatInput__input).
+            # The public composer may be nested in form.chat-input-form or
+            # rendered directly under the current room root (the latter is
+            # present in the supplied run's DOM diagnostics).
             forms = context.driver.find_elements("css selector", "form.chat-input-form")
+            composer_pairs = []
             for form in forms:
                 if not form.is_displayed():
                     continue
@@ -162,11 +164,26 @@ class ChaturbateAdapter(StripchatAdapter):
                     'div.chat-input-field[contenteditable="true"], '
                     '[contenteditable="true"].chat-input-field',
                 )
-                field = next(
-                    (item for item in fields if item.is_displayed() and item.is_enabled()),
-                    None,
+                send_controls = form.find_elements(
+                    "css selector",
+                    "button.SendButton.chat, button.SendButton, button[class~='SendButton']",
                 )
-                if field is None:
+                composer_pairs.extend((field, send_controls) for field in fields)
+
+            if not composer_pairs:
+                fields = context.driver.find_elements(
+                    "css selector",
+                    'div.chat-input-field[contenteditable="true"], '
+                    '[contenteditable="true"].chat-input-field',
+                )
+                send_controls = context.driver.find_elements(
+                    "css selector",
+                    "button.SendButton.chat, button[class~='SendButton'].chat",
+                )
+                composer_pairs.extend((field, send_controls) for field in fields)
+
+            for field, send_controls in composer_pairs:
+                if not field.is_displayed() or not field.is_enabled():
                     continue
 
                 existing_text = (
@@ -181,12 +198,12 @@ class ChaturbateAdapter(StripchatAdapter):
                         "status": "composer_not_empty",
                     }
 
-                send_controls = form.find_elements(
-                    "css selector",
-                    "button.SendButton.chat, button.SendButton, button[class~='SendButton']",
-                )
                 send_button = next(
-                    (item for item in send_controls if item.is_displayed()),
+                    (
+                        item for item in send_controls
+                        if item.is_displayed()
+                        and "chat" in str(self._attribute(item, "class")).casefold()
+                    ),
                     None,
                 )
                 if send_button is None:
