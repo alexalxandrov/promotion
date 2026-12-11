@@ -78,21 +78,37 @@ class ChaturbateAdapterTests(unittest.TestCase):
         self.assertTrue(gate["detected"])
         self.assertEqual(gate["reason"], "cloudflare_challenge")
 
-    def test_chaturbate_chat_posting_is_disabled_even_with_legacy_text(self):
+    def test_chaturbate_sends_only_to_the_public_composer(self):
         adapter = ChaturbateAdapter(chat_message_text="hiiii)")
-        driver = SimpleNamespace(find_elements=Mock(
-            side_effect=AssertionError("the chat DOM must not be touched for posting")
-        ))
-        context = SimpleNamespace(driver=driver)
+        adapter.allowed_hosts = {"chaturbate.com"}
+        field = FakeChatElement()
+        button = FakeChatElement(on_click=lambda: setattr(field, "text_content", ""))
+        form = FakeChatElement(children={"field": [field], "send": [button]})
+        driver = SimpleNamespace(
+            current_url="https://chaturbate.com/some_model/",
+            find_elements=Mock(return_value=[form]),
+        )
+        context = SimpleNamespace(driver=driver, logger=Mock())
+        adapter.manual_gate_report = Mock(return_value={"detected": False})
+        adapter.inspect_chat_interface = Mock(return_value={
+            "chat_root_found": True,
+            "composer_enabled": True,
+        })
 
         result = adapter.send_public_chat_message(context)
 
-        self.assertEqual(result, {
-            "attempted": False,
-            "sent": False,
-            "status": "disabled_by_policy",
-        })
-        driver.find_elements.assert_not_called()
+        self.assertTrue(result["attempted"])
+        self.assertTrue(result["sent"])
+        self.assertEqual(result["status"], "sent_confirmed")
+        self.assertEqual(field.text_content, "")
+        self.assertEqual(driver.find_elements.call_args.args[1], "form.chat-input-form")
+        self.assertEqual(field.sent if hasattr(field, "sent") else None, None)
+
+    def test_chaturbate_respects_two_attempts_per_run(self):
+        adapter = ChaturbateAdapter(chat_message_text="hiiii)")
+        self.assertTrue(adapter._reserve_public_chat_send_attempt())
+        self.assertTrue(adapter._reserve_public_chat_send_attempt())
+        self.assertFalse(adapter._reserve_public_chat_send_attempt())
 
     def test_failed_card_click_does_not_fall_back_to_direct_navigation(self):
         adapter = ChaturbateAdapter()
