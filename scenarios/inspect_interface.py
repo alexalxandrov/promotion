@@ -56,6 +56,18 @@ class InspectInterfaceScenario:
         }
 
     @staticmethod
+    def _eligible_unattempted_candidates(
+        candidate_pool: dict[str, dict], attempted_candidates: set[str]
+    ) -> list[dict]:
+        """Return public candidates not already attempted or marked with a paid offer."""
+        return [
+            item for item in candidate_pool.values()
+            if str(item.get("href") or "")
+            and str(item.get("href") or "") not in attempted_candidates
+            and not item.get("unlock_present")
+        ]
+
+    @staticmethod
     def _choose_room_dwell_seconds(inspection) -> float:
         """Choose a random dwell duration within the configured inclusive range."""
         minimum = max(
@@ -189,13 +201,16 @@ class InspectInterfaceScenario:
         result = platform.inspect_public_page(context)
         candidates = []
         candidate_pool: dict[str, dict] = {}
-        failed_candidates: set[str] = set()
+        attempted_candidates: set[str] = set()
         printed_candidates = False
         selected = None
         attempted_room_count = 0
         skipped_room_count = 0
         skip_current_room = False
         skip_reason = ""
+        completed_room_count = 0
+        room_attempt_results: list[dict] = []
+        last_successful_room_result: dict | None = None
 
         if context.diagnostics:
             context.diagnostics.capture_screenshot(
@@ -267,7 +282,7 @@ class InspectInterfaceScenario:
                     new_candidates = []
                     for item in candidates:
                         href = str(item.get("href") or "")
-                        if href and href not in candidate_pool and href not in failed_candidates:
+                        if href and href not in candidate_pool and href not in attempted_candidates:
                             candidate_pool[href] = item
                             new_candidates.append(item)
 
@@ -289,11 +304,9 @@ class InspectInterfaceScenario:
                 # Give lazy-loaded listings a short collection window, then
                 # select one room at random from all unique public cards found.
                 if candidate_pool and elapsed >= random_selection_delay:
-                    pool = [
-                        item for item in candidate_pool.values()
-                        if not item.get("unlock_present")
-                        and str(item.get("href") or "") not in failed_candidates
-                    ]
+                    pool = self._eligible_unattempted_candidates(
+                        candidate_pool, attempted_candidates
+                    )
                     if not pool:
                         context.logger.info(
                             "[SELECTION] Current listing contains no candidate without an Unlock offer"
@@ -315,7 +328,7 @@ class InspectInterfaceScenario:
                                 type(exc).__name__,
                             )
                             failed_href = str(selected.get("href") or "")
-                            failed_candidates.add(failed_href)
+                            attempted_candidates.add(failed_href)
                             candidate_pool.pop(failed_href, None)
                             selected = None
                         else:
@@ -587,7 +600,7 @@ class InspectInterfaceScenario:
                                     status = "public_chat_and_video_ready_login_required"
                                 else:
                                     status = "public_chat_and_video_ready_composer_disabled"
-                                result["room_inspection"] = {
+                                room_result = {
                                     "status": status,
                                     "url": current_url,
                                     "chat_ui": chat,
@@ -597,8 +610,8 @@ class InspectInterfaceScenario:
                                     "messages_sent": 0,
                                 }
                                 message_send = platform.send_public_chat_message(context)
-                                result["room_inspection"]["message_send"] = message_send
-                                result["room_inspection"]["messages_sent"] = (
+                                room_result["message_send"] = message_send
+                                room_result["messages_sent"] = (
                                     1 if message_send.get("sent") else 0
                                 )
                                 context.logger.info(
@@ -614,15 +627,15 @@ class InspectInterfaceScenario:
                                 dwell_result = self._hold_ready_room(
                                     context, platform, public_ready_at + dwell_seconds
                                 )
-                                result["room_inspection"]["room_dwell"] = dwell_result
+                                room_result["room_dwell"] = dwell_result
                                 if dwell_result.get("status") == "manual_protective_gate_detected":
-                                    result["room_inspection"]["status"] = "manual_protective_gate_detected"
-                                    result["room_inspection"]["manual_action_required"] = True
+                                    room_result["status"] = "manual_protective_gate_detected"
+                                    room_result["manual_action_required"] = True
                                 elif dwell_result.get("status") == "browser_session_lost":
                                     browser_session_lost = True
-                                    result["room_inspection"]["status"] = "browser_session_lost"
+                                    room_result["status"] = "browser_session_lost"
                                 elif dwell_result.get("status") == "public_room_route_changed":
-                                    result["room_inspection"]["status"] = "public_room_route_changed_during_dwell"
+                                    room_result["status"] = "public_room_route_changed_during_dwell"
                                 context.logger.info(
                                     "[CHAT] root_found=true composer_enabled=%s login_control_visible=%s status=%s",
                                     composer_ready, login_visible, status,
@@ -637,6 +650,7 @@ class InspectInterfaceScenario:
                                     context.diagnostics.capture_screenshot(
                                         context, "selected_public_room_chat"
                                     )
+                                result["room_inspection"] = room_result
                                 room_inspected = True
                                 break
                             elif not video.get("playable_video_found"):
@@ -724,33 +738,92 @@ class InspectInterfaceScenario:
 
                     time.sleep(room_poll_interval)
 
-                if room_inspected or "room_inspection" in result or browser_session_lost:
+                continue_to_next_room = False
+
+                if room_inspected:
+                    completed_href = str(selected.get("href") or "")
+                    if completed_href:
+                        attempted_candidates.add(completed_href)
+                    completed_result = result.pop("room_inspection", {})
+                    last_successful_room_result = completed_result
+                    completed_room_count += 1
+                    message_send_result = completed_result.get("message_send") or {}
+                    dwell_result = completed_result.get("room_dwell") or {}
+                    room_attempt_results.append({
+                        "attempt": attempted_room_count,
+                        "url": completed_href,
+                        "status": completed_result.get("status"),
+                        "message_attempted": bool(message_send_result.get("attempted")),
+                        "message_sent_confirmed": bool(message_send_result.get("sent")),
+                        "message_status": message_send_result.get("status"),
+                        "dwell_status": dwell_result.get("status"),
+                        "dwell_seconds": dwell_result.get("elapsed_seconds"),
+                    })
+                    context.logger.info(
+                        "[ROOM BATCH] Ready room inspected: completed=%d skipped=%d attempted=%d",
+                        completed_room_count, skipped_room_count, attempted_room_count,
+                    )
+                    result["room_attempts"] = room_attempt_results
+
+                    if (
+                        browser_session_lost
+                        or dwell_result.get("status") != "duration_elapsed"
+                    ):
+                        result["room_inspection"] = completed_result
+                        break
+
+                    room_inspected = False
+                    continue_to_next_room = True
+
+                elif skip_current_room:
+                    skipped_href = str(selected.get("href") or "")
+                    if skipped_href:
+                        attempted_candidates.add(skipped_href)
+                    skipped_room_count += 1
+                    room_attempt_results.append({
+                        "attempt": attempted_room_count,
+                        "url": skipped_href,
+                        "status": "skipped",
+                        "reason": skip_reason,
+                        "unlock_detected": skip_reason == "unlock_offer_visible",
+                    })
+                    context.logger.info(
+                        "[ROOM FILTER] Returning to listing after %s; skipped=%d completed=%d attempted=%d",
+                        skip_reason, skipped_room_count, completed_room_count,
+                        attempted_room_count,
+                    )
+                    result["room_attempts"] = room_attempt_results
+                    continue_to_next_room = True
+
+                elif "room_inspection" in result or browser_session_lost:
                     break
 
-                if skip_current_room:
-                    skipped_href = str(selected.get("href") or "")
-                    failed_candidates.add(skipped_href)
-                    skipped_room_count += 1
-                    context.logger.info(
-                        "[ROOM FILTER] Returning to listing after %s; skipped=%d attempted=%d",
-                        skip_reason, skipped_room_count, attempted_room_count,
-                    )
-                    if attempted_room_count >= int(
-                        getattr(inspection, "max_room_attempts", 12)
-                    ):
-                        result["room_inspection"] = {
-                            "status": "room_attempt_limit_reached",
-                            "url": last_known_url,
-                            "skipped_rooms": skipped_room_count,
+                if continue_to_next_room:
+                    if attempted_room_count >= attempt_limit:
+                        if last_successful_room_result is not None:
+                            result["room_inspection"] = last_successful_room_result
+                        else:
+                            result["room_inspection"] = {
+                                "status": "room_attempt_limit_reached",
+                                "url": last_known_url,
+                                "skipped_rooms": skipped_room_count,
+                                "attempted_rooms": attempted_room_count,
+                                "chat_ui": None,
+                                "messages_sent": 0,
+                            }
+                        result["room_batch"] = {
+                            "status": "attempt_limit_reached",
                             "attempted_rooms": attempted_room_count,
-                            "chat_ui": None,
-                            "messages_sent": 0,
+                            "completed_rooms": completed_room_count,
+                            "skipped_rooms": skipped_room_count,
+                            "max_room_attempts": attempt_limit,
                         }
                         break
+
                     try:
                         platform.open_public_landing(context)
                         self._wait_for_document(
-                            context, "configured public listing after skipped room",
+                            context, "configured public listing after room inspection",
                             timeout=min(landing_timeout, 8),
                         )
                         listing_url = context.driver.current_url
@@ -758,39 +831,44 @@ class InspectInterfaceScenario:
                         browser_session_lost = True
                         break
                     except (WebDriverException, RuntimeError, PermissionError) as exc:
-                        result["room_inspection"] = {
-                            "status": "could_not_return_to_public_listing",
-                            "url": last_known_url,
-                            "skipped_rooms": skipped_room_count,
-                            "attempted_rooms": attempted_room_count,
-                            "chat_ui": None,
-                            "messages_sent": 0,
-                        }
+                        if last_successful_room_result is not None:
+                            result["room_inspection"] = last_successful_room_result
+                        else:
+                            result["room_inspection"] = {
+                                "status": "could_not_return_to_public_listing",
+                                "url": last_known_url,
+                                "skipped_rooms": skipped_room_count,
+                                "attempted_rooms": attempted_room_count,
+                                "chat_ui": None,
+                                "messages_sent": 0,
+                            }
                         context.logger.warning(
                             "[NAVIGATION] Could not reopen the configured public listing: %s",
                             type(exc).__name__,
                         )
                         break
+
                     if not platform.is_allowed_public_landing_url(listing_url):
-                        result["room_inspection"] = {
-                            "status": "could_not_return_to_public_listing",
-                            "url": listing_url,
-                            "skipped_rooms": skipped_room_count,
-                            "attempted_rooms": attempted_room_count,
-                            "chat_ui": None,
-                            "messages_sent": 0,
-                        }
+                        if last_successful_room_result is not None:
+                            result["room_inspection"] = last_successful_room_result
+                        else:
+                            result["room_inspection"] = {
+                                "status": "could_not_return_to_public_listing",
+                                "url": listing_url,
+                                "skipped_rooms": skipped_room_count,
+                                "attempted_rooms": attempted_room_count,
+                                "chat_ui": None,
+                                "messages_sent": 0,
+                            }
                         context.logger.warning(
                             "[NAVIGATION] Configured listing navigation did not return to the public root: %s",
                             listing_url,
                         )
                         break
 
-                    remaining = [
-                        item for item in candidate_pool.values()
-                        if str(item.get("href") or "") not in failed_candidates
-                        and not item.get("unlock_present")
-                    ]
+                    remaining = self._eligible_unattempted_candidates(
+                        candidate_pool, attempted_candidates
+                    )
                     opened_next = False
                     while remaining:
                         selected = random.choice(remaining)
@@ -804,7 +882,8 @@ class InspectInterfaceScenario:
                             break
                         except (WebDriverException, RuntimeError, PermissionError) as exc:
                             failed_href = str(selected.get("href") or "")
-                            failed_candidates.add(failed_href)
+                            if failed_href:
+                                attempted_candidates.add(failed_href)
                             remaining = [
                                 item for item in remaining
                                 if str(item.get("href") or "") != failed_href
@@ -813,16 +892,28 @@ class InspectInterfaceScenario:
                                 "[NAVIGATION] Could not open candidate; trying another one: %s",
                                 type(exc).__name__,
                             )
+
                     if not opened_next:
-                        result["room_inspection"] = {
-                            "status": "no_eligible_public_room_candidates",
-                            "url": listing_url,
-                            "skipped_rooms": skipped_room_count,
+                        if last_successful_room_result is not None:
+                            result["room_inspection"] = last_successful_room_result
+                        else:
+                            result["room_inspection"] = {
+                                "status": "no_eligible_public_room_candidates",
+                                "url": listing_url,
+                                "skipped_rooms": skipped_room_count,
+                                "attempted_rooms": attempted_room_count,
+                                "chat_ui": None,
+                                "messages_sent": 0,
+                            }
+                        result["room_batch"] = {
+                            "status": "candidate_pool_exhausted",
                             "attempted_rooms": attempted_room_count,
-                            "chat_ui": None,
-                            "messages_sent": 0,
+                            "completed_rooms": completed_room_count,
+                            "skipped_rooms": skipped_room_count,
+                            "remaining_candidates": 0,
                         }
                         break
+
                     attempted_room_count += 1
                     room_started = time.monotonic()
                     result["room_navigation_url"] = selected["href"]
@@ -830,11 +921,12 @@ class InspectInterfaceScenario:
                     context.logger.info(
                         "[NAVIGATION] Opened next public room (%d/%d): %s — %s",
                         attempted_room_count,
-                        int(getattr(inspection, "max_room_attempts", 12)),
+                        attempt_limit,
                         selected.get("label") or "Unnamed",
                         selected.get("href"),
                     )
                     continue
+
 
                 try:
                     final_url = context.driver.current_url
@@ -908,6 +1000,24 @@ class InspectInterfaceScenario:
         result["room_load_budget_seconds"] = room_load_timeout
         result["attempted_room_count"] = attempted_room_count
         result["skipped_room_count"] = skipped_room_count
+        result["completed_room_count"] = completed_room_count
+        result["room_attempts"] = room_attempt_results
+        result["messages_sent"] = sum(
+            1 for item in room_attempt_results
+            if item.get("message_sent_confirmed")
+        )
+        if "room_inspection" not in result and last_successful_room_result is not None:
+            result["room_inspection"] = last_successful_room_result
+        if "room_batch" not in result and room_attempt_results:
+            result["room_batch"] = {
+                "status": "inspection_stopped",
+                "attempted_rooms": attempted_room_count,
+                "completed_rooms": completed_room_count,
+                "skipped_rooms": skipped_room_count,
+                "max_room_attempts": int(
+                    getattr(inspection, "max_room_attempts", 12)
+                ),
+            }
         result["room_load_elapsed_seconds"] = (
             round(time.monotonic() - room_started, 2) if room_started else 0.0
         )
