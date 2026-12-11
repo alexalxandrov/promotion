@@ -155,6 +155,9 @@ class InspectInterfaceScenario:
         landing_timeout = int(inspection.landing_page_timeout)
         discovery_timeout = int(inspection.room_discovery_timeout)
         room_load_timeout = int(inspection.room_load_timeout)
+        attempt_limit = max(
+            1, int(getattr(inspection, "max_room_attempts", 12))
+        )
 
         # Each phase has its own clock. In particular, room navigation receives
         # the full room_load_timeout AFTER the selected card has been clicked.
