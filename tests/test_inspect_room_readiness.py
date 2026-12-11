@@ -129,7 +129,7 @@ class RoomDocumentReadinessTests(unittest.TestCase):
         self.assertEqual(result["status"], "duration_elapsed")
         self.assertEqual(result["configured_seconds"], 0.0)
 
-    def test_ready_room_dwell_stops_when_a_protective_gate_appears(self):
+    def test_ready_room_dwell_pauses_until_a_protective_gate_is_cleared(self):
         from unittest.mock import Mock, patch
 
         context = SimpleNamespace(
@@ -138,14 +138,19 @@ class RoomDocumentReadinessTests(unittest.TestCase):
         )
         platform = SimpleNamespace(
             classify_public_route=lambda _url: "public_room",
-            has_manual_gate=Mock(return_value=True),
+            has_manual_gate=Mock(side_effect=[True, False]),
         )
-        with patch("scenarios.inspect_interface.time.monotonic", side_effect=[10.0, 10.0, 10.0]):
+        with (
+            patch("scenarios.inspect_interface.time.monotonic", side_effect=[10.0, 10.0, 20.0]),
+            patch("scenarios.inspect_interface.time.sleep"),
+            patch("builtins.input") as input_mock,
+        ):
             result = InspectInterfaceScenario._hold_ready_room(
                 context, platform, deadline=20.0
             )
-        self.assertEqual(result["status"], "manual_protective_gate_detected")
-        platform.has_manual_gate.assert_called_once_with(context)
+        self.assertEqual(result["status"], "duration_elapsed")
+        platform.has_manual_gate.assert_has_calls([unittest.mock.call(context), unittest.mock.call(context)])
+        input_mock.assert_called_once()
 
 
 if __name__ == "__main__":
