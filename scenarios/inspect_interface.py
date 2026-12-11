@@ -412,24 +412,10 @@ class InspectInterfaceScenario:
                 while eligible:
                     selected = random.choice(eligible)
                     href = str(selected.get("href") or "")
+                    InspectInterfaceScenario._wait_if_manual_gate(context, platform)
                     try:
-                        InspectInterfaceScenario._wait_if_manual_gate(context, platform)
                         platform.open_public_room_candidate(context, selected)
-                        InspectInterfaceScenario._wait_if_manual_gate(context, platform)
-                        opened_url = str(context.driver.current_url or "")
-                        if (
-                            not platform.is_allowed_public_room_url(opened_url)
-                            or not platform.matches_preferred_room_url(opened_url, href)
-                        ):
-                            raise RuntimeError(
-                                "Chaturbate card click did not reach the selected public room"
-                            )
-                        context.logger.info(
-                            "[NAVIGATION] Chaturbate room opened in continuous recovery loop: %s",
-                            opened_url.split("?", 1)[0],
-                        )
-                        return selected
-                    except PlatformGateDetected:
+                    except (InvalidSessionIdException, NoSuchWindowException):
                         raise
                     except (WebDriverException, RuntimeError, PermissionError) as exc:
                         if href:
@@ -443,22 +429,55 @@ class InspectInterfaceScenario:
                             "the room is marked for this scan pass and another is tried: %s",
                             type(exc).__name__,
                         )
+                        # A failed click can leave the tab on a partial route.
+                        # Check the gate outside the retryable exception handler.
+                        InspectInterfaceScenario._wait_if_manual_gate(context, platform)
                         try:
-                            InspectInterfaceScenario._wait_if_manual_gate(context, platform)
                             platform.open_public_landing(context)
                             InspectInterfaceScenario._wait_for_document(
                                 context,
                                 "Chaturbate listing after failed room click",
                                 timeout=min(8.0, max(2.0, float(discovery_timeout))),
                             )
-                        except PlatformGateDetected:
+                        except (InvalidSessionIdException, NoSuchWindowException):
                             raise
-                        except (WebDriverException, RuntimeError, PermissionError) as recovery_exc:
+                        except WebDriverException as recovery_exc:
                             context.logger.warning(
                                 "[NAVIGATION] Chaturbate listing recovery will retry: %s",
                                 type(recovery_exc).__name__,
                             )
                             break
+                        continue
+
+                    InspectInterfaceScenario._wait_if_manual_gate(context, platform)
+                    opened_url = str(context.driver.current_url or "")
+                    if (
+                        not platform.is_allowed_public_room_url(opened_url)
+                        or not platform.matches_preferred_room_url(opened_url, href)
+                    ):
+                        if href:
+                            attempted_candidates.add(href)
+                        eligible = [
+                            item for item in eligible
+                            if str(item.get("href") or "") != href
+                        ]
+                        context.logger.warning(
+                            "[NAVIGATION] Chaturbate card click landed on an unexpected "
+                            "public route; returning to the listing for another candidate",
+                        )
+                        platform.open_public_landing(context)
+                        InspectInterfaceScenario._wait_for_document(
+                            context,
+                            "Chaturbate listing after unexpected room route",
+                            timeout=min(8.0, max(2.0, float(discovery_timeout))),
+                        )
+                        continue
+
+                    context.logger.info(
+                        "[NAVIGATION] Chaturbate room opened in continuous recovery loop: %s",
+                        opened_url.split("?", 1)[0],
+                    )
+                    return selected
 
                 cycle += 1
                 attempted_candidates.clear()
@@ -474,7 +493,7 @@ class InspectInterfaceScenario:
                 raise
             except (InvalidSessionIdException, NoSuchWindowException):
                 raise
-            except (WebDriverException, RuntimeError, PermissionError) as exc:
+            except WebDriverException as exc:
                 context.logger.warning(
                     "[RECOVERY] Chaturbate listing cycle failed; retrying without ending inspection: %s",
                     type(exc).__name__,
