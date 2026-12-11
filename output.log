@@ -1,141 +1,102 @@
-2026-12-11 22:57:19 | INFO     | promotion | Starting promotion
-2026-12-11 22:57:19 | INFO     | promotion | Dual-window mode enabled: stripchat left, chaturbate right
-2026-12-11 22:57:19 | INFO     | promotion | [BROWSER] Persistent Chrome profile: /home/oleg/.local/share/promotion/chrome-profile
-2026-12-11 22:57:19 | INFO     | promotion | [BROWSER] Preferred interface language: English (en-US)
-2026-12-11 22:57:19 | INFO     | promotion | Using browser binary: /usr/bin/chromium
-2026-12-11 22:57:19 | INFO     | promotion | Using ChromeDriver: /usr/bin/chromedriver
-2026-12-11 22:57:20 | WARNING  | promotion | [BROWSER] Desktop changed requested window geometry: requested={'x': 0, 'y': 0, 'width': 960, 'height': 1080} actual={'height': 1056, 'width': 960, 'x': 0, 'y': 34}
-2026-12-11 22:57:20 | INFO     | promotion | [BROWSER] Started: chrome (page_load_strategy=none, locale=en-US)
-2026-12-11 22:57:20 | INFO     | promotion | [BROWSER] Persistent Chrome profile: /home/oleg/.local/share/promotion/chaturbate-profile
-2026-12-11 22:57:20 | INFO     | promotion | [BROWSER] Preferred interface language: English (en-US)
-2026-12-11 22:57:20 | INFO     | promotion | Using browser binary: /usr/bin/chromium
-2026-12-11 22:57:20 | INFO     | promotion | Using ChromeDriver: /usr/bin/chromedriver
-2026-12-11 22:57:20 | INFO     | promotion | [BROWSER] Window geometry confirmed: {'height': 1080, 'width': 960, 'x': 960, 'y': 0}
-2026-12-11 22:57:20 | INFO     | promotion | [BROWSER] Started: chrome (page_load_strategy=none, locale=en-US)
-2026-12-11 22:57:20 | INFO     | promotion | [BROWSER] Split layout: Stripchat left (960x1080), Chaturbate right (960x1080)
-2026-12-11 22:57:20 | INFO     | promotion | [BROWSER] Separate persistent profiles are active; sign in manually in each site window
-2026-12-11 22:57:20 | INFO     | promotion | [NAVIGATION] Opening configured official Stripchat page: https://stripchat.com/
-2026-12-11 22:57:20 | INFO     | promotion | [NAVIGATION] Landing-page request dispatched: https://stripchat.com/
-2026-12-11 22:57:20 | INFO     | promotion | [NAVIGATION] Opening configured official Chaturbate page: https://chaturbate.com/
-2026-12-11 22:57:20 | INFO     | promotion | [NAVIGATION] Chaturbate landing-page request dispatched: https://chaturbate.com/
-2026-12-11 22:57:20 | INFO     | promotion | Diagnostics collection started: 20261211T195720Z-003fdc
-2026-12-11 22:57:20 | INFO     | promotion | Starting platform=stripchat scenario=inspect
-2026-12-11 22:57:20 | INFO     | promotion | [DUAL] Running the same inspection scenario concurrently on stripchat and chaturbate
-2026-12-11 22:57:20 | INFO     | promotion | [STEP 1/5] Waiting for the selected landing page
-2026-12-11 22:57:20 | INFO     | promotion | [WAIT] Waiting up to 20.0 seconds for page readiness (landing page)
-2026-12-11 22:57:20 | INFO     | promotion | [STEP 1/5] Waiting for the selected landing page
-2026-12-11 22:57:20 | INFO     | promotion | [WAIT] Waiting up to 20.0 seconds for page readiness (landing page)
-2026-12-11 22:57:22 | INFO     | promotion | [PAGE] Ready: state=interactive phase=landing page
-2026-12-11 22:57:22 | INFO     | promotion | [STEP 2/5] Checking the site-entry Continue control
-2026-12-11 22:57:24 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
-2026-12-11 22:57:24 | INFO     | promotion | [NAVIGATION] Continue is not visible yet; discovery will keep checking
-2026-12-11 22:57:24 | INFO     | promotion | No unambiguous cookie-consent Accept control found; no generic Accept button was clicked
-2026-12-11 22:57:24 | INFO     | promotion | [PAGE] Ready: state=interactive phase=landing page
-2026-12-11 22:57:25 | INFO     | promotion | [STEP 2/5] Checking the site-entry Continue control
-2026-12-11 22:57:25 | INFO     | promotion | [LOCALE] Browser language=en-US page language=en
-2026-12-11 22:57:31 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T195720Z-003fdc/screenshots/stripchat_page_before_continue_or_room_detection.png
-2026-12-11 22:57:31 | INFO     | promotion | [STEP 3/5] Discovering a random public room: budget=15 s
-2026-12-11 22:57:31 | INFO     | promotion | [DEBUG] Room-load budget after room click: 18 s
-2026-12-11 22:57:32 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
-2026-12-11 22:57:32 | INFO     | promotion | [DISCOVERY] Added 31 new public room(s); unique_pool=31
-2026-12-11 22:57:32 | INFO     | promotion | [DISCOVERY] Still scanning: visible=31 unique_pool=31 elapsed=1.5/15 s url=https://stripchat.com/
-2026-12-11 22:57:32 | INFO     | promotion | [SCROLL] Advanced public room listing: container=div#.SidebarScroll#rj position=669/1707 at_bottom=False
-2026-12-11 22:57:34 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
-2026-12-11 22:57:34 | INFO     | promotion | [SELECTION] Random public room selected from 31 eligible candidate(s): PollyLolly — https://stripchat.com/PollyLolly
-2026-12-11 22:57:34 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/PollyLolly
-2026-12-11 22:57:34 | INFO     | promotion | [NAVIGATION] Public room link clicked from fresh DOM: https://stripchat.com/PollyLolly label='unnamed'
-2026-12-11 22:57:34 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T195720Z-003fdc/screenshots/selected_room_card_after_click.png
-2026-12-11 22:57:34 | INFO     | promotion | [NAVIGATION] Random public room card clicked; starting 18-second room-load and chat-detection timer
-2026-12-11 22:57:34 | INFO     | promotion | [STEP 4/5] Waiting for the public room and its chat interface
-2026-12-11 22:57:35 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:57:35 | INFO     | promotion | [CHAT] root_found=false candidates=1 containers=0 composers=0 ready_state=complete; continuing structural detection
-2026-12-11 22:57:35 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:57:35 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
-2026-12-11 22:57:35 | INFO     | promotion | [NAVIGATION] Continue is not visible yet; discovery will keep checking
-2026-12-11 22:57:35 | INFO     | promotion | No unambiguous cookie-consent Accept control found; no generic Accept button was clicked
-2026-12-11 22:57:35 | INFO     | promotion | [LOCALE] Browser language=en-US page language=en
-2026-12-11 22:57:38 | INFO     | promotion | [CHAT MESSAGE] attempted=False sent_confirmed=False status=disabled
-2026-12-11 22:57:38 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 8.8 seconds
-2026-12-11 22:57:42 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T195720Z-003fdc/screenshots/chaturbate_page_before_continue_or_room_detection.png
-2026-12-11 22:57:42 | INFO     | promotion | [STEP 3/5] Discovering a random public room: budget=15 s
-2026-12-11 22:57:42 | INFO     | promotion | [DEBUG] Room-load budget after room click: 18 s
-2026-12-11 22:57:43 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/8.8s after public chat and video became ready
-2026-12-11 22:57:47 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=8.8/8.8s
-2026-12-11 22:57:47 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:57:47 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:57:47 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T195720Z-003fdc/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:57:47 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=1 skipped=0 attempted=1
-2026-12-11 22:57:47 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:57:47 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:57:48 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
-2026-12-11 22:57:48 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Palmer__
-2026-12-11 22:57:48 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:57:48 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/Palmer__
-2026-12-11 22:57:49 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/Palmer__ current=https://stripchat.com/Palmer__
-2026-12-11 22:57:49 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:57:49 | INFO     | promotion | [NAVIGATION] Opened next public room (2/∞): Palmer__ — https://stripchat.com/Palmer__
-2026-12-11 22:57:49 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
-2026-12-11 22:57:49 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:57:49 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
-2026-12-11 22:57:49 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:57:55 | INFO     | promotion | [DIAGNOSTICS] Player structure captured: stage=stripchat_room-02 candidates=12 screenshot=True
-2026-12-11 22:57:55 | INFO     | promotion | [VIDEO] Clicked explicit player control 'Stripchat toggle overlay' (kind=stripchat_toggle_overlay method=webdriver_native player_roots=6 live_overlays=1); waiting for decoded frame
-2026-12-11 22:57:55 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=2 frame=0x0 paused=False css=inline/visible rect=925x737 source=True error=0 parent=video-element-wrapper video-element-wrapper--loading]
-2026-12-11 22:57:55 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
-2026-12-11 22:57:55 | INFO     | promotion | [DISCOVERY] Added 60 new public room(s); unique_pool=60
-2026-12-11 22:57:55 | INFO     | promotion | [SELECTION] Random public room selected from 60 eligible candidate(s): shiny_lily — https://chaturbate.com/shiny_lily/
-2026-12-11 22:57:55 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://chaturbate.com/shiny_lily/
-2026-12-11 22:57:56 | INFO     | promotion | [NAVIGATION] Public room link clicked from fresh DOM: https://chaturbate.com/shiny_lily/ label='unnamed'
-2026-12-11 22:57:56 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T195720Z-003fdc/screenshots/selected_room_card_after_click.png
-2026-12-11 22:57:56 | INFO     | promotion | [NAVIGATION] Chaturbate room URL verified after card click: https://chaturbate.com/shiny_lily/
-2026-12-11 22:57:56 | INFO     | promotion | [NAVIGATION] Random public room card clicked; starting 18-second room-load and chat-detection timer
-2026-12-11 22:57:56 | INFO     | promotion | [STEP 4/5] Waiting for the public room and its chat interface
-2026-12-11 22:57:56 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:57:56 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:57:57 | INFO     | promotion | [CHAT MESSAGE] attempted=False sent_confirmed=False status=disabled
-2026-12-11 22:57:57 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 12.1 seconds
-2026-12-11 22:58:01 | INFO     | promotion | [DIAGNOSTICS] Player structure captured: stage=chaturbate_room-01 candidates=0 screenshot=False
-2026-12-11 22:58:01 | INFO     | promotion | [ROOM FILTER] No video or explicit Play/Live control 5.4s after document readiness (player_container_not_found; player_roots=0 live_overlays=0); skipping room
-2026-12-11 22:58:01 | INFO     | promotion | [ROOM RELOAD] Evaluating same-room reload: reason=video_missing_no_play_live_control already_reloaded=False
-2026-12-11 22:58:01 | WARNING  | promotion | [ROOM RELOAD] Public-room UI was not ready; refreshing the same room once before skipping it
-2026-12-11 22:58:01 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room after one reload)
-2026-12-11 22:58:02 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/12.1s after public chat and video became ready
-2026-12-11 22:58:02 | INFO     | promotion | [PAGE] Ready: state=interactive phase=public room after one reload
-2026-12-11 22:58:02 | INFO     | promotion | [ROOM RELOAD] Refreshed the same public room; room inspection continues
-2026-12-11 22:58:02 | INFO     | promotion | [ROOM RELOAD] Continuing the same room after its one allowed reload
-2026-12-11 22:58:02 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:58:03 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=1 ready=0 elements=1 first[ready=0 network=2 frame=0x0 paused=True css=inline/visible rect=553x311 source=True error=0 parent=video-js vjs-default-skin vjs-paused vjs-controls-disabled vjs-workinghover vjs-v7 vjs-user-active]
-2026-12-11 22:58:07 | INFO     | promotion | [ROOM DWELL] elapsed=10.2/12.1s after public chat and video became ready
-2026-12-11 22:58:08 | INFO     | promotion | [DIAGNOSTICS] Player structure captured: stage=chaturbate_room-01 candidates=0 screenshot=False
-2026-12-11 22:58:08 | INFO     | promotion | [ROOM FILTER] No video or explicit Play/Live control 5.3s after document readiness (player_container_not_found; player_roots=0 live_overlays=0); skipping room
-2026-12-11 22:58:08 | INFO     | promotion | [ROOM RELOAD] Evaluating same-room reload: reason=video_missing_no_play_live_control already_reloaded=True
-2026-12-11 22:58:08 | INFO     | promotion | [ROOM FILTER] Returning to listing after video_missing_no_play_live_control; skipped=1 completed=0 attempted=1
-2026-12-11 22:58:08 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://chaturbate.com/
-2026-12-11 22:58:08 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:58:09 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=12.1/12.1s
-2026-12-11 22:58:09 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:58:09 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:58:09 | WARNING  | promotion | [CLOUDFLARE] Interstitial detected on chaturbate (marker='just a moment'); performing one normal page refresh and rechecking without interacting with the challenge
-2026-12-11 22:58:09 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T195720Z-003fdc/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:58:09 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=2 skipped=0 attempted=2
-2026-12-11 22:58:09 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:58:09 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:58:11 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
-2026-12-11 22:58:11 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/jasminnee_
-2026-12-11 22:58:11 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:58:11 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/jasminnee_
-2026-12-11 22:58:12 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/jasminnee_ current=https://stripchat.com/jasminnee_
-2026-12-11 22:58:12 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:58:12 | INFO     | promotion | [NAVIGATION] Opened next public room (3/∞): jasminnee_ — https://stripchat.com/jasminnee_
-2026-12-11 22:58:12 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
-2026-12-11 22:58:13 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:58:13 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
-2026-12-11 22:58:13 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:58:13 | WARNING  | promotion | [CLOUDFLARE] Gate remains after one ordinary refresh (reason=cloudflare_challenge, marker='cloudflare'); stopping this platform worker without solving or bypassing it
-2026-12-11 22:58:13 | WARNING  | promotion | [ACCESS GATE] chaturbate presented a protective/access gate (cloudflare_challenge, marker='cloudflare'); stopping only this platform worker without a manual prompt
-2026-12-11 22:58:13 | WARNING  | promotion | [NAVIGATION] Could not reopen the configured public listing: PlatformGateDetected
-2026-12-11 22:58:13 | INFO     | promotion | [STEP 5/5] Inspection complete: title='Chaturbate - Free Adult Webcams, Live Sex, Free Sex Chat, Exhibitionist & Pornstar Free Cams' url=https://chaturbate.com/?__cf_chl_rt_tk=Cm-Gt6pzQ1JR0-bJstm5av8sGK7uqkqRluiPoDhC6xjj-3EINi-PKKGPieBVKwrxk0P10DYakMyE0FxrIaStMEcZpR9o4OJs8Qb0JZpreBypN6sp-zpFh87Qn90QchW5R7UlPfW_ZZ4dytya0A7q1w links=120 controls=150 room_candidates=60
-2026-12-11 22:58:13 | INFO     | promotion | Inspection result:\n{
+2026-12-11 23:00:34 | INFO     | promotion | Starting promotion
+2026-12-11 23:00:34 | INFO     | promotion | Dual-window mode enabled: stripchat left, chaturbate right
+2026-12-11 23:00:34 | INFO     | promotion | [BROWSER] Persistent Chrome profile: /home/oleg/.local/share/promotion/chrome-profile
+2026-12-11 23:00:34 | INFO     | promotion | [BROWSER] Preferred interface language: English (en-US)
+2026-12-11 23:00:34 | INFO     | promotion | Using browser binary: /usr/bin/chromium
+2026-12-11 23:00:34 | INFO     | promotion | Using ChromeDriver: /usr/bin/chromedriver
+2026-12-11 23:00:35 | WARNING  | promotion | [BROWSER] Desktop changed requested window geometry: requested={'x': 0, 'y': 0, 'width': 960, 'height': 1080} actual={'height': 1056, 'width': 960, 'x': 0, 'y': 34}
+2026-12-11 23:00:35 | INFO     | promotion | [BROWSER] Started: chrome (page_load_strategy=none, locale=en-US)
+2026-12-11 23:00:35 | INFO     | promotion | [BROWSER] Persistent Chrome profile: /home/oleg/.local/share/promotion/chaturbate-profile
+2026-12-11 23:00:35 | INFO     | promotion | [BROWSER] Preferred interface language: English (en-US)
+2026-12-11 23:00:35 | INFO     | promotion | Using browser binary: /usr/bin/chromium
+2026-12-11 23:00:35 | INFO     | promotion | Using ChromeDriver: /usr/bin/chromedriver
+2026-12-11 23:00:36 | WARNING  | promotion | [BROWSER] Desktop changed requested window geometry: requested={'x': 960, 'y': 0, 'width': 960, 'height': 1080} actual={'height': 1056, 'width': 960, 'x': 960, 'y': 34}
+2026-12-11 23:00:36 | INFO     | promotion | [BROWSER] Started: chrome (page_load_strategy=none, locale=en-US)
+2026-12-11 23:00:36 | INFO     | promotion | [BROWSER] Split layout: Stripchat left (960x1080), Chaturbate right (960x1080)
+2026-12-11 23:00:36 | INFO     | promotion | [BROWSER] Separate persistent profiles are active; sign in manually in each site window
+2026-12-11 23:00:36 | INFO     | promotion | [NAVIGATION] Opening configured official Stripchat page: https://stripchat.com/
+2026-12-11 23:00:36 | INFO     | promotion | [NAVIGATION] Landing-page request dispatched: https://stripchat.com/
+2026-12-11 23:00:36 | INFO     | promotion | [NAVIGATION] Opening configured official Chaturbate page: https://chaturbate.com/
+2026-12-11 23:00:36 | INFO     | promotion | [NAVIGATION] Chaturbate landing-page request dispatched: https://chaturbate.com/
+2026-12-11 23:00:36 | INFO     | promotion | Diagnostics collection started: 20261211T200036Z-aea994
+2026-12-11 23:00:36 | INFO     | promotion | Starting platform=stripchat scenario=inspect
+2026-12-11 23:00:36 | INFO     | promotion | [DUAL] Running the same inspection scenario concurrently on stripchat and chaturbate
+2026-12-11 23:00:36 | INFO     | promotion | [STEP 1/5] Waiting for the selected landing page
+2026-12-11 23:00:36 | INFO     | promotion | [STEP 1/5] Waiting for the selected landing page
+2026-12-11 23:00:36 | INFO     | promotion | [WAIT] Waiting up to 20.0 seconds for page readiness (landing page)
+2026-12-11 23:00:36 | INFO     | promotion | [WAIT] Waiting up to 20.0 seconds for page readiness (landing page)
+2026-12-11 23:00:38 | INFO     | promotion | [PAGE] Ready: state=interactive phase=landing page
+2026-12-11 23:00:38 | INFO     | promotion | [STEP 2/5] Checking the site-entry Continue control
+2026-12-11 23:00:38 | INFO     | promotion | [PAGE] Ready: state=interactive phase=landing page
+2026-12-11 23:00:39 | INFO     | promotion | [STEP 2/5] Checking the site-entry Continue control
+2026-12-11 23:00:40 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
+2026-12-11 23:00:40 | INFO     | promotion | [NAVIGATION] Continue is not visible yet; discovery will keep checking
+2026-12-11 23:00:40 | INFO     | promotion | No unambiguous cookie-consent Accept control found; no generic Accept button was clicked
+2026-12-11 23:00:41 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
+2026-12-11 23:00:41 | INFO     | promotion | [NAVIGATION] Continue is not visible yet; discovery will keep checking
+2026-12-11 23:00:41 | INFO     | promotion | No unambiguous cookie-consent Accept control found; no generic Accept button was clicked
+2026-12-11 23:00:41 | INFO     | promotion | [LOCALE] Browser language=en-US page language=en
+2026-12-11 23:00:41 | INFO     | promotion | [LOCALE] Browser language=en-US page language=en
+2026-12-11 23:00:47 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T200036Z-aea994/screenshots/chaturbate_page_before_continue_or_room_detection.png
+2026-12-11 23:00:47 | INFO     | promotion | [STEP 3/5] Discovering a random public room: budget=15 s
+2026-12-11 23:00:47 | INFO     | promotion | [DEBUG] Room-load budget after room click: 18 s
+2026-12-11 23:00:47 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T200036Z-aea994/screenshots/stripchat_page_before_continue_or_room_detection.png
+2026-12-11 23:00:47 | INFO     | promotion | [STEP 3/5] Discovering a random public room: budget=15 s
+2026-12-11 23:00:47 | INFO     | promotion | [DEBUG] Room-load budget after room click: 18 s
+2026-12-11 23:00:49 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
+2026-12-11 23:00:49 | INFO     | promotion | [DISCOVERY] Added 30 new public room(s); unique_pool=30
+2026-12-11 23:00:49 | INFO     | promotion | [DISCOVERY] Still scanning: visible=30 unique_pool=30 elapsed=1.5/15 s url=https://stripchat.com/
+2026-12-11 23:00:49 | INFO     | promotion | [SCROLL] Advanced public room listing: container=div#.SidebarScroll#rj position=669/1707 at_bottom=False
+2026-12-11 23:00:50 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
+2026-12-11 23:00:50 | INFO     | promotion | [SELECTION] Random public room selected from 30 eligible candidate(s): BadLilAngelXXX — https://stripchat.com/BadLilAngelXXX
+2026-12-11 23:00:50 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/BadLilAngelXXX
+2026-12-11 23:00:50 | INFO     | promotion | [NAVIGATION] Public room link clicked from fresh DOM: https://stripchat.com/BadLilAngelXXX label='unnamed'
+2026-12-11 23:00:51 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T200036Z-aea994/screenshots/selected_room_card_after_click.png
+2026-12-11 23:00:51 | INFO     | promotion | [NAVIGATION] Random public room card clicked; starting 18-second room-load and chat-detection timer
+2026-12-11 23:00:51 | INFO     | promotion | [STEP 4/5] Waiting for the public room and its chat interface
+2026-12-11 23:00:51 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-11 23:00:51 | INFO     | promotion | [CHAT] root_found=false candidates=1 containers=0 composers=0 ready_state=complete; continuing structural detection
+2026-12-11 23:00:51 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-11 23:00:54 | INFO     | promotion | [CHAT MESSAGE] attempted=False sent_confirmed=False status=disabled
+2026-12-11 23:00:54 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 4.4 seconds
+2026-12-11 23:00:59 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=4.4/4.4s
+2026-12-11 23:00:59 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
+2026-12-11 23:00:59 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
+2026-12-11 23:00:59 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T200036Z-aea994/screenshots/stripchat_selected_public_room_chat.png
+2026-12-11 23:00:59 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=1 skipped=0 attempted=1
+2026-12-11 23:00:59 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
+2026-12-11 23:00:59 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-11 23:00:59 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
+2026-12-11 23:00:59 | INFO     | promotion | [DISCOVERY] Added 60 new public room(s); unique_pool=60
+2026-12-11 23:00:59 | INFO     | promotion | [SELECTION] Random public room selected from 60 eligible candidate(s): ketrinlove — https://chaturbate.com/ketrinlove/
+2026-12-11 23:00:59 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://chaturbate.com/ketrinlove/
+2026-12-11 23:00:59 | INFO     | promotion | [NAVIGATION] Public room link clicked from fresh DOM: https://chaturbate.com/ketrinlove/ label='unnamed'
+2026-12-11 23:00:59 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T200036Z-aea994/screenshots/selected_room_card_after_click.png
+2026-12-11 23:00:59 | INFO     | promotion | [NAVIGATION] Chaturbate room URL verified after card click: https://chaturbate.com/ketrinlove/
+2026-12-11 23:00:59 | INFO     | promotion | [NAVIGATION] Random public room card clicked; starting 18-second room-load and chat-detection timer
+2026-12-11 23:00:59 | INFO     | promotion | [STEP 4/5] Waiting for the public room and its chat interface
+2026-12-11 23:01:00 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-11 23:01:00 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=0 frame=0x0 paused=True css=inline/visible rect=0x0 source=False error=0 parent=video-js vjs-default-skin vjs-paused vjs-controls-disabled vjs-workinghover vjs-v7 vjs-user-active]
+2026-12-11 23:01:00 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-11 23:01:00 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/PollyLolly
+2026-12-11 23:01:00 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-11 23:01:00 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/PollyLolly
+2026-12-11 23:01:00 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/PollyLolly current=https://stripchat.com/PollyLolly
+2026-12-11 23:01:00 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-11 23:01:00 | INFO     | promotion | [NAVIGATION] Opened next public room (2/∞): PollyLolly — https://stripchat.com/PollyLolly
+2026-12-11 23:01:00 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
+2026-12-11 23:01:01 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-11 23:01:01 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
+2026-12-11 23:01:01 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-11 23:01:05 | INFO     | promotion | [CHAT DRAFT] Chaturbate public composer accepted the diagnostic text; Send was not clicked
+2026-12-11 23:01:05 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=draft_typed
+2026-12-11 23:01:05 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
+2026-12-11 23:01:05 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
+2026-12-11 23:01:05 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T200036Z-aea994/screenshots/chaturbate_selected_public_room_chat.png
+2026-12-11 23:01:05 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=1 skipped=0 attempted=1
+2026-12-11 23:01:05 | INFO     | promotion | [CHAT DRAFT] Leaving the Chaturbate room open with the draft in the composer; no message was sent
+2026-12-11 23:01:05 | INFO     | promotion | [STEP 5/5] Inspection complete: title='Chaturbate - Free Adult Webcams, Live Sex, Free Sex Chat, Exhibitionist & Pornstar Free Cams' url=https://chaturbate.com/ketrinlove/ links=120 controls=150 room_candidates=60
+2026-12-11 23:01:05 | INFO     | promotion | Inspection result:\n{
   "platform": "chaturbate",
   "mirror_discovery": {
     "enabled": false,
@@ -446,6 +407,71 @@
     },
     {
       "text": "",
+      "href": "https://chaturbate.com/shiny_lily/",
+      "visible": true
+    },
+    {
+      "text": "shiny_lily",
+      "href": "https://chaturbate.com/shiny_lily/",
+      "visible": true
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/fuckmachine/",
+      "visible": false
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/bdsm/",
+      "visible": false
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/anal/",
+      "visible": false
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/18/",
+      "visible": false
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/skinny/",
+      "visible": false
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/honeyyy95/",
+      "visible": true
+    },
+    {
+      "text": "honeyyy95",
+      "href": "https://chaturbate.com/honeyyy95/",
+      "visible": true
+    },
+    {
+      "text": "#new",
+      "href": "https://chaturbate.com/tag/new/",
+      "visible": true
+    },
+    {
+      "text": "#teen",
+      "href": "https://chaturbate.com/tag/teen/",
+      "visible": true
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/young/",
+      "visible": false
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/blonde/",
+      "visible": false
+    },
+    {
+      "text": "",
       "href": "https://chaturbate.com/hayleex/",
       "visible": true
     },
@@ -481,22 +507,82 @@
     },
     {
       "text": "",
-      "href": "https://chaturbate.com/honeyyy95/",
+      "href": "https://chaturbate.com/loving_ladies/",
       "visible": true
     },
     {
-      "text": "honeyyy95",
-      "href": "https://chaturbate.com/honeyyy95/",
+      "text": "loving_ladies",
+      "href": "https://chaturbate.com/loving_ladies/",
       "visible": true
     },
     {
-      "text": "#new",
-      "href": "https://chaturbate.com/tag/new/",
+      "text": "#18",
+      "href": "https://chaturbate.com/tag/18/",
       "visible": true
     },
     {
-      "text": "#teen",
+      "text": "",
+      "href": "https://chaturbate.com/tag/anal/",
+      "visible": false
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/lesbian/",
+      "visible": false
+    },
+    {
+      "text": "",
       "href": "https://chaturbate.com/tag/teen/",
+      "visible": false
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/new/",
+      "visible": false
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/julcy_peach/",
+      "visible": true
+    },
+    {
+      "text": "julcy_peach",
+      "href": "https://chaturbate.com/julcy_peach/",
+      "visible": true
+    },
+    {
+      "text": "#bdsm",
+      "href": "https://chaturbate.com/tag/bdsm/",
+      "visible": true
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/lovense/",
+      "visible": false
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/smalltits/",
+      "visible": false
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/young/",
+      "visible": false
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/feet/",
+      "visible": false
+    },
+    {
+      "text": "PROMOTED",
+      "href": "https://chaturbate.com/renimoonxo/",
+      "visible": true
+    },
+    {
+      "text": "renimoonxo",
+      "href": "https://chaturbate.com/renimoonxo/",
       "visible": true
     },
     {
@@ -506,7 +592,22 @@
     },
     {
       "text": "",
-      "href": "https://chaturbate.com/tag/blonde/",
+      "href": "https://chaturbate.com/tag/braces/",
+      "visible": false
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/pawg/",
+      "visible": false
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/snowbunny/",
+      "visible": false
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/bbc/",
       "visible": false
     },
     {
@@ -546,13 +647,23 @@
     },
     {
       "text": "",
-      "href": "https://chaturbate.com/letiziafulkers1/",
+      "href": "https://chaturbate.com/ellinrose/",
       "visible": true
     },
     {
-      "text": "letiziafulkers1",
-      "href": "https://chaturbate.com/letiziafulkers1/",
+      "text": "ellinrose",
+      "href": "https://chaturbate.com/ellinrose/",
       "visible": true
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/lush/",
+      "visible": false
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/squirt/",
+      "visible": false
     },
     {
       "text": "",
@@ -561,177 +672,17 @@
     },
     {
       "text": "",
-      "href": "https://chaturbate.com/tag/latina/",
-      "visible": false
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/tag/new/",
-      "visible": false
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/tag/skinny/",
-      "visible": false
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/shiny_lily/",
+      "href": "https://chaturbate.com/emilyfinne/",
       "visible": true
     },
     {
-      "text": "shiny_lily",
-      "href": "https://chaturbate.com/shiny_lily/",
+      "text": "emilyfinne",
+      "href": "https://chaturbate.com/emilyfinne/",
       "visible": true
     },
     {
       "text": "",
-      "href": "https://chaturbate.com/tag/fuckmachine/",
-      "visible": false
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/tag/bdsm/",
-      "visible": false
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/tag/anal/",
-      "visible": false
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/tag/18/",
-      "visible": false
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/tag/skinny/",
-      "visible": false
-    },
-    {
-      "text": "PROMOTED",
-      "href": "https://chaturbate.com/liza_velle/",
-      "visible": true
-    },
-    {
-      "text": "liza_velle",
-      "href": "https://chaturbate.com/liza_velle/",
-      "visible": true
-    },
-    {
-      "text": "#cameltoe",
-      "href": "https://chaturbate.com/tag/cameltoe/",
-      "visible": true
-    },
-    {
-      "text": "#tease",
-      "href": "https://chaturbate.com/tag/tease/",
-      "visible": true
-    },
-    {
-      "text": "#cute",
-      "href": "https://chaturbate.com/tag/cute/",
-      "visible": true
-    },
-    {
-      "text": "#skinny",
-      "href": "https://chaturbate.com/tag/skinny/",
-      "visible": true
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/tag/smile/",
-      "visible": false
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/julcy_peach/",
-      "visible": true
-    },
-    {
-      "text": "julcy_peach",
-      "href": "https://chaturbate.com/julcy_peach/",
-      "visible": true
-    },
-    {
-      "text": "#bdsm",
-      "href": "https://chaturbate.com/tag/bdsm/",
-      "visible": true
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/tag/lovense/",
-      "visible": false
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/tag/smalltits/",
-      "visible": false
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/tag/young/",
-      "visible": false
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/tag/feet/",
-      "visible": false
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/indulgencex/",
-      "visible": true
-    },
-    {
-      "text": "indulgencex",
-      "href": "https://chaturbate.com/indulgencex/",
-      "visible": true
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/tag/teen/",
-      "visible": false
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/tag/young/",
-      "visible": false
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/tag/natural/",
-      "visible": false
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/tag/lovense/",
-      "visible": false
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/tag/cum/",
-      "visible": false
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/brazilians_doitbetter/",
-      "visible": true
-    },
-    {
-      "text": "brazilians_doitbetter",
-      "href": "https://chaturbate.com/brazilians_doitbetter/",
-      "visible": true
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/tag/new/",
-      "visible": false
-    },
-    {
-      "text": "",
-      "href": "https://chaturbate.com/tag/natural/",
+      "href": "https://chaturbate.com/tag/bigtits/",
       "visible": false
     },
     {
@@ -741,7 +692,17 @@
     },
     {
       "text": "",
-      "href": "https://chaturbate.com/tag/brazilian/",
+      "href": "https://chaturbate.com/tag/18/",
+      "visible": false
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/fuckmachine/",
+      "visible": false
+    },
+    {
+      "text": "",
+      "href": "https://chaturbate.com/tag/squirt/",
       "visible": false
     }
   ],
@@ -1770,7 +1731,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/mollyflwers/\" data-room=\"mollyflwers\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"mollyflwers\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/mollyflwers.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+      "outer_html": "<a href=\"/mollyflwers/\" data-room=\"mollyflwers\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"mollyflwers\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/mollyflwers.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
     },
     {
       "tag": "a",
@@ -1824,7 +1785,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/miablueye/\" data-room=\"miablueye\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"miablueye\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/miablueye.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+      "outer_html": "<a href=\"/miablueye/\" data-room=\"miablueye\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"miablueye\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/miablueye.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
     },
     {
       "tag": "a",
@@ -1968,7 +1929,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/mia_dynasty/\" data-room=\"mia_dynasty\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"mia_dynasty\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/mia_dynasty.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+      "outer_html": "<a href=\"/mia_dynasty/\" data-room=\"mia_dynasty\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"mia_dynasty\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/mia_dynasty.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
     },
     {
       "tag": "a",
@@ -2107,12 +2068,282 @@
       "title": "",
       "text": "",
       "value": "",
+      "href": "https://chaturbate.com/shiny_lily/",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"/shiny_lily/\" data-room=\"shiny_lily\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"shiny_lily\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/shiny_lily.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "shiny_lily",
+      "value": "",
+      "href": "https://chaturbate.com/shiny_lily/",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"/shiny_lily/\" data-room=\"shiny_lily\" data-testid=\"room-card-username\">shiny_lily</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/tag/fuckmachine/",
+      "visible": false,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/fuckmachine/\">#fuckmachine</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/tag/bdsm/",
+      "visible": false,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/bdsm/\">#bdsm</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/tag/anal/",
+      "visible": false,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/anal/\">#anal</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/tag/18/",
+      "visible": false,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/18/\">#18</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/tag/skinny/",
+      "visible": false,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/skinny/\">#skinny</a>"
+    },
+    {
+      "tag": "button",
+      "role": "",
+      "type": "submit",
+      "id": "",
+      "name": "",
+      "class": "msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW",
+      "aria_label": "",
+      "title": "Follow",
+      "text": "",
+      "value": "",
+      "href": "",
+      "visible": true,
+      "enabled": true,
+      "action_type": "form_submit",
+      "handling": "inspect_only",
+      "outer_html": "<button class=\"msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW\" title=\"Follow\" data-testid=\"follow-star\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" fill=\"none\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"Follow\"><path fill=\"#000\" stroke=\"#fff\" stroke-miterlimit=\"10\" d=\"m12 2 3.333 5.958L22 9.292l-4.625 5.041.792 6.792L12 18.25l-6.167 2.875.792-6.792L2 9.292l6.667-1.334z\" opacity=\"0.5\"></path></svg></button>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "RoomCardThumbnail",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/honeyyy95/",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"/honeyyy95/\" data-room=\"honeyyy95\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"honeyyy95\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/honeyyy95.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "honeyyy95",
+      "value": "",
+      "href": "https://chaturbate.com/honeyyy95/",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"/honeyyy95/\" data-room=\"honeyyy95\" data-testid=\"room-card-username\">honeyyy95</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "#new",
+      "value": "",
+      "href": "https://chaturbate.com/tag/new/",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/new/\">#new</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "#teen",
+      "value": "",
+      "href": "https://chaturbate.com/tag/teen/",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/teen/\">#teen</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/tag/young/",
+      "visible": false,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/young/\">#young</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/tag/blonde/",
+      "visible": false,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/blonde/\">#blonde</a>"
+    },
+    {
+      "tag": "button",
+      "role": "",
+      "type": "submit",
+      "id": "",
+      "name": "",
+      "class": "msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW",
+      "aria_label": "",
+      "title": "Follow",
+      "text": "",
+      "value": "",
+      "href": "",
+      "visible": true,
+      "enabled": true,
+      "action_type": "form_submit",
+      "handling": "inspect_only",
+      "outer_html": "<button class=\"msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW\" title=\"Follow\" data-testid=\"follow-star\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" fill=\"none\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"Follow\"><path fill=\"#000\" stroke=\"#fff\" stroke-miterlimit=\"10\" d=\"m12 2 3.333 5.958L22 9.292l-4.625 5.041.792 6.792L12 18.25l-6.167 2.875.792-6.792L2 9.292l6.667-1.334z\" opacity=\"0.5\"></path></svg></button>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "RoomCardThumbnail",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
       "href": "https://chaturbate.com/hayleex/",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/hayleex/\" data-room=\"hayleex\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"hayleex\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/hayleex.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+      "outer_html": "<a href=\"/hayleex/\" data-room=\"hayleex\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"hayleex\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/hayleex.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
     },
     {
       "tag": "a",
@@ -2251,12 +2482,12 @@
       "title": "",
       "text": "",
       "value": "",
-      "href": "https://chaturbate.com/honeyyy95/",
+      "href": "https://chaturbate.com/loving_ladies/",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/honeyyy95/\" data-room=\"honeyyy95\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"honeyyy95\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/honeyyy95.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+      "outer_html": "<a href=\"/loving_ladies/\" data-room=\"loving_ladies\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"loving_ladies\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/loving_ladies.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
     },
     {
       "tag": "a",
@@ -2267,14 +2498,14 @@
       "class": "",
       "aria_label": "",
       "title": "",
-      "text": "honeyyy95",
+      "text": "loving_ladies",
       "value": "",
-      "href": "https://chaturbate.com/honeyyy95/",
+      "href": "https://chaturbate.com/loving_ladies/",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/honeyyy95/\" data-room=\"honeyyy95\" data-testid=\"room-card-username\">honeyyy95</a>"
+      "outer_html": "<a href=\"/loving_ladies/\" data-room=\"loving_ladies\" data-testid=\"room-card-username\">loving_ladies</a>"
     },
     {
       "tag": "a",
@@ -2285,16 +2516,124 @@
       "class": "",
       "aria_label": "",
       "title": "",
-      "text": "#new",
+      "text": "#18",
+      "value": "",
+      "href": "https://chaturbate.com/tag/18/",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/18/\">#18</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/tag/anal/",
+      "visible": false,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/anal/\">#anal</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/tag/lesbian/",
+      "visible": false,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/lesbian/\">#lesbian</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/tag/teen/",
+      "visible": false,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/teen/\">#teen</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
       "value": "",
       "href": "https://chaturbate.com/tag/new/",
-      "visible": true,
+      "visible": false,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
       "outer_html": "<a href=\"https://chaturbate.com/tag/new/\">#new</a>"
     },
     {
+      "tag": "button",
+      "role": "",
+      "type": "submit",
+      "id": "",
+      "name": "",
+      "class": "msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW",
+      "aria_label": "",
+      "title": "Follow",
+      "text": "",
+      "value": "",
+      "href": "",
+      "visible": true,
+      "enabled": true,
+      "action_type": "form_submit",
+      "handling": "inspect_only",
+      "outer_html": "<button class=\"msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW\" title=\"Follow\" data-testid=\"follow-star\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" fill=\"none\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"Follow\"><path fill=\"#000\" stroke=\"#fff\" stroke-miterlimit=\"10\" d=\"m12 2 3.333 5.958L22 9.292l-4.625 5.041.792 6.792L12 18.25l-6.167 2.875.792-6.792L2 9.292l6.667-1.334z\" opacity=\"0.5\"></path></svg></button>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "RoomCardThumbnail",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/julcy_peach/",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"/julcy_peach/\" data-room=\"julcy_peach\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"julcy_peach\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/julcy_peach.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+    },
+    {
       "tag": "a",
       "role": "",
       "type": "",
@@ -2303,14 +2642,68 @@
       "class": "",
       "aria_label": "",
       "title": "",
-      "text": "#teen",
+      "text": "julcy_peach",
       "value": "",
-      "href": "https://chaturbate.com/tag/teen/",
+      "href": "https://chaturbate.com/julcy_peach/",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/teen/\">#teen</a>"
+      "outer_html": "<a href=\"/julcy_peach/\" data-room=\"julcy_peach\" data-testid=\"room-card-username\">julcy_peach</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "#bdsm",
+      "value": "",
+      "href": "https://chaturbate.com/tag/bdsm/",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/bdsm/\">#bdsm</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/tag/lovense/",
+      "visible": false,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/lovense/\">#lovense</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/tag/smalltits/",
+      "visible": false,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/smalltits/\">#smalltits</a>"
     },
     {
       "tag": "a",
@@ -2341,12 +2734,156 @@
       "title": "",
       "text": "",
       "value": "",
-      "href": "https://chaturbate.com/tag/blonde/",
+      "href": "https://chaturbate.com/tag/feet/",
       "visible": false,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/blonde/\">#blonde</a>"
+      "outer_html": "<a href=\"https://chaturbate.com/tag/feet/\">#feet</a>"
+    },
+    {
+      "tag": "button",
+      "role": "",
+      "type": "submit",
+      "id": "",
+      "name": "",
+      "class": "msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW",
+      "aria_label": "",
+      "title": "Follow",
+      "text": "",
+      "value": "",
+      "href": "",
+      "visible": true,
+      "enabled": true,
+      "action_type": "form_submit",
+      "handling": "inspect_only",
+      "outer_html": "<button class=\"msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW\" title=\"Follow\" data-testid=\"follow-star\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" fill=\"none\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"Follow\"><path fill=\"#000\" stroke=\"#fff\" stroke-miterlimit=\"10\" d=\"m12 2 3.333 5.958L22 9.292l-4.625 5.041.792 6.792L12 18.25l-6.167 2.875.792-6.792L2 9.292l6.667-1.334z\" opacity=\"0.5\"></path></svg></button>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "RoomCardThumbnail",
+      "aria_label": "",
+      "title": "",
+      "text": "PROMOTED",
+      "value": "",
+      "href": "https://chaturbate.com/renimoonxo/",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"/renimoonxo/\" data-room=\"renimoonxo\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"renimoonxo\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/renimoonxo.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label thumbnail_label_c_promoted\" data-testid=\"thumbnail-label\">PROMOTED</div></div></"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "renimoonxo",
+      "value": "",
+      "href": "https://chaturbate.com/renimoonxo/",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"/renimoonxo/\" data-room=\"renimoonxo\" data-testid=\"room-card-username\">renimoonxo</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/tag/young/",
+      "visible": false,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/young/\">#young</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/tag/braces/",
+      "visible": false,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/braces/\">#braces</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/tag/pawg/",
+      "visible": false,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/pawg/\">#pawg</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/tag/snowbunny/",
+      "visible": false,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/snowbunny/\">#snowbunny</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/tag/bbc/",
+      "visible": false,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/bbc/\">#bbc</a>"
     },
     {
       "tag": "button",
@@ -2382,7 +2919,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/minimollyq/\" data-room=\"minimollyq\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"minimollyq\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/minimollyq.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+      "outer_html": "<a href=\"/minimollyq/\" data-room=\"minimollyq\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"minimollyq\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/minimollyq.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
     },
     {
       "tag": "a",
@@ -2521,12 +3058,12 @@
       "title": "",
       "text": "",
       "value": "",
-      "href": "https://chaturbate.com/letiziafulkers1/",
+      "href": "https://chaturbate.com/ellinrose/",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/letiziafulkers1/\" data-room=\"letiziafulkers1\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"letiziafulkers1\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/letiziafulkers1.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+      "outer_html": "<a href=\"/ellinrose/\" data-room=\"ellinrose\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"ellinrose\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/ellinrose.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
     },
     {
       "tag": "a",
@@ -2537,14 +3074,50 @@
       "class": "",
       "aria_label": "",
       "title": "",
-      "text": "letiziafulkers1",
+      "text": "ellinrose",
       "value": "",
-      "href": "https://chaturbate.com/letiziafulkers1/",
+      "href": "https://chaturbate.com/ellinrose/",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/letiziafulkers1/\" data-room=\"letiziafulkers1\" data-testid=\"room-card-username\">letiziafulkers1</a>"
+      "outer_html": "<a href=\"/ellinrose/\" data-room=\"ellinrose\" data-testid=\"room-card-username\">ellinrose</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/tag/lush/",
+      "visible": false,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/lush/\">#lush</a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/tag/squirt/",
+      "visible": false,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"https://chaturbate.com/tag/squirt/\">#squirt</a>"
     },
     {
       "tag": "a",
@@ -2563,60 +3136,6 @@
       "action_type": "navigation",
       "handling": "inspect_only",
       "outer_html": "<a href=\"https://chaturbate.com/tag/bigboobs/\">#bigboobs</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/tag/latina/",
-      "visible": false,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/latina/\">#latina</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/tag/new/",
-      "visible": false,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/new/\">#new</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/tag/skinny/",
-      "visible": false,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/skinny/\">#skinny</a>"
     },
     {
       "tag": "button",
@@ -2647,12 +3166,12 @@
       "title": "",
       "text": "",
       "value": "",
-      "href": "https://chaturbate.com/shiny_lily/",
+      "href": "https://chaturbate.com/emilyfinne/",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/shiny_lily/\" data-room=\"shiny_lily\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"shiny_lily\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/shiny_lily.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+      "outer_html": "<a href=\"/emilyfinne/\" data-room=\"emilyfinne\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"emilyfinne\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/emilyfinne.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
     },
     {
       "tag": "a",
@@ -2663,14 +3182,14 @@
       "class": "",
       "aria_label": "",
       "title": "",
-      "text": "shiny_lily",
+      "text": "emilyfinne",
       "value": "",
-      "href": "https://chaturbate.com/shiny_lily/",
+      "href": "https://chaturbate.com/emilyfinne/",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/shiny_lily/\" data-room=\"shiny_lily\" data-testid=\"room-card-username\">shiny_lily</a>"
+      "outer_html": "<a href=\"/emilyfinne/\" data-room=\"emilyfinne\" data-testid=\"room-card-username\">emilyfinne</a>"
     },
     {
       "tag": "a",
@@ -2683,12 +3202,12 @@
       "title": "",
       "text": "",
       "value": "",
-      "href": "https://chaturbate.com/tag/fuckmachine/",
+      "href": "https://chaturbate.com/tag/bigtits/",
       "visible": false,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/fuckmachine/\">#fuckmachine</a>"
+      "outer_html": "<a href=\"https://chaturbate.com/tag/bigtits/\">#bigtits</a>"
     },
     {
       "tag": "a",
@@ -2701,30 +3220,12 @@
       "title": "",
       "text": "",
       "value": "",
-      "href": "https://chaturbate.com/tag/bdsm/",
+      "href": "https://chaturbate.com/tag/bigass/",
       "visible": false,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/bdsm/\">#bdsm</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/tag/anal/",
-      "visible": false,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/anal/\">#anal</a>"
+      "outer_html": "<a href=\"https://chaturbate.com/tag/bigass/\">#bigass</a>"
     },
     {
       "tag": "a",
@@ -2755,138 +3256,12 @@
       "title": "",
       "text": "",
       "value": "",
-      "href": "https://chaturbate.com/tag/skinny/",
+      "href": "https://chaturbate.com/tag/fuckmachine/",
       "visible": false,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/skinny/\">#skinny</a>"
-    },
-    {
-      "tag": "button",
-      "role": "",
-      "type": "submit",
-      "id": "",
-      "name": "",
-      "class": "msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW",
-      "aria_label": "",
-      "title": "Follow",
-      "text": "",
-      "value": "",
-      "href": "",
-      "visible": true,
-      "enabled": true,
-      "action_type": "form_submit",
-      "handling": "inspect_only",
-      "outer_html": "<button class=\"msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW\" title=\"Follow\" data-testid=\"follow-star\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" fill=\"none\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"Follow\"><path fill=\"#000\" stroke=\"#fff\" stroke-miterlimit=\"10\" d=\"m12 2 3.333 5.958L22 9.292l-4.625 5.041.792 6.792L12 18.25l-6.167 2.875.792-6.792L2 9.292l6.667-1.334z\" opacity=\"0.5\"></path></svg></button>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "RoomCardThumbnail",
-      "aria_label": "",
-      "title": "",
-      "text": "PROMOTED",
-      "value": "",
-      "href": "https://chaturbate.com/liza_velle/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"/liza_velle/\" data-room=\"liza_velle\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"liza_velle\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/liza_velle.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label thumbnail_label_c_promoted\" data-testid=\"thumbnail-label\">PROMOTED</div></div></"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "liza_velle",
-      "value": "",
-      "href": "https://chaturbate.com/liza_velle/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"/liza_velle/\" data-room=\"liza_velle\" data-testid=\"room-card-username\">liza_velle</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "#cameltoe",
-      "value": "",
-      "href": "https://chaturbate.com/tag/cameltoe/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/cameltoe/\">#cameltoe</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "#tease",
-      "value": "",
-      "href": "https://chaturbate.com/tag/tease/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/tease/\">#tease</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "#cute",
-      "value": "",
-      "href": "https://chaturbate.com/tag/cute/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/cute/\">#cute</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "#skinny",
-      "value": "",
-      "href": "https://chaturbate.com/tag/skinny/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/skinny/\">#skinny</a>"
+      "outer_html": "<a href=\"https://chaturbate.com/tag/fuckmachine/\">#fuckmachine</a>"
     },
     {
       "tag": "a",
@@ -2899,156 +3274,12 @@
       "title": "",
       "text": "",
       "value": "",
-      "href": "https://chaturbate.com/tag/smile/",
+      "href": "https://chaturbate.com/tag/squirt/",
       "visible": false,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/smile/\">#smile</a>"
-    },
-    {
-      "tag": "button",
-      "role": "",
-      "type": "submit",
-      "id": "",
-      "name": "",
-      "class": "msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW",
-      "aria_label": "",
-      "title": "Follow",
-      "text": "",
-      "value": "",
-      "href": "",
-      "visible": true,
-      "enabled": true,
-      "action_type": "form_submit",
-      "handling": "inspect_only",
-      "outer_html": "<button class=\"msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW\" title=\"Follow\" data-testid=\"follow-star\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" fill=\"none\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"Follow\"><path fill=\"#000\" stroke=\"#fff\" stroke-miterlimit=\"10\" d=\"m12 2 3.333 5.958L22 9.292l-4.625 5.041.792 6.792L12 18.25l-6.167 2.875.792-6.792L2 9.292l6.667-1.334z\" opacity=\"0.5\"></path></svg></button>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "RoomCardThumbnail",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/julcy_peach/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"/julcy_peach/\" data-room=\"julcy_peach\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"julcy_peach\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/julcy_peach.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "julcy_peach",
-      "value": "",
-      "href": "https://chaturbate.com/julcy_peach/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"/julcy_peach/\" data-room=\"julcy_peach\" data-testid=\"room-card-username\">julcy_peach</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "#bdsm",
-      "value": "",
-      "href": "https://chaturbate.com/tag/bdsm/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/bdsm/\">#bdsm</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/tag/lovense/",
-      "visible": false,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/lovense/\">#lovense</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/tag/smalltits/",
-      "visible": false,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/smalltits/\">#smalltits</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/tag/young/",
-      "visible": false,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/young/\">#young</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/tag/feet/",
-      "visible": false,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/feet/\">#feet</a>"
+      "outer_html": "<a href=\"https://chaturbate.com/tag/squirt/\">#squirt</a>"
     },
     {
       "tag": "button",
@@ -3084,7 +3315,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/indulgencex/\" data-room=\"indulgencex\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"indulgencex\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/indulgencex.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+      "outer_html": "<a href=\"/indulgencex/\" data-room=\"indulgencex\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"indulgencex\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/indulgencex.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
     },
     {
       "tag": "a",
@@ -3175,276 +3406,6 @@
       "action_type": "navigation",
       "handling": "inspect_only",
       "outer_html": "<a href=\"https://chaturbate.com/tag/lovense/\">#lovense</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/tag/cum/",
-      "visible": false,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/cum/\">#cum</a>"
-    },
-    {
-      "tag": "button",
-      "role": "",
-      "type": "submit",
-      "id": "",
-      "name": "",
-      "class": "msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW",
-      "aria_label": "",
-      "title": "Follow",
-      "text": "",
-      "value": "",
-      "href": "",
-      "visible": true,
-      "enabled": true,
-      "action_type": "form_submit",
-      "handling": "inspect_only",
-      "outer_html": "<button class=\"msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW\" title=\"Follow\" data-testid=\"follow-star\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" fill=\"none\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"Follow\"><path fill=\"#000\" stroke=\"#fff\" stroke-miterlimit=\"10\" d=\"m12 2 3.333 5.958L22 9.292l-4.625 5.041.792 6.792L12 18.25l-6.167 2.875.792-6.792L2 9.292l6.667-1.334z\" opacity=\"0.5\"></path></svg></button>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "RoomCardThumbnail",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/brazilians_doitbetter/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"/brazilians_doitbetter/\" data-room=\"brazilians_doitbetter\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"brazilians_doitbetter\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/brazilians_doitbetter.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "brazilians_doitbetter",
-      "value": "",
-      "href": "https://chaturbate.com/brazilians_doitbetter/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"/brazilians_doitbetter/\" data-room=\"brazilians_doitbetter\" data-testid=\"room-card-username\">brazilians_doitbetter</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/tag/new/",
-      "visible": false,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/new/\">#new</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/tag/natural/",
-      "visible": false,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/natural/\">#natural</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/tag/bigass/",
-      "visible": false,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/bigass/\">#bigass</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/tag/brazilian/",
-      "visible": false,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/brazilian/\">#brazilian</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/tag/lovense/",
-      "visible": false,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/lovense/\">#lovense</a>"
-    },
-    {
-      "tag": "button",
-      "role": "",
-      "type": "submit",
-      "id": "",
-      "name": "",
-      "class": "msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW",
-      "aria_label": "",
-      "title": "Follow",
-      "text": "",
-      "value": "",
-      "href": "",
-      "visible": true,
-      "enabled": true,
-      "action_type": "form_submit",
-      "handling": "inspect_only",
-      "outer_html": "<button class=\"msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW\" title=\"Follow\" data-testid=\"follow-star\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" fill=\"none\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"Follow\"><path fill=\"#000\" stroke=\"#fff\" stroke-miterlimit=\"10\" d=\"m12 2 3.333 5.958L22 9.292l-4.625 5.041.792 6.792L12 18.25l-6.167 2.875.792-6.792L2 9.292l6.667-1.334z\" opacity=\"0.5\"></path></svg></button>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "RoomCardThumbnail",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/loving_ladies/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"/loving_ladies/\" data-room=\"loving_ladies\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"loving_ladies\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/loving_ladies.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "loving_ladies",
-      "value": "",
-      "href": "https://chaturbate.com/loving_ladies/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"/loving_ladies/\" data-room=\"loving_ladies\" data-testid=\"room-card-username\">loving_ladies</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "#18",
-      "value": "",
-      "href": "https://chaturbate.com/tag/18/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/18/\">#18</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/tag/anal/",
-      "visible": false,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/anal/\">#anal</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/tag/lesbian/",
-      "visible": false,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/lesbian/\">#lesbian</a>"
     }
   ],
   "visible_action_candidates": [
@@ -3824,7 +3785,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/mollyflwers/\" data-room=\"mollyflwers\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"mollyflwers\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/mollyflwers.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+      "outer_html": "<a href=\"/mollyflwers/\" data-room=\"mollyflwers\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"mollyflwers\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/mollyflwers.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
     },
     {
       "tag": "a",
@@ -3878,7 +3839,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/miablueye/\" data-room=\"miablueye\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"miablueye\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/miablueye.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+      "outer_html": "<a href=\"/miablueye/\" data-room=\"miablueye\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"miablueye\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/miablueye.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
     },
     {
       "tag": "a",
@@ -4004,7 +3965,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/mia_dynasty/\" data-room=\"mia_dynasty\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"mia_dynasty\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/mia_dynasty.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+      "outer_html": "<a href=\"/mia_dynasty/\" data-room=\"mia_dynasty\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"mia_dynasty\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/mia_dynasty.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
     },
     {
       "tag": "a",
@@ -4053,12 +4014,12 @@
       "title": "",
       "text": "",
       "value": "",
-      "href": "https://chaturbate.com/hayleex/",
+      "href": "https://chaturbate.com/shiny_lily/",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/hayleex/\" data-room=\"hayleex\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"hayleex\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/hayleex.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+      "outer_html": "<a href=\"/shiny_lily/\" data-room=\"shiny_lily\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"shiny_lily\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/shiny_lily.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
     },
     {
       "tag": "a",
@@ -4069,14 +4030,14 @@
       "class": "",
       "aria_label": "",
       "title": "",
-      "text": "hayleex",
+      "text": "shiny_lily",
       "value": "",
-      "href": "https://chaturbate.com/hayleex/",
+      "href": "https://chaturbate.com/shiny_lily/",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/hayleex/\" data-room=\"hayleex\" data-testid=\"room-card-username\">hayleex</a>"
+      "outer_html": "<a href=\"/shiny_lily/\" data-room=\"shiny_lily\" data-testid=\"room-card-username\">shiny_lily</a>"
     },
     {
       "tag": "button",
@@ -4112,7 +4073,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/honeyyy95/\" data-room=\"honeyyy95\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"honeyyy95\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/honeyyy95.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+      "outer_html": "<a href=\"/honeyyy95/\" data-room=\"honeyyy95\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"honeyyy95\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/honeyyy95.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
     },
     {
       "tag": "a",
@@ -4197,12 +4158,12 @@
       "title": "",
       "text": "",
       "value": "",
-      "href": "https://chaturbate.com/minimollyq/",
+      "href": "https://chaturbate.com/hayleex/",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/minimollyq/\" data-room=\"minimollyq\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"minimollyq\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/minimollyq.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+      "outer_html": "<a href=\"/hayleex/\" data-room=\"hayleex\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"hayleex\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/hayleex.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
     },
     {
       "tag": "a",
@@ -4213,14 +4174,14 @@
       "class": "",
       "aria_label": "",
       "title": "",
-      "text": "minimollyq",
+      "text": "hayleex",
       "value": "",
-      "href": "https://chaturbate.com/minimollyq/",
+      "href": "https://chaturbate.com/hayleex/",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/minimollyq/\" data-room=\"minimollyq\" data-testid=\"room-card-username\">minimollyq</a>"
+      "outer_html": "<a href=\"/hayleex/\" data-room=\"hayleex\" data-testid=\"room-card-username\">hayleex</a>"
     },
     {
       "tag": "button",
@@ -4251,12 +4212,12 @@
       "title": "",
       "text": "",
       "value": "",
-      "href": "https://chaturbate.com/letiziafulkers1/",
+      "href": "https://chaturbate.com/loving_ladies/",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/letiziafulkers1/\" data-room=\"letiziafulkers1\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"letiziafulkers1\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/letiziafulkers1.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+      "outer_html": "<a href=\"/loving_ladies/\" data-room=\"loving_ladies\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"loving_ladies\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/loving_ladies.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
     },
     {
       "tag": "a",
@@ -4267,50 +4228,14 @@
       "class": "",
       "aria_label": "",
       "title": "",
-      "text": "letiziafulkers1",
+      "text": "loving_ladies",
       "value": "",
-      "href": "https://chaturbate.com/letiziafulkers1/",
+      "href": "https://chaturbate.com/loving_ladies/",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/letiziafulkers1/\" data-room=\"letiziafulkers1\" data-testid=\"room-card-username\">letiziafulkers1</a>"
-    },
-    {
-      "tag": "button",
-      "role": "",
-      "type": "submit",
-      "id": "",
-      "name": "",
-      "class": "msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW",
-      "aria_label": "",
-      "title": "Follow",
-      "text": "",
-      "value": "",
-      "href": "",
-      "visible": true,
-      "enabled": true,
-      "action_type": "form_submit",
-      "handling": "inspect_only",
-      "outer_html": "<button class=\"msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW\" title=\"Follow\" data-testid=\"follow-star\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" fill=\"none\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"Follow\"><path fill=\"#000\" stroke=\"#fff\" stroke-miterlimit=\"10\" d=\"m12 2 3.333 5.958L22 9.292l-4.625 5.041.792 6.792L12 18.25l-6.167 2.875.792-6.792L2 9.292l6.667-1.334z\" opacity=\"0.5\"></path></svg></button>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "RoomCardThumbnail",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/shiny_lily/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"/shiny_lily/\" data-room=\"shiny_lily\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"shiny_lily\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/shiny_lily.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+      "outer_html": "<a href=\"/loving_ladies/\" data-room=\"loving_ladies\" data-testid=\"room-card-username\">loving_ladies</a>"
     },
     {
       "tag": "a",
@@ -4321,140 +4246,14 @@
       "class": "",
       "aria_label": "",
       "title": "",
-      "text": "shiny_lily",
+      "text": "#18",
       "value": "",
-      "href": "https://chaturbate.com/shiny_lily/",
+      "href": "https://chaturbate.com/tag/18/",
       "visible": true,
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/shiny_lily/\" data-room=\"shiny_lily\" data-testid=\"room-card-username\">shiny_lily</a>"
-    },
-    {
-      "tag": "button",
-      "role": "",
-      "type": "submit",
-      "id": "",
-      "name": "",
-      "class": "msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW",
-      "aria_label": "",
-      "title": "Follow",
-      "text": "",
-      "value": "",
-      "href": "",
-      "visible": true,
-      "enabled": true,
-      "action_type": "form_submit",
-      "handling": "inspect_only",
-      "outer_html": "<button class=\"msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW\" title=\"Follow\" data-testid=\"follow-star\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" fill=\"none\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"Follow\"><path fill=\"#000\" stroke=\"#fff\" stroke-miterlimit=\"10\" d=\"m12 2 3.333 5.958L22 9.292l-4.625 5.041.792 6.792L12 18.25l-6.167 2.875.792-6.792L2 9.292l6.667-1.334z\" opacity=\"0.5\"></path></svg></button>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "RoomCardThumbnail",
-      "aria_label": "",
-      "title": "",
-      "text": "PROMOTED",
-      "value": "",
-      "href": "https://chaturbate.com/liza_velle/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"/liza_velle/\" data-room=\"liza_velle\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"liza_velle\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/liza_velle.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label thumbnail_label_c_promoted\" data-testid=\"thumbnail-label\">PROMOTED</div></div></"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "liza_velle",
-      "value": "",
-      "href": "https://chaturbate.com/liza_velle/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"/liza_velle/\" data-room=\"liza_velle\" data-testid=\"room-card-username\">liza_velle</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "#cameltoe",
-      "value": "",
-      "href": "https://chaturbate.com/tag/cameltoe/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/cameltoe/\">#cameltoe</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "#tease",
-      "value": "",
-      "href": "https://chaturbate.com/tag/tease/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/tease/\">#tease</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "#cute",
-      "value": "",
-      "href": "https://chaturbate.com/tag/cute/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/cute/\">#cute</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "#skinny",
-      "value": "",
-      "href": "https://chaturbate.com/tag/skinny/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/skinny/\">#skinny</a>"
+      "outer_html": "<a href=\"https://chaturbate.com/tag/18/\">#18</a>"
     },
     {
       "tag": "button",
@@ -4490,7 +4289,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/julcy_peach/\" data-room=\"julcy_peach\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"julcy_peach\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/julcy_peach.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+      "outer_html": "<a href=\"/julcy_peach/\" data-room=\"julcy_peach\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"julcy_peach\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/julcy_peach.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
     },
     {
       "tag": "a",
@@ -4555,6 +4354,222 @@
       "class": "RoomCardThumbnail",
       "aria_label": "",
       "title": "",
+      "text": "PROMOTED",
+      "value": "",
+      "href": "https://chaturbate.com/renimoonxo/",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"/renimoonxo/\" data-room=\"renimoonxo\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"renimoonxo\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/renimoonxo.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label thumbnail_label_c_promoted\" data-testid=\"thumbnail-label\">PROMOTED</div></div></"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "renimoonxo",
+      "value": "",
+      "href": "https://chaturbate.com/renimoonxo/",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"/renimoonxo/\" data-room=\"renimoonxo\" data-testid=\"room-card-username\">renimoonxo</a>"
+    },
+    {
+      "tag": "button",
+      "role": "",
+      "type": "submit",
+      "id": "",
+      "name": "",
+      "class": "msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW",
+      "aria_label": "",
+      "title": "Follow",
+      "text": "",
+      "value": "",
+      "href": "",
+      "visible": true,
+      "enabled": true,
+      "action_type": "form_submit",
+      "handling": "inspect_only",
+      "outer_html": "<button class=\"msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW\" title=\"Follow\" data-testid=\"follow-star\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" fill=\"none\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"Follow\"><path fill=\"#000\" stroke=\"#fff\" stroke-miterlimit=\"10\" d=\"m12 2 3.333 5.958L22 9.292l-4.625 5.041.792 6.792L12 18.25l-6.167 2.875.792-6.792L2 9.292l6.667-1.334z\" opacity=\"0.5\"></path></svg></button>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "RoomCardThumbnail",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/minimollyq/",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"/minimollyq/\" data-room=\"minimollyq\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"minimollyq\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/minimollyq.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "minimollyq",
+      "value": "",
+      "href": "https://chaturbate.com/minimollyq/",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"/minimollyq/\" data-room=\"minimollyq\" data-testid=\"room-card-username\">minimollyq</a>"
+    },
+    {
+      "tag": "button",
+      "role": "",
+      "type": "submit",
+      "id": "",
+      "name": "",
+      "class": "msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW",
+      "aria_label": "",
+      "title": "Follow",
+      "text": "",
+      "value": "",
+      "href": "",
+      "visible": true,
+      "enabled": true,
+      "action_type": "form_submit",
+      "handling": "inspect_only",
+      "outer_html": "<button class=\"msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW\" title=\"Follow\" data-testid=\"follow-star\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" fill=\"none\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"Follow\"><path fill=\"#000\" stroke=\"#fff\" stroke-miterlimit=\"10\" d=\"m12 2 3.333 5.958L22 9.292l-4.625 5.041.792 6.792L12 18.25l-6.167 2.875.792-6.792L2 9.292l6.667-1.334z\" opacity=\"0.5\"></path></svg></button>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "RoomCardThumbnail",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/ellinrose/",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"/ellinrose/\" data-room=\"ellinrose\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"ellinrose\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/ellinrose.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "ellinrose",
+      "value": "",
+      "href": "https://chaturbate.com/ellinrose/",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"/ellinrose/\" data-room=\"ellinrose\" data-testid=\"room-card-username\">ellinrose</a>"
+    },
+    {
+      "tag": "button",
+      "role": "",
+      "type": "submit",
+      "id": "",
+      "name": "",
+      "class": "msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW",
+      "aria_label": "",
+      "title": "Follow",
+      "text": "",
+      "value": "",
+      "href": "",
+      "visible": true,
+      "enabled": true,
+      "action_type": "form_submit",
+      "handling": "inspect_only",
+      "outer_html": "<button class=\"msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW\" title=\"Follow\" data-testid=\"follow-star\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" fill=\"none\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"Follow\"><path fill=\"#000\" stroke=\"#fff\" stroke-miterlimit=\"10\" d=\"m12 2 3.333 5.958L22 9.292l-4.625 5.041.792 6.792L12 18.25l-6.167 2.875.792-6.792L2 9.292l6.667-1.334z\" opacity=\"0.5\"></path></svg></button>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "RoomCardThumbnail",
+      "aria_label": "",
+      "title": "",
+      "text": "",
+      "value": "",
+      "href": "https://chaturbate.com/emilyfinne/",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"/emilyfinne/\" data-room=\"emilyfinne\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"emilyfinne\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/emilyfinne.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "",
+      "aria_label": "",
+      "title": "",
+      "text": "emilyfinne",
+      "value": "",
+      "href": "https://chaturbate.com/emilyfinne/",
+      "visible": true,
+      "enabled": true,
+      "action_type": "navigation",
+      "handling": "inspect_only",
+      "outer_html": "<a href=\"/emilyfinne/\" data-room=\"emilyfinne\" data-testid=\"room-card-username\">emilyfinne</a>"
+    },
+    {
+      "tag": "button",
+      "role": "",
+      "type": "submit",
+      "id": "",
+      "name": "",
+      "class": "msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW",
+      "aria_label": "",
+      "title": "Follow",
+      "text": "",
+      "value": "",
+      "href": "",
+      "visible": true,
+      "enabled": true,
+      "action_type": "form_submit",
+      "handling": "inspect_only",
+      "outer_html": "<button class=\"msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW\" title=\"Follow\" data-testid=\"follow-star\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" fill=\"none\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"Follow\"><path fill=\"#000\" stroke=\"#fff\" stroke-miterlimit=\"10\" d=\"m12 2 3.333 5.958L22 9.292l-4.625 5.041.792 6.792L12 18.25l-6.167 2.875.792-6.792L2 9.292l6.667-1.334z\" opacity=\"0.5\"></path></svg></button>"
+    },
+    {
+      "tag": "a",
+      "role": "",
+      "type": "",
+      "id": "",
+      "name": "",
+      "class": "RoomCardThumbnail",
+      "aria_label": "",
+      "title": "",
       "text": "",
       "value": "",
       "href": "https://chaturbate.com/indulgencex/",
@@ -4562,7 +4577,7 @@
       "enabled": true,
       "action_type": "navigation",
       "handling": "inspect_only",
-      "outer_html": "<a href=\"/indulgencex/\" data-room=\"indulgencex\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"indulgencex\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/indulgencex.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
+      "outer_html": "<a href=\"/indulgencex/\" data-room=\"indulgencex\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"indulgencex\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/indulgencex.jpg?1797019230\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
     },
     {
       "tag": "a",
@@ -4581,132 +4596,6 @@
       "action_type": "navigation",
       "handling": "inspect_only",
       "outer_html": "<a href=\"/indulgencex/\" data-room=\"indulgencex\" data-testid=\"room-card-username\">indulgencex</a>"
-    },
-    {
-      "tag": "button",
-      "role": "",
-      "type": "submit",
-      "id": "",
-      "name": "",
-      "class": "msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW",
-      "aria_label": "",
-      "title": "Follow",
-      "text": "",
-      "value": "",
-      "href": "",
-      "visible": true,
-      "enabled": true,
-      "action_type": "form_submit",
-      "handling": "inspect_only",
-      "outer_html": "<button class=\"msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW\" title=\"Follow\" data-testid=\"follow-star\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" fill=\"none\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"Follow\"><path fill=\"#000\" stroke=\"#fff\" stroke-miterlimit=\"10\" d=\"m12 2 3.333 5.958L22 9.292l-4.625 5.041.792 6.792L12 18.25l-6.167 2.875.792-6.792L2 9.292l6.667-1.334z\" opacity=\"0.5\"></path></svg></button>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "RoomCardThumbnail",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/brazilians_doitbetter/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"/brazilians_doitbetter/\" data-room=\"brazilians_doitbetter\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"brazilians_doitbetter\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/brazilians_doitbetter.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "brazilians_doitbetter",
-      "value": "",
-      "href": "https://chaturbate.com/brazilians_doitbetter/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"/brazilians_doitbetter/\" data-room=\"brazilians_doitbetter\" data-testid=\"room-card-username\">brazilians_doitbetter</a>"
-    },
-    {
-      "tag": "button",
-      "role": "",
-      "type": "submit",
-      "id": "",
-      "name": "",
-      "class": "msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW",
-      "aria_label": "",
-      "title": "Follow",
-      "text": "",
-      "value": "",
-      "href": "",
-      "visible": true,
-      "enabled": true,
-      "action_type": "form_submit",
-      "handling": "inspect_only",
-      "outer_html": "<button class=\"msg-icon-button RoomCard__followStar EU3gBOV2oGFlDeF2nBsW\" title=\"Follow\" data-testid=\"follow-star\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" fill=\"none\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"Follow\"><path fill=\"#000\" stroke=\"#fff\" stroke-miterlimit=\"10\" d=\"m12 2 3.333 5.958L22 9.292l-4.625 5.041.792 6.792L12 18.25l-6.167 2.875.792-6.792L2 9.292l6.667-1.334z\" opacity=\"0.5\"></path></svg></button>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "RoomCardThumbnail",
-      "aria_label": "",
-      "title": "",
-      "text": "",
-      "value": "",
-      "href": "https://chaturbate.com/loving_ladies/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"/loving_ladies/\" data-room=\"loving_ladies\" class=\"RoomCardThumbnail\" data-testid=\"room-card-image-anchor\"><img width=\"180\" height=\"101\" loading=\"lazy\" data-testid=\"room-card-image\" alt=\"loving_ladies\" data-wide-image=\"true\" class=\"RoomCardThumbnail__image\" src=\"https://thumb.live.mmcdn.com/riw/loving_ladies.jpg?1797019020\"><div class=\"RoomCardThumbnail__labelContainer\"><div class=\"RoomCardThumbnailLabel thumbnail_label\" data-testid=\"thumbnail-label\"></div></div></a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "loving_ladies",
-      "value": "",
-      "href": "https://chaturbate.com/loving_ladies/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"/loving_ladies/\" data-room=\"loving_ladies\" data-testid=\"room-card-username\">loving_ladies</a>"
-    },
-    {
-      "tag": "a",
-      "role": "",
-      "type": "",
-      "id": "",
-      "name": "",
-      "class": "",
-      "aria_label": "",
-      "title": "",
-      "text": "#18",
-      "value": "",
-      "href": "https://chaturbate.com/tag/18/",
-      "visible": true,
-      "enabled": true,
-      "action_type": "navigation",
-      "handling": "inspect_only",
-      "outer_html": "<a href=\"https://chaturbate.com/tag/18/\">#18</a>"
     }
   ],
   "protected_or_ambiguous_gates": [],
@@ -4747,8 +4636,8 @@
     },
     {
       "number": 4,
-      "label": "hayleex",
-      "href": "https://chaturbate.com/hayleex/",
+      "label": "shiny_lily",
+      "href": "https://chaturbate.com/shiny_lily/",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
@@ -4769,8 +4658,8 @@
     },
     {
       "number": 6,
-      "label": "minimollyq",
-      "href": "https://chaturbate.com/minimollyq/",
+      "label": "hayleex",
+      "href": "https://chaturbate.com/hayleex/",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
@@ -4780,72 +4669,6 @@
     },
     {
       "number": 7,
-      "label": "letiziafulkers1",
-      "href": "https://chaturbate.com/letiziafulkers1/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 8,
-      "label": "shiny_lily",
-      "href": "https://chaturbate.com/shiny_lily/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 9,
-      "label": "PROMOTED",
-      "href": "https://chaturbate.com/liza_velle/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 10,
-      "label": "julcy_peach",
-      "href": "https://chaturbate.com/julcy_peach/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 11,
-      "label": "indulgencex",
-      "href": "https://chaturbate.com/indulgencex/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 12,
-      "label": "brazilians_doitbetter",
-      "href": "https://chaturbate.com/brazilians_doitbetter/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 13,
       "label": "loving_ladies",
       "href": "https://chaturbate.com/loving_ladies/",
       "image_count": 1,
@@ -4856,9 +4679,75 @@
       "card_class": "RoomCardThumbnail"
     },
     {
+      "number": 8,
+      "label": "julcy_peach",
+      "href": "https://chaturbate.com/julcy_peach/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 9,
+      "label": "PROMOTED",
+      "href": "https://chaturbate.com/renimoonxo/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 10,
+      "label": "minimollyq",
+      "href": "https://chaturbate.com/minimollyq/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 11,
+      "label": "ellinrose",
+      "href": "https://chaturbate.com/ellinrose/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 12,
+      "label": "emilyfinne",
+      "href": "https://chaturbate.com/emilyfinne/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 13,
+      "label": "indulgencex",
+      "href": "https://chaturbate.com/indulgencex/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
       "number": 14,
-      "label": "lil_eva",
-      "href": "https://chaturbate.com/lil_eva/",
+      "label": "brazilians_doitbetter",
+      "href": "https://chaturbate.com/brazilians_doitbetter/",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
@@ -4879,8 +4768,8 @@
     },
     {
       "number": 16,
-      "label": "linalive2005",
-      "href": "https://chaturbate.com/linalive2005/",
+      "label": "lil_eva",
+      "href": "https://chaturbate.com/lil_eva/",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
@@ -4890,28 +4779,6 @@
     },
     {
       "number": 17,
-      "label": "ellinrose",
-      "href": "https://chaturbate.com/ellinrose/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 18,
-      "label": "allegraschroeter",
-      "href": "https://chaturbate.com/allegraschroeter/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 19,
       "label": "vixenp",
       "href": "https://chaturbate.com/vixenp/",
       "image_count": 1,
@@ -4922,9 +4789,31 @@
       "card_class": "RoomCardThumbnail"
     },
     {
+      "number": 18,
+      "label": "oke_doke",
+      "href": "https://chaturbate.com/oke_doke/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 19,
+      "label": "scarletterose_504259",
+      "href": "https://chaturbate.com/scarletterose_504259/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
       "number": 20,
-      "label": "emilyfinne",
-      "href": "https://chaturbate.com/emilyfinne/",
+      "label": "linalive2005",
+      "href": "https://chaturbate.com/linalive2005/",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
@@ -4934,8 +4823,8 @@
     },
     {
       "number": 21,
-      "label": "dietmountaindew_",
-      "href": "https://chaturbate.com/dietmountaindew_/",
+      "label": "vanandjuani",
+      "href": "https://chaturbate.com/vanandjuani/",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
@@ -4945,8 +4834,8 @@
     },
     {
       "number": 22,
-      "label": "oke_doke",
-      "href": "https://chaturbate.com/oke_doke/",
+      "label": "karlenegries",
+      "href": "https://chaturbate.com/karlenegries/",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
@@ -4967,6 +4856,28 @@
     },
     {
       "number": 24,
+      "label": "allegraschroeter",
+      "href": "https://chaturbate.com/allegraschroeter/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 25,
+      "label": "naughtysammx",
+      "href": "https://chaturbate.com/naughtysammx/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 26,
       "label": "val_baby",
       "href": "https://chaturbate.com/val_baby/",
       "image_count": 1,
@@ -4977,31 +4888,9 @@
       "card_class": "RoomCardThumbnail"
     },
     {
-      "number": 25,
-      "label": "scarletterose_504259",
-      "href": "https://chaturbate.com/scarletterose_504259/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 26,
-      "label": "karlenegries",
-      "href": "https://chaturbate.com/karlenegries/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
       "number": 27,
-      "label": "camillemong",
-      "href": "https://chaturbate.com/camillemong/",
+      "label": "dietmountaindew_",
+      "href": "https://chaturbate.com/dietmountaindew_/",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
@@ -5011,6 +4900,28 @@
     },
     {
       "number": 28,
+      "label": "sticky_bun",
+      "href": "https://chaturbate.com/sticky_bun/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 29,
+      "label": "dovia",
+      "href": "https://chaturbate.com/dovia/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 30,
       "label": "your_dolls",
       "href": "https://chaturbate.com/your_dolls/",
       "image_count": 1,
@@ -5021,31 +4932,9 @@
       "card_class": "RoomCardThumbnail"
     },
     {
-      "number": 29,
-      "label": "vanandjuani",
-      "href": "https://chaturbate.com/vanandjuani/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 30,
-      "label": "homehornyeva",
-      "href": "https://chaturbate.com/homehornyeva/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
       "number": 31,
-      "label": "charlottieeeexx",
-      "href": "https://chaturbate.com/charlottieeeexx/",
+      "label": "dora_sexplorer",
+      "href": "https://chaturbate.com/dora_sexplorer/",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
@@ -5066,94 +4955,6 @@
     },
     {
       "number": 33,
-      "label": "dora_sexplorer",
-      "href": "https://chaturbate.com/dora_sexplorer/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 34,
-      "label": "little_style",
-      "href": "https://chaturbate.com/little_style/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 35,
-      "label": "naughtysammx",
-      "href": "https://chaturbate.com/naughtysammx/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 36,
-      "label": "maddiebryggs",
-      "href": "https://chaturbate.com/maddiebryggs/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 37,
-      "label": "dovia",
-      "href": "https://chaturbate.com/dovia/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 38,
-      "label": "sticky_bun",
-      "href": "https://chaturbate.com/sticky_bun/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 39,
-      "label": "santaarnow",
-      "href": "https://chaturbate.com/santaarnow/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 40,
-      "label": "mia_reeves",
-      "href": "https://chaturbate.com/mia_reeves/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 41,
       "label": "oooops__",
       "href": "https://chaturbate.com/oooops__/",
       "image_count": 1,
@@ -5164,9 +4965,9 @@
       "card_class": "RoomCardThumbnail"
     },
     {
-      "number": 42,
-      "label": "nuryforerogh",
-      "href": "https://chaturbate.com/nuryforerogh/",
+      "number": 34,
+      "label": "homehornyeva",
+      "href": "https://chaturbate.com/homehornyeva/",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
@@ -5175,9 +4976,9 @@
       "card_class": "RoomCardThumbnail"
     },
     {
-      "number": 43,
-      "label": "like_pie",
-      "href": "https://chaturbate.com/like_pie/",
+      "number": 35,
+      "label": "camillemong",
+      "href": "https://chaturbate.com/camillemong/",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
@@ -5186,7 +4987,7 @@
       "card_class": "RoomCardThumbnail"
     },
     {
-      "number": 44,
+      "number": 36,
       "label": "redhaireddoll",
       "href": "https://chaturbate.com/redhaireddoll/",
       "image_count": 1,
@@ -5197,7 +4998,51 @@
       "card_class": "RoomCardThumbnail"
     },
     {
-      "number": 45,
+      "number": 37,
+      "label": "blissamer",
+      "href": "https://chaturbate.com/blissamer/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 38,
+      "label": "mia_reeves",
+      "href": "https://chaturbate.com/mia_reeves/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 39,
+      "label": "like_pie",
+      "href": "https://chaturbate.com/like_pie/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 40,
+      "label": "maddiebryggs",
+      "href": "https://chaturbate.com/maddiebryggs/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 41,
       "label": "bellapazzia13",
       "href": "https://chaturbate.com/bellapazzia13/",
       "image_count": 1,
@@ -5208,29 +5053,7 @@
       "card_class": "RoomCardThumbnail"
     },
     {
-      "number": 46,
-      "label": "cinacandy",
-      "href": "https://chaturbate.com/cinacandy/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 47,
-      "label": "hollyextra",
-      "href": "https://chaturbate.com/hollyextra/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 110,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 48,
+      "number": 42,
       "label": "ketrinlove",
       "href": "https://chaturbate.com/ketrinlove/",
       "image_count": 1,
@@ -5241,7 +5064,29 @@
       "card_class": "RoomCardThumbnail"
     },
     {
-      "number": 49,
+      "number": 43,
+      "label": "hollyextra",
+      "href": "https://chaturbate.com/hollyextra/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 44,
+      "label": "cinacandy",
+      "href": "https://chaturbate.com/cinacandy/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 45,
       "label": "masters_sexx",
       "href": "https://chaturbate.com/masters_sexx/",
       "image_count": 1,
@@ -5252,9 +5097,53 @@
       "card_class": "RoomCardThumbnail"
     },
     {
+      "number": 46,
+      "label": "little_style",
+      "href": "https://chaturbate.com/little_style/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 47,
+      "label": "sexxylaurab",
+      "href": "https://chaturbate.com/sexxylaurab/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 48,
+      "label": "nuryforerogh",
+      "href": "https://chaturbate.com/nuryforerogh/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 49,
+      "label": "_danyland_",
+      "href": "https://chaturbate.com/_danyland_/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 110,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
       "number": 50,
-      "label": "mbca",
-      "href": "https://chaturbate.com/mbca/",
+      "label": "cyanide_candys",
+      "href": "https://chaturbate.com/cyanide_candys/",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
@@ -5275,8 +5164,8 @@
     },
     {
       "number": 52,
-      "label": "cyanide_candys",
-      "href": "https://chaturbate.com/cyanide_candys/",
+      "label": "rossy_rose_",
+      "href": "https://chaturbate.com/rossy_rose_/",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
@@ -5286,8 +5175,8 @@
     },
     {
       "number": 53,
-      "label": "blissamer",
-      "href": "https://chaturbate.com/blissamer/",
+      "label": "alex_saeli",
+      "href": "https://chaturbate.com/alex_saeli/",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
@@ -5297,8 +5186,8 @@
     },
     {
       "number": 54,
-      "label": "theislandgirl",
-      "href": "https://chaturbate.com/theislandgirl/",
+      "label": "mbca",
+      "href": "https://chaturbate.com/mbca/",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
@@ -5308,50 +5197,6 @@
     },
     {
       "number": 55,
-      "label": "sexxylaurab",
-      "href": "https://chaturbate.com/sexxylaurab/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 109,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 56,
-      "label": "jenie_fire",
-      "href": "https://chaturbate.com/jenie_fire/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 109,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 57,
-      "label": "legswattitude",
-      "href": "https://chaturbate.com/legswattitude/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 109,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 58,
-      "label": "my_eyes_higher",
-      "href": "https://chaturbate.com/my_eyes_higher/",
-      "image_count": 1,
-      "video_count": 0,
-      "unlock_present": false,
-      "width": 195,
-      "height": 109,
-      "card_class": "RoomCardThumbnail"
-    },
-    {
-      "number": 59,
       "label": "ashleymaddyyyy647935",
       "href": "https://chaturbate.com/ashleymaddyyyy647935/",
       "image_count": 1,
@@ -5362,9 +5207,53 @@
       "card_class": "RoomCardThumbnail"
     },
     {
+      "number": 56,
+      "label": "my_eyes_higher",
+      "href": "https://chaturbate.com/my_eyes_higher/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 109,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 57,
+      "label": "juliyajam",
+      "href": "https://chaturbate.com/juliyajam/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 109,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 58,
+      "label": "mikaelafranch",
+      "href": "https://chaturbate.com/mikaelafranch/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 109,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
+      "number": 59,
+      "label": "legswattitude",
+      "href": "https://chaturbate.com/legswattitude/",
+      "image_count": 1,
+      "video_count": 0,
+      "unlock_present": false,
+      "width": 195,
+      "height": 109,
+      "card_class": "RoomCardThumbnail"
+    },
+    {
       "number": 60,
-      "label": "dearly_emily",
-      "href": "https://chaturbate.com/dearly_emily/",
+      "label": "jenie_fire",
+      "href": "https://chaturbate.com/jenie_fire/",
       "image_count": 1,
       "video_count": 0,
       "unlock_present": false,
@@ -5373,47 +5262,462 @@
       "card_class": "RoomCardThumbnail"
     }
   ],
-  "room_navigation_url": "https://chaturbate.com/shiny_lily/",
+  "room_navigation_url": "https://chaturbate.com/ketrinlove/",
   "room_navigation_mode": "random_public_room_card_click",
   "random_room_candidates": 60,
   "random_room_discovered_count": 60,
-  "room_discovery_elapsed_seconds": 13.67,
+  "room_discovery_elapsed_seconds": 12.7,
   "room_attempts": [
     {
       "attempt": 1,
-      "url": "https://chaturbate.com/shiny_lily/",
-      "status": "skipped",
-      "reason": "video_missing_no_play_live_control",
-      "unlock_detected": false
+      "url": "https://chaturbate.com/ketrinlove/",
+      "status": "public_chat_draft_ready_for_manual_review",
+      "message_attempted": true,
+      "message_sent_confirmed": false,
+      "message_status": "draft_typed",
+      "dwell_status": "draft_ready_for_manual_review",
+      "dwell_seconds": 0.0
     }
   ],
   "room_inspection": {
-    "status": "could_not_return_to_public_listing",
-    "url": "https://chaturbate.com/shiny_lily/",
-    "skipped_rooms": 1,
-    "attempted_rooms": 1,
-    "chat_ui": null,
-    "messages_sent": 0
+    "status": "public_chat_draft_ready_for_manual_review",
+    "url": "https://chaturbate.com/ketrinlove/",
+    "chat_ui": {
+      "available": true,
+      "ready_state": "complete",
+      "chat_root_found": true,
+      "chat_candidate_count": 53,
+      "visible_chat_container_count": 10,
+      "chat_containers": [
+        {
+          "class_name": "chat SrchEvlv roomPage",
+          "composer_fields": 1,
+          "id": "main",
+          "message_nodes": 116,
+          "role": "",
+          "score": 17,
+          "tag": "div",
+          "test_id": ""
+        },
+        {
+          "class_name": "BaseTabsContainer",
+          "composer_fields": 1,
+          "id": "ChatTabContainer",
+          "message_nodes": 46,
+          "role": "",
+          "score": 17,
+          "tag": "div",
+          "test_id": "chat-tab-container"
+        },
+        {
+          "class_name": "ChatTabContents TheatermodeChatDivChat",
+          "composer_fields": 1,
+          "id": "ChatTabContents",
+          "message_nodes": 27,
+          "role": "",
+          "score": 17,
+          "tag": "div",
+          "test_id": ""
+        },
+        {
+          "class_name": "chat-row-div",
+          "composer_fields": 1,
+          "id": "",
+          "message_nodes": 0,
+          "role": "",
+          "score": 11,
+          "tag": "div",
+          "test_id": ""
+        },
+        {
+          "class_name": "video-js vjs-default-skin vjs-controls-disabled vjs-workinghover vjs-v7 vjs-user-active vjs-live chat-player-dimensions vjs-playing vjs-has-started",
+          "composer_fields": 0,
+          "id": "chat-player",
+          "message_nodes": 24,
+          "role": "region",
+          "score": 10,
+          "tag": "div",
+          "test_id": "video"
+        },
+        {
+          "class_name": "msg-text dm-adjust",
+          "composer_fields": 0,
+          "id": "",
+          "message_nodes": 1,
+          "role": "",
+          "score": 10,
+          "tag": "div",
+          "test_id": "chat-message"
+        },
+        {
+          "class_name": "pureChatColor",
+          "composer_fields": 0,
+          "id": "",
+          "message_nodes": 1,
+          "role": "",
+          "score": 10,
+          "tag": "div",
+          "test_id": "chat-message"
+        },
+        {
+          "class_name": "msg-text dm-adjust",
+          "composer_fields": 0,
+          "id": "",
+          "message_nodes": 3,
+          "role": "",
+          "score": 10,
+          "tag": "div",
+          "test_id": "chat-message"
+        },
+        {
+          "class_name": "msg-text dm-adjust",
+          "composer_fields": 0,
+          "id": "",
+          "message_nodes": 3,
+          "role": "",
+          "score": 10,
+          "tag": "div",
+          "test_id": "chat-message"
+        },
+        {
+          "class_name": "msg-text dm-adjust",
+          "composer_fields": 0,
+          "id": "",
+          "message_nodes": 3,
+          "role": "",
+          "score": 10,
+          "tag": "div",
+          "test_id": "chat-message"
+        }
+      ],
+      "visible_chat_composer_count": 1,
+      "chat_composers": [
+        {
+          "class_name": "customInput noScrollbar chat-input-field inputFieldChatPlaceholder theatermodeInputFieldChat",
+          "contenteditable": true,
+          "enabled": true,
+          "id": "",
+          "placeholder_present": false,
+          "role": "",
+          "tag": "div",
+          "type": ""
+        }
+      ],
+      "visible_chat_control_count": 30,
+      "chat_controls": [
+        {
+          "class_name": "reportRoom",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "link hrefColor camSubjectTagColor",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "link hrefColor camSubjectTagColor",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "link hrefColor camSubjectTagColor",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "link hrefColor camSubjectTagColor",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "link hrefColor camSubjectTagColor",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "video-js vjs-default-skin vjs-controls-disabled vjs-workinghover vjs-v7 vjs-user-active vjs-live chat-player-dimensions vjs-playing vjs-has-started",
+          "enabled": true,
+          "id": "chat-player",
+          "role": "region",
+          "tag": "div"
+        },
+        {
+          "class_name": "hover-btn drop-shadow-container",
+          "enabled": true,
+          "id": "volume-mute",
+          "role": "",
+          "tag": "div"
+        },
+        {
+          "class_name": "slider hover-btn drop-shadow-container",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "div"
+        },
+        {
+          "class_name": "hover-btn drop-shadow-container",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "div"
+        },
+        {
+          "class_name": "hover-btn drop-shadow-container",
+          "enabled": true,
+          "id": "theater-mode-icon",
+          "role": "",
+          "tag": "div"
+        },
+        {
+          "class_name": "hover-btn drop-shadow-container",
+          "enabled": true,
+          "id": "full-screen-icon",
+          "role": "",
+          "tag": "div"
+        },
+        {
+          "class_name": "panelLink promoteRoomLink ",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "panelLink",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "panelLink",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "msg-link",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "msg-link",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "msg-link",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "msg-link",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "msg-link",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "msg-link",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "msg-link",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "camSubjectTagColor",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "camSubjectTagColor",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "camSubjectTagColor",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "camSubjectTagColor",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "camSubjectTagColor",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "a"
+        },
+        {
+          "class_name": "Button ButtonSize-small ButtonWeight-regular ButtonColor-red SendButton SplitMode chat",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "button"
+        },
+        {
+          "class_name": "cbr-close-button",
+          "enabled": true,
+          "id": "",
+          "role": "",
+          "tag": "button"
+        },
+        {
+          "class_name": "nuGVCv_uyJ8bLagWi6VO",
+          "enabled": false,
+          "id": "",
+          "role": "",
+          "tag": "select"
+        }
+      ],
+      "message_node_count": 116,
+      "chat_root_evidence": {
+        "class_name": "chat SrchEvlv roomPage",
+        "id": "main",
+        "role": "",
+        "score": 17,
+        "test_id": ""
+      },
+      "login_control_visible": false,
+      "composer_enabled": true,
+      "message_contents_read": false
+    },
+    "video": {
+      "available": true,
+      "video_element_count": 1,
+      "visible_video_count": 1,
+      "decoded_video_count": 1,
+      "ready_video_count": 1,
+      "playable_video_found": true,
+      "videos": [
+        {
+          "autoplay": true,
+          "css_display": "inline",
+          "css_opacity": "1",
+          "css_visibility": "visible",
+          "current_source_present": true,
+          "current_time": 4.8,
+          "error_code": 0,
+          "has_decoded_frame": true,
+          "height": 360,
+          "muted": true,
+          "network_state": 2,
+          "parent_class": "video-js vjs-default-skin vjs-controls-disabled vjs-workinghover vjs-v7 vjs-user-active vjs-live chat-player-dimensions vjs-playing vjs-has-",
+          "paused": false,
+          "playable": true,
+          "ready_state": 4,
+          "rect_height": 311,
+          "rect_width": 553,
+          "visible": true,
+          "width": 640
+        }
+      ]
+    },
+    "manual_action_required": false,
+    "message_contents_read": false,
+    "messages_sent": 0,
+    "message_send": {
+      "attempted": true,
+      "sent": false,
+      "status": "draft_typed",
+      "message_length": 6
+    },
+    "room_dwell": {
+      "status": "draft_ready_for_manual_review",
+      "elapsed_seconds": 0.0,
+      "configured_seconds": 0.0
+    }
   },
   "landing_page_budget_seconds": 20,
   "room_discovery_budget_seconds": 15,
   "room_load_budget_seconds": 18,
   "attempted_room_count": 1,
-  "skipped_room_count": 1,
-  "completed_room_count": 0,
+  "skipped_room_count": 0,
+  "completed_room_count": 1,
   "messages_sent": 0,
   "room_batch": {
     "status": "inspection_stopped",
     "attempted_rooms": 1,
-    "completed_rooms": 0,
-    "skipped_rooms": 1,
+    "completed_rooms": 1,
+    "skipped_rooms": 0,
     "max_room_attempts": null
   },
-  "room_load_elapsed_seconds": 10.63
+  "room_load_elapsed_seconds": 5.22
 }
-2026-12-11 22:58:18 | INFO     | promotion | [DIAGNOSTICS] Player structure captured: stage=stripchat_room-03 candidates=12 screenshot=True
-2026-12-11 22:58:18 | INFO     | promotion | [VIDEO] Clicked explicit player control 'Stripchat toggle overlay' (kind=stripchat_toggle_overlay method=webdriver_native player_roots=6 live_overlays=1); waiting for decoded frame
-2026-12-11 22:58:18 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=2 frame=0x0 paused=True css=inline/visible rect=925x529 source=True error=0 parent=video-element-wrapper video-element-wrapper--loading]
-2026-12-11 22:58:22 | INFO     | promotion | [CHAT MESSAGE] attempted=False sent_confirmed=False status=disabled
-2026-12-11 22:58:22 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 11.9 seconds
-2026-12-11 22:58:28 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/11.9s after public chat and video became ready
+2026-12-11 23:01:06 | INFO     | promotion | [DIAGNOSTICS] Player structure captured: stage=stripchat_room-02 candidates=12 screenshot=True
+2026-12-11 23:01:06 | INFO     | promotion | [VIDEO] Clicked explicit player control 'Stripchat toggle overlay' (kind=stripchat_toggle_overlay method=webdriver_native player_roots=6 live_overlays=1); waiting for decoded frame
+2026-12-11 23:01:06 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=2 frame=0x0 paused=False css=inline/visible rect=925x737 source=True error=0 parent=video-element-wrapper video-element-wrapper--loading]
+2026-12-11 23:01:06 | INFO     | promotion | [CHAT MESSAGE] attempted=False sent_confirmed=False status=disabled
+2026-12-11 23:01:06 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 12.8 seconds
+2026-12-11 23:01:12 | INFO     | promotion | [ROOM DWELL] elapsed=5.2/12.8s after public chat and video became ready
+2026-12-11 23:01:17 | INFO     | promotion | [ROOM DWELL] elapsed=10.2/12.8s after public chat and video became ready
+2026-12-11 23:01:19 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=12.8/12.8s
+2026-12-11 23:01:19 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
+2026-12-11 23:01:19 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
+2026-12-11 23:01:19 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T200036Z-aea994/screenshots/stripchat_selected_public_room_chat.png
+2026-12-11 23:01:19 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=2 skipped=0 attempted=2
+2026-12-11 23:01:19 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
+2026-12-11 23:01:19 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-11 23:01:20 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-11 23:01:20 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/jasminnee_
+2026-12-11 23:01:20 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-11 23:01:20 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/jasminnee_
+2026-12-11 23:01:21 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/jasminnee_ current=https://stripchat.com/jasminnee_
+2026-12-11 23:01:21 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-11 23:01:21 | INFO     | promotion | [NAVIGATION] Opened next public room (3/∞): jasminnee_ — https://stripchat.com/jasminnee_
+2026-12-11 23:01:21 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
+2026-12-11 23:01:21 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-11 23:01:21 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
+2026-12-11 23:01:21 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-11 23:01:26 | INFO     | promotion | [DIAGNOSTICS] Player structure captured: stage=stripchat_room-03 candidates=12 screenshot=True
+2026-12-11 23:01:26 | INFO     | promotion | [VIDEO] Clicked explicit player control 'Stripchat toggle overlay' (kind=stripchat_toggle_overlay method=webdriver_native player_roots=6 live_overlays=1); waiting for decoded frame
+2026-12-11 23:01:26 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=2 frame=0x0 paused=True css=inline/visible rect=925x529 source=True error=0 parent=video-element-wrapper video-element-wrapper--loading]
+2026-12-11 23:01:27 | INFO     | promotion | [CHAT MESSAGE] attempted=False sent_confirmed=False status=disabled
+2026-12-11 23:01:27 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 13.3 seconds
+2026-12-11 23:01:32 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/13.3s after public chat and video became ready
