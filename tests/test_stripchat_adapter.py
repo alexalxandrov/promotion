@@ -163,22 +163,25 @@ class PublicRoomAccessAndVideoControlTests(unittest.TestCase):
         adapter = StripchatAdapter()
         driver = SimpleNamespace(execute_script=Mock(return_value={
             "clicked": True,
-            "label": "LIVE",
-            "control_kind": "live_overlay",
-            "player_root_count": 2,
+            "label": "Stripchat toggle overlay",
+            "control_kind": "stripchat_toggle_overlay",
+            "player_root_count": 6,
             "live_overlay_count": 1,
         }))
         result = adapter.activate_public_video_control(SimpleNamespace(driver=driver))
 
         self.assertTrue(result["clicked"])
-        self.assertEqual(result["label"], "LIVE")
-        self.assertEqual(result["control_kind"], "live_overlay")
-        self.assertEqual(result["player_root_count"], 2)
+        self.assertEqual(result["label"], "Stripchat toggle overlay")
+        self.assertEqual(result["control_kind"], "stripchat_toggle_overlay")
+        self.assertEqual(result["player_root_count"], 6)
         self.assertEqual(result["live_overlay_count"], 1)
 
         script = driver.execute_script.call_args.args[0]
         self.assertIn(".player-controls-layers__layer--toggle", script)
         self.assertIn("root.matches('video') || Boolean(root.querySelector('video'))", script)
+        self.assertIn("const overlayElements = new Set();", script)
+        self.assertIn("label: label || 'Stripchat toggle overlay'", script)
+        self.assertIn("control_kind: label ? 'live_overlay' : 'stripchat_toggle_overlay'", script)
         self.assertIn("button, [role=\"button\"]", script)
         self.assertIn("excludedChat", script)
         self.assertNotIn("[onclick]", script)
