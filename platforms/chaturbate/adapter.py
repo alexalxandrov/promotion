@@ -203,17 +203,6 @@ class ChaturbateAdapter(StripchatAdapter):
                 "message_length": len(draft_text),
             }
 
-    def send_public_chat_message(self, context) -> dict:
-        """Keep Chaturbate message sending manual; the inspector only types a draft."""
-        context.logger.info(
-            "[CHAT MESSAGE] Chaturbate automated sending is disabled; draft entry is separate"
-        )
-        return {
-            "attempted": False,
-            "sent": False,
-            "status": "manual_send_only",
-        }
-
     def open_selected_public_room(self, context, candidate: dict) -> None:
         """Click a room card and verify the browser reached that exact room.
 
@@ -266,181 +255,15 @@ class ChaturbateAdapter(StripchatAdapter):
         return "card_click"
 
     def send_public_chat_message(self, context) -> dict:
-        """Send only through Chaturbate public chat; never use private messaging."""
-        message = self.chat_message_text
-        if not message:
-            return {"attempted": False, "sent": False, "status": "disabled"}
-        if len(message) > 500:
-            context.logger.warning(
-                "[CHAT MESSAGE] Skipped: configured text exceeds 500 characters"
-            )
-            return {"attempted": False, "sent": False, "status": "message_too_long"}
-
-        try:
-            current_url = context.driver.current_url
-            if self.classify_public_route(current_url) != "public_room":
-                return {"attempted": False, "sent": False, "status": "not_a_public_room"}
-
-            room_path = urlparse(current_url).path.rstrip("/") or "/"
-            room_key = room_path.casefold()
-            self.current_room_path = room_path
-            attempts_for_room = self._chat_message_attempts_by_room.get(room_key, 0)
-            if attempts_for_room >= self._max_chat_message_attempts_per_room:
-                return {
-                    "attempted": False,
-                    "sent": False,
-                    "status": "room_send_limit_reached",
-                    "attempts_for_room": attempts_for_room,
-                }
-
-            gate = self.manual_gate_report(context)
-            if gate.get("detected"):
-                context.logger.warning(
-                    "[CHAT MESSAGE] Skipped because a protective/access gate is present (%s)",
-                    gate.get("reason"),
-                )
-                return {"attempted": False, "sent": False, "status": "protective_gate"}
-
-            chat = self.inspect_chat_interface(context)
-            if not chat.get("chat_root_found"):
-                return {"attempted": False, "sent": False, "status": "public_chat_not_found"}
-            if not chat.get("composer_enabled"):
-                return {"attempted": False, "sent": False, "status": "composer_disabled"}
-
-            # The public composer may be nested in form.chat-input-form or
-            # rendered directly under the current room root (the latter is
-            # present in the supplied run's DOM diagnostics).
-            forms = context.driver.find_elements("css selector", "form.chat-input-form")
-            composer_pairs = []
-            for form in forms:
-                if not form.is_displayed():
-                    continue
-                fields = form.find_elements(
-                    "css selector",
-                    'div.chat-input-field[contenteditable="true"], '
-                    '[contenteditable="true"].chat-input-field',
-                )
-                send_controls = form.find_elements(
-                    "css selector",
-                    "button.SendButton.chat, button.SendButton, button[class~='SendButton']",
-                )
-                composer_pairs.extend((field, send_controls) for field in fields)
-
-            if not composer_pairs:
-                fields = context.driver.find_elements(
-                    "css selector",
-                    'div.chat-input-field[contenteditable="true"], '
-                    '[contenteditable="true"].chat-input-field',
-                )
-                send_controls = context.driver.find_elements(
-                    "css selector",
-                    "button.SendButton.chat, button[class~='SendButton'].chat",
-                )
-                composer_pairs.extend((field, send_controls) for field in fields)
-
-            for field, send_controls in composer_pairs:
-                if not field.is_displayed() or not field.is_enabled():
-                    continue
-
-                existing_text = (
-                    self._attribute(field, "textContent")
-                    or self._attribute(field, "innerText")
-                    or str(getattr(field, "text", "") or "")
-                ).strip()
-                if existing_text:
-                    return {
-                        "attempted": False,
-                        "sent": False,
-                        "status": "composer_not_empty",
-                    }
-
-                send_button = next(
-                    (
-                        item for item in send_controls
-                        if item.is_displayed()
-                        and "chat" in str(self._attribute(item, "class")).casefold()
-                    ),
-                    None,
-                )
-                if send_button is None:
-                    continue
-
-                if not self._reserve_public_chat_send_attempt(room_key):
-                    return {
-                        "attempted": False,
-                        "sent": False,
-                        "status": "room_send_limit_reached",
-                        "attempts_for_room": self._chat_message_attempts_by_room.get(room_key, 0),
-                    }
-
-                field.click()
-                field.send_keys(message)
-                entered_text = (
-                    self._attribute(field, "textContent")
-                    or self._attribute(field, "innerText")
-                    or str(getattr(field, "text", "") or "")
-                )
-                if entered_text.strip() != message:
-                    context.logger.warning(
-                        "[CHAT MESSAGE] Chaturbate composer did not retain the configured text"
-                    )
-                    return {
-                        "attempted": True,
-                        "sent": False,
-                        "status": "composer_input_unverified",
-                        "message_length": len(message),
-                    }
-                if not send_button.is_enabled():
-                    return {
-                        "attempted": True,
-                        "sent": False,
-                        "status": "send_control_disabled",
-                        "message_length": len(message),
-                    }
-
-                send_button.click()
-                clear_deadline = time.monotonic() + 2.0
-                remaining_text = entered_text.strip()
-                while time.monotonic() < clear_deadline:
-                    remaining_text = (
-                        self._attribute(field, "textContent")
-                        or self._attribute(field, "innerText")
-                        or str(getattr(field, "text", "") or "")
-                    ).strip()
-                    if not remaining_text:
-                        break
-                    time.sleep(0.1)
-
-                confirmed = not remaining_text
-                context.logger.info(
-                    "[CHAT MESSAGE] Chaturbate public send attempted; "
-                    "composer_cleared_after_click=%s",
-                    confirmed,
-                )
-                return {
-                    "attempted": True,
-                    "sent": confirmed,
-                    "status": "sent_confirmed" if confirmed else "send_clicked_unconfirmed",
-                    "message_length": len(message),
-                }
-
-            return {
-                "attempted": False,
-                "sent": False,
-                "status": "public_composer_or_send_control_not_found",
-            }
-        except WebDriverException as exc:
-            context.logger.warning(
-                "[CHAT MESSAGE] Chaturbate send attempt failed: %s",
-                type(exc).__name__,
-            )
-            return {
-                "attempted": True,
-                "sent": False,
-                "status": "webdriver_error",
-                "error_type": type(exc).__name__,
-                "message_length": len(message),
-            }
+        """Keep Chaturbate message sending manual; the inspector only types a draft."""
+        context.logger.info(
+            "[CHAT MESSAGE] Chaturbate automated sending is disabled; draft entry is separate"
+        )
+        return {
+            "attempted": False,
+            "sent": False,
+            "status": "manual_send_only",
+        }
 
     def adapt_preferred_room_url(self, value: str) -> str:
         """Accept only an explicitly configured Chaturbate public-room URL."""
