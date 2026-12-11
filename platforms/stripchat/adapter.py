@@ -559,8 +559,9 @@ class StripchatAdapter(PlatformAdapter):
         auth_path = any(part in {"login", "log-in", "signin", "sign-in", "auth", "authenticate"} for part in current_path.split("/"))
         password_fields = int(raw.get("password_field_count") or 0)
         markers = (
-            "captcha", "recaptcha", "turnstile", "verify your age",
-            "age verification", "date of birth", "access denied",
+            "captcha", "recaptcha", "turnstile", "cloudflare",
+            "just a moment", "checking your browser", "verify you are human",
+            "verify your age", "age verification", "date of birth", "access denied",
             "forbidden", "login required", "sign in to continue",
             "authentication required", "are you 18", "confirm your age",
             "age check", "i am 18", "i'm 18",
