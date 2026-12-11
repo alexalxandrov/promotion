@@ -317,6 +317,9 @@ class PublicRoomAccessAndVideoControlTests(unittest.TestCase):
         self.assertIn("candidate: el", script)
         self.assertIn("button, [role=\"button\"]", script)
         self.assertIn("excludedChat", script)
+        self.assertIn("#ChatTabContainer", script)
+        self.assertIn(".model-chat-container", script)
+        self.assertNotIn('[class*="chat" i]', script)
         self.assertNotIn("[onclick]", script)
 
     def test_reports_missing_player_control_without_click(self):
