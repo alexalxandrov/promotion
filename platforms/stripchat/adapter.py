@@ -523,6 +523,7 @@ class StripchatAdapter(PlatformAdapter):
         ].join(' ').replace(/\s+/g, ' ').trim().slice(0, 220));
         return {
           title: document.title || '',
+          password_field_count: Array.from(document.querySelectorAll('input[type="password"]')).filter(visible).length,
           captcha_frame_count: Array.from(document.querySelectorAll(
             'iframe[src*="captcha" i], iframe[src*="turnstile" i], ' +
             '[data-sitekey], [id*="captcha" i], [class*="captcha" i]'
@@ -548,6 +549,13 @@ class StripchatAdapter(PlatformAdapter):
                 "detail": type(exc).__name__,
             }
 
+        current_path = ""
+        try:
+            current_path = urlparse(context.driver.current_url).path.casefold()
+        except Exception:
+            pass
+        auth_path = any(part in {"login", "log-in", "signin", "sign-in", "auth", "authenticate"} for part in current_path.split("/"))
+        password_fields = int(raw.get("password_field_count") or 0)
         markers = (
             "captcha", "recaptcha", "turnstile", "verify your age",
             "age verification", "date of birth", "access denied",
@@ -567,14 +575,18 @@ class StripchatAdapter(PlatformAdapter):
         combined = title + " " + region_text + " " + structural_text
         marker = next((item for item in markers if item in combined), None)
         captcha_frames = int(raw.get("captcha_frame_count") or 0)
-        detected = bool(captcha_frames or marker)
+        detected = bool(captcha_frames or marker or auth_path or password_fields)
         return {
             "detected": detected,
             "reason": "captcha_element" if captcha_frames else (
-                "verification_phrase" if marker else "no_visible_gate"
+                "authentication_page" if auth_path or password_fields else (
+                    "verification_phrase" if marker else "no_visible_gate"
+                )
             ),
             "marker": marker,
             "captcha_frame_count": captcha_frames,
+            "password_field_count": password_fields,
+            "authentication_path": auth_path,
             "visible_gate_regions": len(raw.get("regions") or []),
         }
 

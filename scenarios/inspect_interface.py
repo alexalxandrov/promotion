@@ -182,9 +182,8 @@ class InspectInterfaceScenario:
                     if platform.classify_public_route(current_url) != "public_room":
                         status = "public_room_route_changed"
                         break
-                    if platform.has_manual_gate(context):
-                        status = "manual_protective_gate_detected"
-                        break
+                    if self._wait_if_manual_gate(context, platform):
+                        continue
                 except (InvalidSessionIdException, NoSuchWindowException):
                     status = "browser_session_lost"
                     break
@@ -234,6 +233,32 @@ class InspectInterfaceScenario:
                 f"role={field.get('role') or '-'} enabled={field.get('enabled')}"
             )
 
+    @staticmethod
+    def _wait_if_manual_gate(context, platform) -> bool:
+        """Pause the complete dual-site run until every open account is usable."""
+        watchdog = getattr(context, "gate_watchdog", None)
+        try:
+            detected = bool(watchdog()) if callable(watchdog) else bool(platform.has_manual_gate(context))
+        except Exception as exc:
+            context.logger.error("[SAFETY] Could not verify account/access state; stopping both sites: %s", type(exc).__name__)
+            raise RuntimeError("Account/access state could not be verified; both browser sessions will stop") from exc
+        if not detected:
+            return False
+        print("\n[AUTH PAUSE] A login, age, CAPTCHA, or access-verification gate was detected in at least one site. Both browser windows remain open. Resolve the issue manually.")
+        while detected:
+            try:
+                input("[AUTH PAUSE] After resolving the issue, press Enter to recheck both sites...")
+            except EOFError as exc:
+                raise RuntimeError("No terminal available to wait for manual account verification") from exc
+            time.sleep(1.0)
+            try:
+                detected = bool(watchdog()) if callable(watchdog) else bool(platform.has_manual_gate(context))
+            except Exception as exc:
+                context.logger.error("[SAFETY] Account/access recheck failed; both sites remain stopped: %s", type(exc).__name__)
+                raise RuntimeError("Could not recheck account/access state") from exc
+        context.logger.info("[AUTH PAUSE] Account/access checks cleared; resuming inspection")
+        return True
+
     def execute(self, context, platform) -> dict:
         inspection = context.config.inspection
         landing_timeout = int(inspection.landing_page_timeout)
@@ -249,6 +274,7 @@ class InspectInterfaceScenario:
         self._wait_for_document(
             context, "landing page", timeout=landing_timeout
         )
+        self._wait_if_manual_gate(context, platform)
         if platform.handle_page_keyword_match(context):
             self._wait_for_document(
                 context, "page after keyword-triggered mirror switch",
@@ -340,6 +366,7 @@ class InspectInterfaceScenario:
 
         while selected is None and time.monotonic() < discovery_deadline:
             try:
+                self._wait_if_manual_gate(context, platform)
                 if platform.handle_page_keyword_match(context):
                     self._wait_for_document(
                         context, "page after keyword-triggered mirror switch",
@@ -555,19 +582,9 @@ class InspectInterfaceScenario:
                         else:
                             now = time.monotonic()
                             if now - last_gate_check >= 2.0:
-                                if platform.has_manual_gate(context):
-                                    result["room_inspection"] = {
-                                        "status": "manual_protective_gate_detected",
-                                        "url": current_url,
-                                        "chat_ui": None,
-                                        "manual_action_required": True,
-                                        "message_contents_read": False,
-                                        "messages_sent": 0,
-                                    }
-                                    context.logger.warning(
-                                        "[SAFETY] Stopped: a manual age, login, or protective gate is present"
-                                    )
-                                    break
+                                if self._wait_if_manual_gate(context, platform):
+                                    last_gate_check = time.monotonic()
+                                    continue
                                 last_gate_check = now
 
                             document_state = self._room_document_state(context)
@@ -1039,20 +1056,7 @@ class InspectInterfaceScenario:
 
                 # Never switch hosts to get around CAPTCHA, age, login, or
                 # other protective gates. Those require an operator's action.
-                if platform.has_manual_gate(context):
-                    result["room_inspection"] = {
-                        "status": "manual_protective_gate_detected",
-                        "url": final_url,
-                        "chat_ui": None,
-                        "manual_action_required": True,
-                        "message_contents_read": False,
-                        "messages_sent": 0,
-                    }
-                    context.logger.warning(
-                        "[SAFETY] Stopped inspection: the page requires manual review "
-                        "or a protective verification step"
-                    )
-                    break
+                self._wait_if_manual_gate(context, platform)
 
                 if (
                     platform.is_allowed_public_room_url(final_url)
