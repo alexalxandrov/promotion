@@ -237,28 +237,56 @@ class InspectInterfaceScenario:
 
     @staticmethod
     def _wait_if_manual_gate(context, platform) -> bool:
-        """Pause the complete dual-site run until every open account is usable."""
+        """Pause at a local gate or delegate a coordinated pause to both workers."""
         watchdog = getattr(context, "gate_watchdog", None)
+        if callable(watchdog):
+            try:
+                # In dual mode the coordinator owns the terminal prompt and
+                # resumes only after every site's own WebDriver clears its gate.
+                return bool(watchdog())
+            except Exception as exc:
+                context.logger.error(
+                    "[SAFETY] Coordinated account/access check failed; stopping both sites: %s",
+                    type(exc).__name__,
+                )
+                raise
+
+        if platform is None:
+            return False
         try:
-            detected = bool(watchdog()) if callable(watchdog) else bool(platform.has_manual_gate(context))
+            detected = bool(platform.has_manual_gate(context))
         except Exception as exc:
-            context.logger.error("[SAFETY] Could not verify account/access state; stopping both sites: %s", type(exc).__name__)
-            raise RuntimeError("Account/access state could not be verified; both browser sessions will stop") from exc
+            context.logger.error(
+                "[SAFETY] Could not verify account/access state; stopping: %s",
+                type(exc).__name__,
+            )
+            raise RuntimeError(
+                "Account/access state could not be verified; browser session will stop"
+            ) from exc
         if not detected:
             return False
-        print("\n[AUTH PAUSE] A login, age, CAPTCHA, or access-verification gate was detected in at least one site. Both browser windows remain open. Resolve the issue manually.")
+
+        print(
+            "\\n[AUTH PAUSE] A login, age, CAPTCHA, or access-verification gate "
+            "was detected. The browser window remains open. Resolve the issue manually."
+        )
         while detected:
             try:
-                input("[AUTH PAUSE] After resolving the issue, press Enter to recheck both sites...")
+                input("[AUTH PAUSE] After resolving the issue, press Enter to recheck...")
             except EOFError as exc:
-                raise RuntimeError("No terminal available to wait for manual account verification") from exc
+                raise RuntimeError(
+                    "No interactive terminal available to wait for manual account verification"
+                ) from exc
             time.sleep(1.0)
             try:
-                detected = bool(watchdog()) if callable(watchdog) else bool(platform.has_manual_gate(context))
+                detected = bool(platform.has_manual_gate(context))
             except Exception as exc:
-                context.logger.error("[SAFETY] Account/access recheck failed; both sites remain stopped: %s", type(exc).__name__)
+                context.logger.error(
+                    "[SAFETY] Account/access recheck failed; stopping: %s",
+                    type(exc).__name__,
+                )
                 raise RuntimeError("Could not recheck account/access state") from exc
-        context.logger.info("[AUTH PAUSE] Account/access checks cleared; resuming inspection")
+        context.logger.info("[AUTH PAUSE] Account/access check cleared; resuming inspection")
         return True
 
     def execute(self, context, platform) -> dict:
