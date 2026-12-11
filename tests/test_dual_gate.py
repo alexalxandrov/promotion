@@ -18,7 +18,7 @@ class DualGateCoordinatorTests(unittest.TestCase):
         secondary.name = "chaturbate"
         primary.has_manual_gate.side_effect = [True, True, False]
         secondary_checked = threading.Event()
-        def secondary_gate_check():
+        def secondary_gate_check(_context):
             secondary_checked.set()
             return False
         secondary.has_manual_gate.side_effect = secondary_gate_check
