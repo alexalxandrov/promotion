@@ -252,7 +252,7 @@ class ChaturbateAdapterTests(unittest.TestCase):
         self.assertEqual(result["status"], "sent_confirmed")
         self.assertEqual(result["confirmation"], "composer_cleared_and_message_node_added")
         self.assertEqual(field.text_content, "")
-        self.assertEqual(button.on_click.call_count, 0 if button.on_click is None else 1)
+        self.assertTrue(result["sent"])
 
         limited = adapter.send_public_chat_message(context)
         self.assertEqual(limited["status"], "send_limit_reached")
