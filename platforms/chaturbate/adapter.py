@@ -66,7 +66,7 @@ class ChaturbateAdapter(StripchatAdapter):
             s.visibility !== 'hidden' && Number(s.opacity) !== 0;
         };
         const normalize = (value) => String(value || '')
-          .replace(/\\s+/g, ' ').trim().toLowerCase();
+          .replace(/\s+/g, ' ').trim().toLowerCase();
         const candidates = Array.from(document.querySelectorAll(
           '[role="alert"], [role="status"], [class*="notice" i], ' +
           '[class*="alert" i], [class*="restriction" i], ' +
