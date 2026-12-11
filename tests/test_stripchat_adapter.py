@@ -182,6 +182,8 @@ class PublicRoomAccessAndVideoControlTests(unittest.TestCase):
         self.assertIn("const overlayElements = new Set();", script)
         self.assertIn("label: label || 'Stripchat toggle overlay'", script)
         self.assertIn("control_kind: label ? 'live_overlay' : 'stripchat_toggle_overlay'", script)
+        overlay_logic = script.split("// Retain support", 1)[0]
+        self.assertNotIn("if (!label) continue;", overlay_logic)
         self.assertIn("button, [role=\"button\"]", script)
         self.assertIn("excludedChat", script)
         self.assertNotIn("[onclick]", script)
