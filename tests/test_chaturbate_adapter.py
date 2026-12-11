@@ -138,6 +138,7 @@ class ChaturbateAdapterTests(unittest.TestCase):
 
     def test_token_restricted_room_is_not_typed_into(self):
         adapter = ChaturbateAdapter()
+        adapter.allowed_hosts = {"chaturbate.com"}
         context = SimpleNamespace(
             driver=SimpleNamespace(current_url="https://chaturbate.com/some_model/"),
             logger=Mock(),
@@ -157,6 +158,7 @@ class ChaturbateAdapterTests(unittest.TestCase):
 
     def test_types_one_public_chat_draft_without_clicking_send(self):
         adapter = ChaturbateAdapter()
+        adapter.allowed_hosts = {"chaturbate.com"}
         field = FakeChatElement()
         send_click = Mock()
         button = FakeChatElement(
@@ -188,6 +190,7 @@ class ChaturbateAdapterTests(unittest.TestCase):
 
     def test_finds_public_composer_outside_form_for_draft_probe(self):
         adapter = ChaturbateAdapter()
+        adapter.allowed_hosts = {"chaturbate.com"}
         field = FakeChatElement()
 
         def find_elements(_by, selector):
