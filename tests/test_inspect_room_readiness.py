@@ -183,6 +183,65 @@ class RoomDocumentReadinessTests(unittest.TestCase):
         self.assertEqual(wait_result["status"], "video_ready")
         platform.activate_public_video_control.assert_called_once_with(context)
 
+    def test_operator_stop_event_is_detected(self):
+        from threading import Event
+
+        event = Event()
+        context = SimpleNamespace(stop_event=event)
+
+        self.assertFalse(InspectInterfaceScenario._operator_stop_requested(context))
+        event.set()
+        self.assertTrue(InspectInterfaceScenario._operator_stop_requested(context))
+
+    def test_ready_room_dwell_returns_on_cooperative_stop(self):
+        from threading import Event
+        import time
+
+        event = Event()
+        event.set()
+        context = SimpleNamespace(
+            logger=SimpleNamespace(info=lambda *args: None),
+            driver=SimpleNamespace(current_url="https://stripchat.com/sample"),
+            stop_event=event,
+        )
+        platform = SimpleNamespace(
+            classify_public_route=lambda _url: "public_room",
+        )
+
+        result = InspectInterfaceScenario._hold_ready_room(
+            context, platform, deadline=time.monotonic() + 10.0
+        )
+
+        self.assertEqual(result["status"], "operator_stop")
+
+    def test_room_recovery_returns_without_browser_actions_after_stop(self):
+        from threading import Event
+        from unittest.mock import Mock
+
+        event = Event()
+        event.set()
+        context = SimpleNamespace(
+            stop_event=event,
+            logger=Mock(),
+            driver=SimpleNamespace(current_url="https://stripchat.com/"),
+        )
+        platform = Mock()
+
+        selected = InspectInterfaceScenario._open_public_room_until_available(
+            context,
+            platform,
+            candidate_pool={},
+            attempted_candidates=set(),
+            discovery_timeout=1,
+            scan_interval=0.1,
+            scroll_interval=0.1,
+            poll_interval=0.1,
+        )
+
+        self.assertEqual(selected, {})
+        platform.find_public_room_candidates.assert_not_called()
+        platform.open_public_landing.assert_not_called()
+
     def test_ready_room_dwell_is_skipped_when_configured_duration_is_zero(self):
         import time
 
