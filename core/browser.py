@@ -16,9 +16,15 @@ from core.config import RuntimeConfig
 
 
 class BrowserManager:
-    def __init__(self, config: RuntimeConfig, logger):
+    def __init__(
+        self,
+        config: RuntimeConfig,
+        logger,
+        window_rect: tuple[int, int, int, int] | None = None,
+    ):
         self.config = config
         self.logger = logger
+        self.window_rect = window_rect
         self.driver: WebDriver | None = None
 
     @staticmethod
@@ -40,7 +46,12 @@ class BrowserManager:
         options.page_load_strategy = self.config.page_load_strategy
         if self.config.headless:
             options.add_argument("--headless=new")
-        options.add_argument("--window-size=1440,1000")
+        if self.window_rect:
+            x, y, width, height = self.window_rect
+            options.add_argument(f"--window-size={width},{height}")
+            options.add_argument(f"--window-position={x},{y}")
+        else:
+            options.add_argument("--window-size=1440,1000")
         options.add_argument("--no-proxy-server")
         options.add_argument("--lang=en-US")
         if self.config.chrome_user_data_dir:
@@ -112,6 +123,16 @@ class BrowserManager:
         driver.set_page_load_timeout(self.config.page_load_timeout)
         driver.set_script_timeout(self.config.page_load_timeout)
         driver.implicitly_wait(self.config.implicit_wait)
+        if self.window_rect:
+            x, y, width, height = self.window_rect
+            try:
+                driver.set_window_rect(x=x, y=y, width=width, height=height)
+            except WebDriverException as exc:
+                # Some Wayland compositors ignore client-requested window geometry.
+                self.logger.warning(
+                    "[BROWSER] Window placement was not accepted by the desktop: %s",
+                    type(exc).__name__,
+                )
         self.driver = driver
         self.logger.info(
             "[BROWSER] Started: %s (page_load_strategy=%s, locale=en-US)",

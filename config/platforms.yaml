@@ -5,3 +5,7 @@ platforms:
     description: Public landing-page and public-room interface inspection only
     mirror_discovery:
       enabled: false
+  chaturbate:
+    enabled: true
+    base_url: https://chaturbate.com/
+    description: Separate manual browser session; no automated inspection or interaction

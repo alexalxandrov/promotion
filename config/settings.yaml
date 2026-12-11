@@ -15,6 +15,10 @@ runtime:
   page_load_timeout: 30
   implicit_wait: 2
   explicit_wait: 10
+  dual_browser:
+    enabled: true
+    secondary_platform: chaturbate
+    secondary_profile_dir: "~/.local/share/promotion/chaturbate-profile"
 
 inspection:
   max_links: 120
