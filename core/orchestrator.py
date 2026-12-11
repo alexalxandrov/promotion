@@ -48,7 +48,7 @@ class Orchestrator:
         )
         try:
             input(
-                "\\n[MANUAL REVIEW] Press Enter after reviewing the open browser windows..."
+                "\n[MANUAL REVIEW] Press Enter after reviewing the open browser windows..."
             )
         except EOFError:
             logger.warning(
