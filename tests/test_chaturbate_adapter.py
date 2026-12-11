@@ -11,10 +11,11 @@ from core.dual_gate import PlatformGateDetected
 
 
 class FakeChatElement:
-    def __init__(self, *, text="", children=None, on_click=None):
+    def __init__(self, *, text="", children=None, on_click=None, class_name=""):
         self.text_content = text
         self.children = children or {}
         self.on_click = on_click
+        self.class_name = class_name
         self.selectors = []
 
     def is_displayed(self):
@@ -28,6 +29,8 @@ class FakeChatElement:
             return self.text_content
         if name == "value":
             return ""
+        if name == "class":
+            return self.class_name
         return ""
 
     def find_elements(self, _by, selector):
@@ -82,7 +85,10 @@ class ChaturbateAdapterTests(unittest.TestCase):
         adapter = ChaturbateAdapter(chat_message_text="hiiii)")
         adapter.allowed_hosts = {"chaturbate.com"}
         field = FakeChatElement()
-        button = FakeChatElement(on_click=lambda: setattr(field, "text_content", ""))
+        button = FakeChatElement(
+            on_click=lambda: setattr(field, "text_content", ""),
+            class_name="Button SendButton SplitMode chat",
+        )
         form = FakeChatElement(children={"field": [field], "send": [button]})
         driver = SimpleNamespace(
             current_url="https://chaturbate.com/some_model/",
@@ -104,11 +110,12 @@ class ChaturbateAdapterTests(unittest.TestCase):
         self.assertEqual(driver.find_elements.call_args.args[1], "form.chat-input-form")
         self.assertEqual(field.sent if hasattr(field, "sent") else None, None)
 
-    def test_chaturbate_respects_two_attempts_per_run(self):
+    def test_chaturbate_respects_two_attempts_per_room(self):
         adapter = ChaturbateAdapter(chat_message_text="hiiii)")
-        self.assertTrue(adapter._reserve_public_chat_send_attempt())
-        self.assertTrue(adapter._reserve_public_chat_send_attempt())
-        self.assertFalse(adapter._reserve_public_chat_send_attempt())
+        self.assertTrue(adapter._reserve_public_chat_send_attempt("/room-a"))
+        self.assertTrue(adapter._reserve_public_chat_send_attempt("/room-a"))
+        self.assertFalse(adapter._reserve_public_chat_send_attempt("/room-a"))
+        self.assertTrue(adapter._reserve_public_chat_send_attempt("/room-b"))
 
     def test_failed_card_click_does_not_fall_back_to_direct_navigation(self):
         adapter = ChaturbateAdapter()
