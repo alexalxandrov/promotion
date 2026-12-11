@@ -921,30 +921,34 @@ class StripchatAdapter(PlatformAdapter):
         // Only accept that exact layer when it has an explicit Play/Live label
         // and belongs to a visible container that also contains a video element.
         const liveOverlaySelector = '.player-controls-layers__layer--toggle';
+        const overlayElements = new Set();
         let visibleLiveOverlayCount = 0;
         let unlabeledLiveOverlayCount = 0;
         for (const root of roots) {
-          const overlays = [];
-          if (root.matches(liveOverlaySelector)) overlays.push(root);
-          overlays.push(...root.querySelectorAll(liveOverlaySelector));
-          for (const el of overlays) {
-            if (!visible(el) || el.getAttribute('aria-disabled') === 'true') continue;
-            visibleLiveOverlayCount += 1;
-            const label = labelsFor(el).find(value => accepted.test(value));
-            if (!label) {
-              unlabeledLiveOverlayCount += 1;
-              continue;
-            }
-            if (getComputedStyle(el).pointerEvents === 'none') continue;
-            el.click();
-            return {
-              clicked: true,
-              label: label,
-              control_kind: 'live_overlay',
-              player_root_count: roots.size,
-              live_overlay_count: visibleLiveOverlayCount
-            };
+          if (root.matches(liveOverlaySelector)) overlayElements.add(root);
+          for (const el of root.querySelectorAll(liveOverlaySelector)) {
+            overlayElements.add(el);
           }
+        }
+        for (const el of overlayElements) {
+          if (!visible(el) || el.getAttribute('aria-disabled') === 'true') continue;
+          visibleLiveOverlayCount += 1;
+          const label = labelsFor(el).find(value => accepted.test(value));
+          if (!label) unlabeledLiveOverlayCount += 1;
+
+          // The exact Stripchat --toggle layer is the player action target.
+          // Some builds render only the play glyph in this element and expose
+          // no text/ARIA label. Its unique class, visibility, and containment
+          // in a video-owning player root are the positive identification.
+          if (getComputedStyle(el).pointerEvents === 'none') continue;
+          el.click();
+          return {
+            clicked: true,
+            label: label || 'Stripchat toggle overlay',
+            control_kind: label ? 'live_overlay' : 'stripchat_toggle_overlay',
+            player_root_count: roots.size,
+            live_overlay_count: visibleLiveOverlayCount
+          };
         }
 
         // Retain support for semantically marked controls, but never click
