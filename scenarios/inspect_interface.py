@@ -56,6 +56,17 @@ class InspectInterfaceScenario:
         }
 
     @staticmethod
+    def _choose_room_dwell_seconds(inspection) -> float:
+        """Choose a random dwell duration within the configured inclusive range."""
+        minimum = max(
+            0.0, float(getattr(inspection, "room_dwell_min_seconds", 3.0))
+        )
+        maximum = max(
+            minimum, float(getattr(inspection, "room_dwell_max_seconds", 15.0))
+        )
+        return random.uniform(minimum, maximum)
+
+    @staticmethod
     def _hold_ready_room(context, platform, deadline: float) -> dict:
         """Keep a ready public room open until its dwell deadline or a safety stop."""
         started = time.monotonic()
@@ -566,10 +577,7 @@ class InspectInterfaceScenario:
                                 # Start the dwell clock only when both public chat
                                 # and a decoded public video frame are ready.
                                 public_ready_at = time.monotonic()
-                                dwell_seconds = max(
-                                    0.0,
-                                    float(getattr(inspection, "room_dwell_seconds", 30.0)),
-                                )
+                                dwell_seconds = self._choose_room_dwell_seconds(inspection)
                                 self._print_chat_summary(chat)
                                 composer_ready = bool(chat.get("composer_enabled"))
                                 login_visible = bool(chat.get("login_control_visible"))
@@ -600,7 +608,7 @@ class InspectInterfaceScenario:
                                     message_send.get("status"),
                                 )
                                 context.logger.info(
-                                    "[ROOM DWELL] Holding ready public room for %.1f seconds",
+                                    "[ROOM DWELL] Holding ready public room for random %.1f seconds",
                                     dwell_seconds,
                                 )
                                 dwell_result = self._hold_ready_room(
