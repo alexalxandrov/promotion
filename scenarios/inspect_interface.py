@@ -1007,10 +1007,12 @@ class InspectInterfaceScenario:
                                     1 if message_send.get("sent") else 0
                                 )
                                 context.logger.info(
-                                    "[CHAT MESSAGE] attempted=%s sent_confirmed=%s status=%s",
+                                    "[CHAT DRAFT] attempted=%s sent=%s status=%s field=%s class=%s",
                                     message_send.get("attempted"),
                                     message_send.get("sent"),
                                     message_send.get("status"),
+                                    message_send.get("field_tag", "-"),
+                                    message_send.get("field_class", "-"),
                                 )
                                 if (
                                     message_send.get("attempted")
