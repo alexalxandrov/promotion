@@ -182,7 +182,7 @@ class InspectInterfaceScenario:
                     if platform.classify_public_route(current_url) != "public_room":
                         status = "public_room_route_changed"
                         break
-                    if self._wait_if_manual_gate(context, platform):
+                    if InspectInterfaceScenario._wait_if_manual_gate(context, platform):
                         continue
                 except (InvalidSessionIdException, NoSuchWindowException):
                     status = "browser_session_lost"
