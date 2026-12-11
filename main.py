@@ -22,11 +22,10 @@ from scenarios.inspect_interface import InspectInterfaceScenario
 # Protective/access gates always remain manual.
 CONTINUE_BUTTON_TEXT = "I'm Over 18"
 
-# Legacy chat text retained unchanged; automated room posting stays disabled.
+# One configured message may be posted in public chat, with a hard cap of two
+# send attempts per platform run. No private messages or recipient lists.
 CHAT_MESSAGE_TEXT = "hiiii)"
-# Automated posting to randomly selected public rooms is disabled. The text
-# constant is retained, but it is not passed to either platform adapter.
-CHAT_MESSAGE_AUTOMATION_ENABLED = False
+CHAT_MESSAGE_AUTOMATION_ENABLED = True
 
 
 def build_registry() -> Registry:
