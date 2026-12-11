@@ -22,11 +22,13 @@ from scenarios.inspect_interface import InspectInterfaceScenario
 # Protective/access gates always remain manual.
 CONTINUE_BUTTON_TEXT = "I'm Over 18"
 
-# One diagnostic draft may be typed into each platform's public chat per run.
-# The program never clicks Send; delivery remains a manual action.
-CHAT_DRAFT_TEXT = "hiiii)"
-STRIPCHAT_CHAT_DRAFT_ENABLED = True
-CHATURBATE_CHAT_DRAFT_ENABLED = True
+# Public chat message text. Replace this with the exact message you intend to post.
+CHAT_MESSAGE_TEXT = "hiiii)"
+STRIPCHAT_CHAT_SEND_ENABLED = True
+CHATURBATE_CHAT_SEND_ENABLED = True
+# Independent limit for each platform worker. The scenario continues room rotation
+# after this cap is reached, but does not send more messages during the same run.
+MAX_PUBLIC_MESSAGES_PER_PLATFORM_RUN = 2
 
 
 def build_registry() -> Registry:
@@ -35,14 +37,16 @@ def build_registry() -> Registry:
         "stripchat",
         lambda: StripchatAdapter(
             continue_button_text=CONTINUE_BUTTON_TEXT,
-            chat_message_text=(CHAT_DRAFT_TEXT if STRIPCHAT_CHAT_DRAFT_ENABLED else ""),
+            chat_message_text=(CHAT_MESSAGE_TEXT if STRIPCHAT_CHAT_SEND_ENABLED else ""),
+            max_public_messages_per_run=MAX_PUBLIC_MESSAGES_PER_PLATFORM_RUN,
         ),
     )
     registry.register_platform(
         "chaturbate",
         lambda: ChaturbateAdapter(
             continue_button_text=CONTINUE_BUTTON_TEXT,
-            chat_message_text=(CHAT_DRAFT_TEXT if CHATURBATE_CHAT_DRAFT_ENABLED else ""),
+            chat_message_text=(CHAT_MESSAGE_TEXT if CHATURBATE_CHAT_SEND_ENABLED else ""),
+            max_public_messages_per_run=MAX_PUBLIC_MESSAGES_PER_PLATFORM_RUN,
         ),
     )
     registry.register_scenario("inspect", InspectInterfaceScenario)
