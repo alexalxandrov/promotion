@@ -20,7 +20,7 @@ from scenarios.inspect_interface import InspectInterfaceScenario
 # Protective/access gates always remain manual.
 CONTINUE_BUTTON_TEXT = "I'm Over 18"
 
-# One optional message for the selected public room (one attempt per run).
+# One optional message for each eligible public room (one attempt per room per run).
 # Set to an empty string to disable sending.
 CHAT_MESSAGE_TEXT = "Привет!"
 
