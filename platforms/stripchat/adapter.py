@@ -1382,9 +1382,9 @@ class StripchatAdapter(PlatformAdapter):
           if (!root) continue;
           const form = field.closest('form');
           const scope = form || root;
-          const controls = Array.from(scope.querySelectorAll(sendSelector)).filter((el) =>
-            visible(el) && !el.disabled && el.getAttribute('aria-disabled') !== 'true'
-          );
+          // Keep a disabled Send candidate too: some interfaces enable it only
+          // after text is entered. It is rechecked with Selenium before clicking.
+          const controls = Array.from(scope.querySelectorAll(sendSelector)).filter(visible);
           const send = controls.find((el) => {
             const identity = [
               el.innerText || '', el.getAttribute('aria-label') || '',
@@ -1527,6 +1527,19 @@ class StripchatAdapter(PlatformAdapter):
                     "message_length": len(message),
                 }
 
+            # Typing can cause the site to enable Send or replace the composer
+            # subtree. Re-resolve both elements after the input event and retain
+            # the refreshed pair only when it still contains this exact text.
+            refreshed = self._find_public_chat_composer(context)
+            refreshed_field = refreshed.get("field")
+            if (
+                refreshed_field is not None
+                and self._public_chat_field_text(refreshed_field) == message
+            ):
+                field = refreshed_field
+                send_button = refreshed.get("send_button")
+                selected = refreshed
+
             if send_button is None:
                 return {
                     "attempted": False,
@@ -1535,7 +1548,11 @@ class StripchatAdapter(PlatformAdapter):
                     "field_tag": selected.get("field_tag"),
                     "field_class": selected.get("field_class"),
                 }
-            if not send_button.is_displayed() or not send_button.is_enabled():
+            if (
+                not send_button.is_displayed()
+                or not send_button.is_enabled()
+                or send_button.get_attribute("aria-disabled") == "true"
+            ):
                 return {
                     "attempted": False,
                     "sent": False,
