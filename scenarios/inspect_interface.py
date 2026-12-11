@@ -998,9 +998,9 @@ class InspectInterfaceScenario:
                                 message_send = platform.type_public_chat_draft(context)
                                 if message_send.get("status") == "draft_typed":
                                     room_result["status"] = "public_chat_draft_ready_for_manual_review"
-                                # The composer is populated but nothing has been sent;
-                                # the operator must review the draft and press Send manually.
-                                room_result["manual_action_required"] = True
+                                    # The composer is populated but nothing has been sent;
+                                    # the operator must review the draft and press Send manually.
+                                    room_result["manual_action_required"] = True
                                 elif message_send.get("attempted"):
                                     room_result["status"] = (
                                         "public_chat_draft_" + str(message_send.get("status") or "failed")
