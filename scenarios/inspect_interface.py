@@ -60,6 +60,11 @@ class InspectInterfaceScenario:
         }
 
     @staticmethod
+    def _operator_stop_requested(context) -> bool:
+        event = getattr(context, "stop_event", None)
+        return bool(event is not None and event.is_set())
+
+    @staticmethod
     def _eligible_unattempted_candidates(
         candidate_pool: dict[str, dict], attempted_candidates: set[str]
     ) -> list[dict]:
@@ -92,7 +97,10 @@ class InspectInterfaceScenario:
         last_scroll = float("-inf")
         freshly_seen: dict[str, dict] = {}
 
-        while time.monotonic() < deadline:
+        while (
+            time.monotonic() < deadline
+            and not InspectInterfaceScenario._operator_stop_requested(context)
+        ):
             now = time.monotonic()
             if now - last_scan >= scan_interval:
                 try:
@@ -183,6 +191,9 @@ class InspectInterfaceScenario:
             now = time.monotonic()
             remaining = deadline - now
             if remaining <= 0:
+                break
+            if InspectInterfaceScenario._operator_stop_requested(context):
+                status = "operator_stop"
                 break
 
             if now - last_gate_check >= 2.0:
@@ -463,6 +474,8 @@ class InspectInterfaceScenario:
         backoff = max(1.0, min(3.0, float(poll_interval) * 4.0))
 
         while True:
+            if InspectInterfaceScenario._operator_stop_requested(context):
+                return {}
             InspectInterfaceScenario._wait_if_manual_gate(context, platform)
             try:
                 current_url = str(context.driver.current_url or "")
@@ -715,7 +728,11 @@ class InspectInterfaceScenario:
         scroll_interval = float(getattr(inspection, "scroll_interval_seconds", 1.5))
         room_poll_interval = float(getattr(inspection, "room_poll_interval_seconds", 0.35))
 
-        while selected is None and time.monotonic() < discovery_deadline:
+        while (
+            selected is None
+            and time.monotonic() < discovery_deadline
+            and not self._operator_stop_requested(context)
+        ):
             try:
                 self._wait_if_manual_gate(context, platform)
                 if platform.handle_page_keyword_match(context):
@@ -914,7 +931,12 @@ class InspectInterfaceScenario:
 
             # Each room has a fresh load budget; Chaturbate may receive one
             # same-room reload before the candidate is skipped.
-            while not room_inspected and "room_inspection" not in result and not browser_session_lost:
+            while (
+                not room_inspected
+                and "room_inspection" not in result
+                and not browser_session_lost
+                and not self._operator_stop_requested(context)
+            ):
                 room_deadline = time.monotonic() + room_load_timeout
                 last_status_log = 0.0
                 last_chat_status_log = 0.0
@@ -928,7 +950,10 @@ class InspectInterfaceScenario:
                 skip_reason = ""
                 player_diagnostics_captured = False
 
-                while time.monotonic() < room_deadline:
+                while (
+                    time.monotonic() < room_deadline
+                    and not self._operator_stop_requested(context)
+                ):
                     try:
                         if platform.handle_page_keyword_match(context):
                             self._wait_for_document(
@@ -1107,15 +1132,13 @@ class InspectInterfaceScenario:
                                     "message_contents_read": False,
                                     "messages_sent": 0,
                                 }
-                                message_send = platform.type_public_chat_draft(context)
-                                if message_send.get("status") == "draft_typed":
-                                    room_result["status"] = "public_chat_draft_ready_for_manual_review"
-                                    # The composer is populated but nothing has been sent;
-                                    # the operator must review the draft and press Send manually.
-                                    room_result["manual_action_required"] = True
+                                message_send = platform.send_public_chat_message(context)
+                                if message_send.get("sent"):
+                                    room_result["status"] = "public_chat_message_sent"
+                                    room_result["manual_action_required"] = False
                                 elif message_send.get("attempted"):
                                     room_result["status"] = (
-                                        "public_chat_draft_" + str(message_send.get("status") or "failed")
+                                        "public_chat_message_" + str(message_send.get("status") or "unconfirmed")
                                     )
                                 room_result["message_send"] = message_send
                                 room_result["messages_sent"] = (
@@ -1144,31 +1167,20 @@ class InspectInterfaceScenario:
                                         browser_session_lost = True
                                 room_result["video_wait"] = video_wait
                                 context.logger.info(
-                                    "[CHAT DRAFT] attempted=%s sent=%s status=%s field=%s class=%s",
+                                    "[CHAT MESSAGE] attempted=%s sent_confirmed=%s status=%s field=%s class=%s",
                                     message_send.get("attempted"),
                                     message_send.get("sent"),
                                     message_send.get("status"),
                                     message_send.get("field_tag", "-"),
                                     message_send.get("field_class", "-"),
                                 )
-                                if (
-                                    message_send.get("attempted")
-                                    or message_send.get("status") == "composer_not_empty"
-                                    or message_send.get("status") == "draft_probe_already_completed"
-                                ):
-                                    dwell_result = {
-                                        "status": "single_room_chat_action_completed",
-                                        "elapsed_seconds": 0.0,
-                                        "configured_seconds": 0.0,
-                                    }
-                                else:
-                                    context.logger.info(
-                                        "[ROOM DWELL] Holding ready public room for random %.1f seconds",
-                                        dwell_seconds,
-                                    )
-                                    dwell_result = self._hold_ready_room(
-                                        context, platform, public_ready_at + dwell_seconds
-                                    )
+                                context.logger.info(
+                                    "[ROOM DWELL] Holding ready public room for random %.1f seconds",
+                                    dwell_seconds,
+                                )
+                                dwell_result = self._hold_ready_room(
+                                    context, platform, public_ready_at + dwell_seconds
+                                )
                                 room_result["room_dwell"] = dwell_result
                                 if dwell_result.get("status") == "manual_protective_gate_detected":
                                     room_result["status"] = "manual_protective_gate_detected"
@@ -1302,24 +1314,24 @@ class InspectInterfaceScenario:
 
                     if timeout_chat.get("chat_root_found") and timeout_chat.get("composer_enabled"):
                         self._print_chat_summary(timeout_chat)
-                        timeout_send = platform.type_public_chat_draft(context)
+                        timeout_send = platform.send_public_chat_message(context)
                         timeout_url = context.driver.current_url
                         timeout_status = (
-                            "public_chat_draft_ready_for_manual_review"
-                            if timeout_send.get("status") == "draft_typed"
-                            else "public_chat_draft_" + str(timeout_send.get("status") or "failed")
+                            "public_chat_message_sent"
+                            if timeout_send.get("sent")
+                            else "public_chat_message_" + str(timeout_send.get("status") or "unconfirmed")
                         )
                         result["room_inspection"] = {
                             "status": timeout_status,
                             "url": timeout_url,
                             "chat_ui": timeout_chat,
                             "video": timeout_video,
-                            "manual_action_required": True,
+                            "manual_action_required": False,
                             "message_contents_read": False,
-                            "messages_sent": 0,
+                            "messages_sent": 1 if timeout_send.get("sent") else 0,
                             "message_send": timeout_send,
                             "room_dwell": {
-                                "status": "single_room_chat_action_completed",
+                                "status": "duration_elapsed",
                                 "elapsed_seconds": 0.0,
                                 "configured_seconds": 0.0,
                             },
@@ -1339,6 +1351,18 @@ class InspectInterfaceScenario:
                             "[ROOM FILTER] Public chat composer did not become ready within the room-load budget; "
                             "video readiness was not used to decide chat availability"
                         )
+
+                if self._operator_stop_requested(context):
+                    result["room_inspection"] = (
+                        last_successful_room_result
+                        or {
+                            "status": "stopped_by_operator",
+                            "url": last_known_url,
+                            "chat_ui": None,
+                            "messages_sent": 0,
+                        }
+                    )
+                    break
 
                 continue_to_next_room = False
 
@@ -1367,16 +1391,12 @@ class InspectInterfaceScenario:
                     )
                     result["room_attempts"] = room_attempt_results
 
-                    if (
-                        message_send_result.get("attempted")
-                        or message_send_result.get("status") == "composer_not_empty"
-                        or message_send_result.get("status") == "draft_probe_already_completed"
-                    ):
-                        result["room_inspection"] = completed_result
+                    if message_send_result.get("attempted"):
                         context.logger.info(
-                            "[CHAT DRAFT] Input check completed; leaving the public room open for manual review"
+                            "[CHAT MESSAGE] Message attempt finished for this room; "
+                            "continuing public-room rotation (sent_confirmed=%s)",
+                            message_send_result.get("sent"),
                         )
-                        break
 
                     if browser_session_lost:
                         result["room_inspection"] = completed_result
