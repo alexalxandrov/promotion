@@ -887,7 +887,7 @@ class StripchatAdapter(PlatformAdapter):
         }
 
     def activate_public_video_control(self, context) -> dict:
-        """Click an explicit Play/Live control in a verified public video player."""
+        """Use a native WebDriver click on the verified public-player Play/Live target."""
         script = r"""
         const visible = (el) => {
           const r = el.getBoundingClientRect();
@@ -916,10 +916,10 @@ class StripchatAdapter(PlatformAdapter):
           el.getAttribute('aria-label') || '', el.getAttribute('title') || ''
         ].map(value => String(value).replace(/\s+/g, ' ').trim()).filter(Boolean)));
 
-        // Stripchat renders its central LIVE/play overlay as a div in this
-        // dedicated player-controls layer, not as a button or role=button.
-        // Only accept that exact layer inside a visible, video-owning player
-        // root. A text or ARIA label is useful when present, but not required.
+        // The exact Stripchat toggle layer is accepted only inside a visible
+        // player root that owns a video element. Return the DOM node to Python:
+        // Selenium's native click dispatches real pointer input events, whereas
+        // HTMLElement.click() creates a synthetic event that some players ignore.
         const liveOverlaySelector = '.player-controls-layers__layer--toggle';
         const overlayElements = new Set();
         let visibleLiveOverlayCount = 0;
@@ -935,15 +935,9 @@ class StripchatAdapter(PlatformAdapter):
           visibleLiveOverlayCount += 1;
           const label = labelsFor(el).find(value => accepted.test(value));
           if (!label) unlabeledLiveOverlayCount += 1;
-
-          // The exact Stripchat --toggle layer is the player action target.
-          // Some builds render only the play glyph in this element and expose
-          // no text/ARIA label. Its unique class, visibility, and containment
-          // in a video-owning player root are the positive identification.
           if (getComputedStyle(el).pointerEvents === 'none') continue;
-          el.click();
           return {
-            clicked: true,
+            candidate: el,
             label: label || 'Stripchat toggle overlay',
             control_kind: label ? 'live_overlay' : 'stripchat_toggle_overlay',
             player_root_count: roots.size,
@@ -951,17 +945,15 @@ class StripchatAdapter(PlatformAdapter):
           };
         }
 
-        // Retain support for semantically marked controls, but never click
-        // arbitrary divs/spans just because they contain the word "Live".
+        // Keep the semantic fallback, also returning the node for a native click.
         for (const root of roots) {
           const controls = Array.from(root.querySelectorAll('button, [role="button"]'));
           for (const el of controls) {
             if (!visible(el) || el.disabled || el.getAttribute('aria-disabled') === 'true') continue;
             const label = labelsFor(el).find(value => accepted.test(value));
             if (!label) continue;
-            el.click();
             return {
-              clicked: true,
+              candidate: el,
               label: label,
               control_kind: 'semantic_control',
               player_root_count: roots.size,
@@ -970,7 +962,7 @@ class StripchatAdapter(PlatformAdapter):
           }
         }
         return {
-          clicked: false,
+          candidate: null,
           reason: roots.size
             ? (unlabeledLiveOverlayCount ? 'live_overlay_without_explicit_label' : 'play_or_live_control_not_found')
             : 'player_container_not_found',
@@ -980,50 +972,87 @@ class StripchatAdapter(PlatformAdapter):
         """;
         try:
             raw = context.driver.execute_script(script) or {}
+            candidate = raw.get("candidate")
+            if candidate is None:
+                return {
+                    "clicked": False,
+                    "status": str(raw.get("reason") or "control_not_found"),
+                    "player_root_count": int(raw.get("player_root_count") or 0),
+                    "live_overlay_count": int(raw.get("live_overlay_count") or 0),
+                }
+            if not candidate.is_displayed():
+                return {
+                    "clicked": False,
+                    "status": "candidate_not_visible",
+                    "player_root_count": int(raw.get("player_root_count") or 0),
+                    "live_overlay_count": int(raw.get("live_overlay_count") or 0),
+                }
+            candidate.click()
+            return {
+                "clicked": True,
+                "label": str(raw.get("label") or "")[:80],
+                "control_kind": str(raw.get("control_kind") or "")[:40],
+                "player_root_count": int(raw.get("player_root_count") or 0),
+                "live_overlay_count": int(raw.get("live_overlay_count") or 0),
+                "status": "clicked",
+                "click_method": "webdriver_native",
+            }
         except InvalidSessionIdException:
             raise
         except WebDriverException as exc:
             return {
                 "clicked": False,
-                "status": "webdriver_error",
+                "status": "webdriver_click_error",
                 "error_type": type(exc).__name__,
+                "player_root_count": int((raw or {}).get("player_root_count") or 0)
+                    if "raw" in locals() else 0,
+                "live_overlay_count": int((raw or {}).get("live_overlay_count") or 0)
+                    if "raw" in locals() else 0,
             }
-        return {
-            "clicked": bool(raw.get("clicked")),
-            "label": str(raw.get("label") or "")[:80],
-            "control_kind": str(raw.get("control_kind") or "")[:40],
-            "player_root_count": int(raw.get("player_root_count") or 0),
-            "live_overlay_count": int(raw.get("live_overlay_count") or 0),
-            "status": "clicked" if raw.get("clicked") else str(raw.get("reason") or "control_not_found"),
-        }
 
     def inspect_video_player(self, context) -> dict:
-        """Check whether the public room exposes a visible video with a decoded frame."""
+        """Inspect visible/decoded video state without collecting media URLs or content."""
         script = r"""
-        const visible = (el) => {
-          const rect = el.getBoundingClientRect();
-          const style = getComputedStyle(el);
-          return rect.width > 0 && rect.height > 0 &&
+        const videos = Array.from(document.querySelectorAll('video'));
+        const details = videos.slice(0, 10).map((video) => {
+          const rect = video.getBoundingClientRect();
+          const style = getComputedStyle(video);
+          const visible = rect.width > 0 && rect.height > 0 &&
             style.display !== 'none' && style.visibility !== 'hidden' &&
             Number(style.opacity) !== 0;
-        };
-        const videos = Array.from(document.querySelectorAll('video'));
-        const visibleVideos = videos.filter(visible);
-        const details = visibleVideos.slice(0, 10).map((video) => ({
-          ready_state: Number(video.readyState || 0),
-          width: Number(video.videoWidth || 0),
-          height: Number(video.videoHeight || 0),
-          paused: Boolean(video.paused),
-          current_source_present: Boolean(video.currentSrc || video.src),
-          has_decoded_frame: Number(video.readyState || 0) >= 2 &&
-            Number(video.videoWidth || 0) > 0 &&
-            Number(video.videoHeight || 0) > 0
-        }));
+          const readyState = Number(video.readyState || 0);
+          const width = Number(video.videoWidth || 0);
+          const height = Number(video.videoHeight || 0);
+          const hasDecodedFrame = readyState >= 2 && width > 0 && height > 0;
+          return {
+            visible,
+            ready_state: readyState,
+            network_state: Number(video.networkState || 0),
+            width,
+            height,
+            paused: Boolean(video.paused),
+            current_time: Number.isFinite(video.currentTime)
+              ? Math.round(video.currentTime * 10) / 10 : 0,
+            current_source_present: Boolean(video.currentSrc || video.src),
+            muted: Boolean(video.muted),
+            autoplay: Boolean(video.autoplay),
+            css_display: String(style.display || ''),
+            css_visibility: String(style.visibility || ''),
+            css_opacity: String(style.opacity || ''),
+            rect_width: Math.round(rect.width),
+            rect_height: Math.round(rect.height),
+            parent_class: String(video.parentElement && video.parentElement.className || '').slice(0, 140),
+            error_code: video.error ? Number(video.error.code || 0) : 0,
+            has_decoded_frame: hasDecodedFrame,
+            playable: visible && hasDecodedFrame
+          };
+        });
         return {
           video_element_count: videos.length,
-          visible_video_count: visibleVideos.length,
-          ready_video_count: details.filter(item => item.has_decoded_frame).length,
-          playable_video_found: details.some(item => item.has_decoded_frame),
+          visible_video_count: details.filter(item => item.visible).length,
+          decoded_video_count: details.filter(item => item.has_decoded_frame).length,
+          ready_video_count: details.filter(item => item.playable).length,
+          playable_video_found: details.some(item => item.playable),
           videos: details
         };
         """;
@@ -1042,6 +1071,7 @@ class StripchatAdapter(PlatformAdapter):
             "available": True,
             "video_element_count": int(raw.get("video_element_count") or 0),
             "visible_video_count": int(raw.get("visible_video_count") or 0),
+            "decoded_video_count": int(raw.get("decoded_video_count") or 0),
             "ready_video_count": int(raw.get("ready_video_count") or 0),
             "playable_video_found": bool(raw.get("playable_video_found")),
             "videos": raw.get("videos", []),
