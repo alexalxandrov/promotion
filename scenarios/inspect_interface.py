@@ -993,14 +993,7 @@ class InspectInterfaceScenario:
                                     "message_contents_read": False,
                                     "messages_sent": 0,
                                 }
-                                if platform.name == "chaturbate":
-                                    message_send = {
-                                        "attempted": False,
-                                        "sent": False,
-                                        "status": "disabled_by_policy",
-                                    }
-                                else:
-                                    message_send = platform.send_public_chat_message(context)
+                                message_send = platform.send_public_chat_message(context)
                                 room_result["message_send"] = message_send
                                 room_result["messages_sent"] = (
                                     1 if message_send.get("sent") else 0
