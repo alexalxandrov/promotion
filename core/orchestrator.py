@@ -1,4 +1,4 @@
-"""Coordinate parallel platform inspections and shared safety pauses."""
+"""Coordinate parallel inspections with independent protective-gate stops."""
 from __future__ import annotations
 
 from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
@@ -136,8 +136,8 @@ class Orchestrator:
                     )
                     if failed is not None:
                         coordinator.abort(failed.exception())
-                    # The executor joins both workers; a peer blocked at an
-                    # auth checkpoint is released by coordinator.abort().
+                    # The executor joins both workers; an unexpected failure
+                    # is propagated to the peer at its next safety checkpoint.
                     primary_result = primary_future.result()
                     secondary_result = secondary_future.result()
 
