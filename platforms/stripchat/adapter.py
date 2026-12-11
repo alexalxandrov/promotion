@@ -1358,33 +1358,27 @@ class StripchatAdapter(PlatformAdapter):
           '[class*="send-button" i]', '[class*="chat-send" i]'
         ].join(',');
         const candidates = [];
-        for (const field of Array.from(document.querySelectorAll(fieldSelector))) {
-          if (!visible(field) || field.disabled ||
-              field.readOnly || field.getAttribute('aria-disabled') === 'true') continue;
-          let root = null;
-          let node = field.parentElement;
-          for (let depth = 0; node && depth < 9; depth += 1, node = node.parentElement) {
-            const identity = [
-              node.id || '',
-              typeof node.className === 'string' ? node.className : '',
-              node.getAttribute('data-testid') || '',
-              node.getAttribute('aria-label') || ''
-            ].join(' ').toLowerCase();
-            if (/private|whisper|direct.?message|inbox/.test(identity)) {
-              root = null;
-              break;
+        const privatePattern = /private|whisper|direct.?message|inbox/;
+        const chatPattern = /chat|conversation/;
+        const identityOf = (node) => [
+          node.id || '',
+          typeof node.className === 'string' ? node.className : '',
+          node.getAttribute('data-testid') || '',
+          node.getAttribute('aria-label') || ''
+        ].join(' ').toLowerCase();
+        const findSendControl = (scope) => {
+          if (!scope) return {send: null, count: 0};
+          const controls = Array.from(scope.querySelectorAll(sendSelector)).filter((el) => {
+            if (!visible(el)) return false;
+            // A broad chat container can also contain a private-chat widget.
+            // Never select a control nested under a private/whisper subtree.
+            let parent = el;
+            while (parent && parent !== scope) {
+              if (privatePattern.test(identityOf(parent))) return false;
+              parent = parent.parentElement;
             }
-            if (/chat|conversation/.test(identity)) {
-              root = node;
-              break;
-            }
-          }
-          if (!root) continue;
-          const form = field.closest('form');
-          const scope = form || root;
-          // Keep a disabled Send candidate too: some interfaces enable it only
-          // after text is entered. It is rechecked with Selenium before clicking.
-          const controls = Array.from(scope.querySelectorAll(sendSelector)).filter(visible);
+            return parent === scope;
+          });
           const send = controls.find((el) => {
             const identity = [
               el.innerText || '', el.getAttribute('aria-label') || '',
@@ -1393,21 +1387,70 @@ class StripchatAdapter(PlatformAdapter):
             ].join(' ').toLowerCase();
             return el.type === 'submit' || /send|отправить/.test(identity);
           }) || null;
+          return {send, count: controls.length};
+        };
+
+        for (const field of Array.from(document.querySelectorAll(fieldSelector))) {
+          if (!visible(field) || field.disabled ||
+              field.readOnly || field.getAttribute('aria-disabled') === 'true') continue;
+
+          // Start at the field's nearest chat/form wrapper. Some site layouts
+          // place Send beside (not inside) the form, so walk outward through
+          // chat ancestors until the matching public Send control is found.
+          let nearestChatRoot = null;
+          let selectedScope = null;
+          let send = null;
+          let sendControlCount = 0;
+          let node = field.parentElement;
+          for (let depth = 0; node && depth < 10; depth += 1, node = node.parentElement) {
+            const identity = identityOf(node);
+            if (privatePattern.test(identity)) {
+              nearestChatRoot = null;
+              selectedScope = null;
+              send = null;
+              break;
+            }
+            if (!chatPattern.test(identity)) continue;
+            if (!nearestChatRoot) nearestChatRoot = node;
+
+            const found = findSendControl(node);
+            if (found.send) {
+              selectedScope = node;
+              send = found.send;
+              sendControlCount = found.count;
+              break;
+            }
+            // Preserve the closest verified public chat ancestor for useful
+            // diagnostics if no Send control exists in any enclosing chat node.
+          }
+
+          if (!selectedScope) selectedScope = nearestChatRoot;
+          if (!selectedScope) continue;
+          if (!send) {
+            const found = findSendControl(selectedScope);
+            send = found.send;
+            sendControlCount = found.count;
+          }
+
           const identity = [
-            root.id || '',
-            typeof root.className === 'string' ? root.className : '',
-            root.getAttribute('data-testid') || ''
+            selectedScope.id || '',
+            typeof selectedScope.className === 'string' ? selectedScope.className : '',
+            selectedScope.getAttribute('data-testid') || ''
           ].join(' ').slice(0, 240);
           candidates.push({
             field,
             send_button: send,
+            public_chat: true,
             field_tag: field.tagName.toLowerCase(),
             field_class: String(field.className || '').slice(0, 180),
             root_identity: identity,
-            send_control_found: Boolean(send)
+            send_control_found: Boolean(send),
+            send_control_count: sendControlCount
           });
         }
-        return candidates[0] || {field: null, send_button: null, public_chat: false};
+        return candidates[0] || {
+          field: null, send_button: null, public_chat: false, send_control_count: 0
+        };
         """;
         try:
             return context.driver.execute_script(script) or {}
@@ -1547,6 +1590,8 @@ class StripchatAdapter(PlatformAdapter):
                     "status": "public_send_control_not_found",
                     "field_tag": selected.get("field_tag"),
                     "field_class": selected.get("field_class"),
+                    "chat_scope_identity": selected.get("root_identity"),
+                    "send_control_count": selected.get("send_control_count", 0),
                 }
             if (
                 not send_button.is_displayed()
