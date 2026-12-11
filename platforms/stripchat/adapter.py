@@ -1263,6 +1263,9 @@ class StripchatAdapter(PlatformAdapter):
                     "status": "composer_not_empty",
                 }
 
+            # Reserve the only draft-input probe before browser interaction.
+            # A partial WebDriver failure must not cause another room to be tried.
+            self._draft_probe_completed = True
             field.click()
             field.send_keys(message)
             entered_text = (
