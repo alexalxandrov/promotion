@@ -5,7 +5,6 @@ import unittest
 from unittest.mock import Mock, patch
 
 from core.dual_gate import (
-    CLOUDFLARE_MANUAL_WAIT_POLL_SECONDS,
     CLOUDFLARE_REFRESH_GRACE_SECONDS,
     DualGateCoordinator,
     PlatformGateDetected,
@@ -99,47 +98,7 @@ class DualGateCoordinatorTests(unittest.TestCase):
         self.assertEqual(platform.manual_gate_report.call_count, 4)
         self.assertLessEqual(clock.now, CLOUDFLARE_REFRESH_GRACE_SECONDS)
 
-    def test_persistent_cloudflare_waits_for_manual_clear_without_second_refresh(self):
-        logger = Mock()
-        coordinator = DualGateCoordinator(("stripchat", "chaturbate"), logger)
-        platform = Mock()
-        platform.name = "chaturbate"
-        # Initial detection + passive refresh grace + one manual-clear poll.
-        platform.manual_gate_report.side_effect = (
-            [{"detected": True, "reason": "cloudflare_challenge"}]
-            + [{"detected": True, "reason": "cloudflare_challenge"}] * 30
-            + [{"detected": False, "reason": "no_visible_gate"}]
-        )
-        driver = Mock()
-        driver.current_url = "https://chaturbate.com/example_room/?__cf_chl_rt_tk=x"
-        context = Mock(
-            platform_name="chaturbate",
-            driver=driver,
-            stop_event=None,
-        )
-
-        class FakeClock:
-            now = 0.0
-
-            def monotonic(self):
-                return self.now
-
-            def sleep(self, seconds):
-                self.now += seconds
-
-        clock = FakeClock()
-        with (
-            patch("core.dual_gate.time.sleep", side_effect=clock.sleep),
-            patch("core.dual_gate.time.monotonic", side_effect=clock.monotonic),
-        ):
-            result = coordinator.wait_if_needed(context, platform)
-
-        self.assertFalse(result)
-        driver.refresh.assert_called_once_with()
-        self.assertGreaterEqual(clock.now, CLOUDFLARE_REFRESH_GRACE_SECONDS)
-        self.assertEqual(platform.manual_gate_report.call_count, 32)
-
-    def test_manual_cloudflare_wait_exits_on_operator_stop_event(self):
+    def test_persistent_cloudflare_stops_only_affected_worker_after_one_refresh(self):
         logger = Mock()
         coordinator = DualGateCoordinator(("stripchat", "chaturbate"), logger)
         platform = Mock()
@@ -147,16 +106,11 @@ class DualGateCoordinatorTests(unittest.TestCase):
         platform.manual_gate_report.return_value = {
             "detected": True,
             "reason": "cloudflare_challenge",
+            "marker": "challenge page",
         }
         driver = Mock()
-        driver.current_url = "https://chaturbate.com/example_room/"
-        event = Mock()
-        event.is_set.return_value = False
-        context = Mock(
-            platform_name="chaturbate",
-            driver=driver,
-            stop_event=event,
-        )
+        driver.current_url = "https://chaturbate.com/example_room/?__cf_chl_rt_tk=x"
+        context = Mock(platform_name="chaturbate", driver=driver)
 
         class FakeClock:
             now = 0.0
@@ -166,20 +120,24 @@ class DualGateCoordinatorTests(unittest.TestCase):
 
             def sleep(self, seconds):
                 self.now += seconds
-                if self.now >= CLOUDFLARE_REFRESH_GRACE_SECONDS + CLOUDFLARE_MANUAL_WAIT_POLL_SECONDS:
-                    event.is_set.return_value = True
 
         clock = FakeClock()
         with (
             patch("core.dual_gate.time.sleep", side_effect=clock.sleep),
             patch("core.dual_gate.time.monotonic", side_effect=clock.monotonic),
         ):
-            result = coordinator.wait_if_needed(context, platform)
+            with self.assertRaises(PlatformGateDetected) as raised:
+                coordinator.wait_if_needed(context, platform)
 
-        self.assertFalse(result)
+        self.assertEqual(raised.exception.platform_name, "chaturbate")
+        self.assertEqual(raised.exception.reason, "cloudflare_challenge_persisted")
         driver.refresh.assert_called_once_with()
-        self.assertTrue(event.is_set())
-
+        self.assertGreaterEqual(clock.now, CLOUDFLARE_REFRESH_GRACE_SECONDS)
+        self.assertEqual(
+            platform.manual_gate_report.call_count,
+            31,
+            "expected initial detection plus passive checks during the grace period",
+        )
 
     def test_transient_site_error_gets_one_normal_refresh_and_is_rechecked(self):
         logger = Mock()
