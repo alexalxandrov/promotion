@@ -28,8 +28,12 @@ class DualBrowserManagerTests(unittest.TestCase):
             config.platforms["chaturbate"]["base_url"],
             "https://chaturbate.com/",
         )
-        chaturbate = build_registry().create_platform("chaturbate")
+        registry = build_registry()
+        chaturbate = registry.create_platform("chaturbate")
+        stripchat = registry.create_platform("stripchat")
         self.assertEqual(chaturbate.continue_button_text, CONTINUE_BUTTON_TEXT)
+        self.assertEqual(chaturbate.chat_message_text, "")
+        self.assertEqual(stripchat.chat_message_text, "")
 
     @patch("core.dual_browser.detect_primary_screen")
     @patch("core.dual_browser.BrowserManager")

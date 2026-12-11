@@ -5,7 +5,9 @@ import json
 import random
 import time
 
-from selenium.common.exceptions import InvalidSessionIdException, NoSuchWindowException, WebDriverException
+from selenium.common.exceptions import InvalidSessionIdException, NoSuchWindowException, TimeoutException, WebDriverException
+
+from core.dual_gate import PlatformGateDetected
 
 
 class InspectInterfaceScenario:
@@ -242,62 +244,90 @@ class InspectInterfaceScenario:
 
     @staticmethod
     def _wait_if_manual_gate(context, platform) -> bool:
-        """Pause at a local gate or delegate a coordinated pause to both workers."""
+        """Check for protective gates without pausing or interacting with them."""
         watchdog = getattr(context, "gate_watchdog", None)
-        coordinated = getattr(context, "coordinated_gate_watchdog", False) is True
-        if coordinated and callable(watchdog):
-            try:
-                # In dual mode the coordinator owns the prompt and resumes only
-                # after every site's own WebDriver independently clears its gate.
-                return bool(watchdog())
-            except Exception as exc:
-                context.logger.error(
-                    "[SAFETY] Coordinated account/access check failed; stopping both sites: %s",
-                    type(exc).__name__,
-                )
-                raise
-
-        def gate_is_present() -> bool:
-            if callable(watchdog):
-                return bool(watchdog())
-            if platform is None:
-                return False
-            return bool(platform.has_manual_gate(context))
+        if callable(watchdog):
+            return bool(watchdog())
+        if platform is None:
+            return False
 
         try:
-            detected = gate_is_present()
+            report_method = getattr(platform, "manual_gate_report", None)
+            if callable(report_method):
+                report = report_method(context) or {}
+                detected = bool(report.get("detected"))
+                reason = str(report.get("reason") or "protective_or_access_gate")
+            else:
+                detected = bool(platform.has_manual_gate(context))
+                reason = "protective_or_access_gate"
         except Exception as exc:
             context.logger.error(
-                "[SAFETY] Could not verify account/access state; stopping: %s",
+                "[SAFETY] Could not verify account/access state; stopping this platform: %s",
                 type(exc).__name__,
             )
             raise RuntimeError(
                 "Account/access state could not be verified; browser session will stop"
             ) from exc
-        if not detected:
+
+        if detected:
+            platform_name = str(
+                getattr(context, "platform_name", getattr(platform, "name", "unknown"))
+            )
+            context.logger.warning(
+                "[ACCESS GATE] %s presented a protective/access gate (%s); "
+                "this platform worker will stop without a manual prompt",
+                platform_name,
+                reason,
+            )
+            raise PlatformGateDetected(platform_name, reason)
+        return False
+
+    @staticmethod
+    def _reload_chaturbate_room_once(
+        context, platform, already_reloaded: bool, timeout: float
+    ) -> bool:
+        """Reload one public room once when its UI fails to become ready."""
+        if getattr(platform, "name", "") != "chaturbate" or already_reloaded:
             return False
 
-        print(
-            "\\n[AUTH PAUSE] A login, age, CAPTCHA, or access-verification gate "
-            "was detected. The browser window remains open. Resolve the issue manually."
+        # Never refresh through a login, CAPTCHA, age, or other access gate.
+        InspectInterfaceScenario._wait_if_manual_gate(context, platform)
+        context.logger.warning(
+            "[ROOM RELOAD] Chaturbate public-room UI was not ready; "
+            "refreshing the same room once before skipping it"
         )
-        while detected:
-            try:
-                input("[AUTH PAUSE] After resolving the issue, press Enter to recheck...")
-            except EOFError as exc:
-                raise RuntimeError(
-                    "No interactive terminal available to wait for manual account verification"
-                ) from exc
-            time.sleep(1.0)
-            try:
-                detected = gate_is_present()
-            except Exception as exc:
-                context.logger.error(
-                    "[SAFETY] Account/access recheck failed; stopping: %s",
-                    type(exc).__name__,
-                )
-                raise RuntimeError("Could not recheck account/access state") from exc
-        context.logger.info("[AUTH PAUSE] Account/access check cleared; resuming inspection")
+        try:
+            context.driver.refresh()
+        except TimeoutException:
+            context.logger.warning(
+                "[ROOM RELOAD] Refresh reached its page-load timeout; checking the current DOM"
+            )
+        except WebDriverException as exc:
+            context.logger.warning(
+                "[ROOM RELOAD] Could not refresh the current room: %s",
+                type(exc).__name__,
+            )
+            return False
+
+        InspectInterfaceScenario._wait_for_document(
+            context,
+            "Chaturbate public room after one reload",
+            timeout=min(8.0, max(2.0, float(timeout))),
+        )
+        try:
+            current_url = context.driver.current_url
+        except WebDriverException:
+            return False
+        if platform.classify_public_route(current_url) != "public_room":
+            context.logger.warning(
+                "[ROOM RELOAD] Refresh did not remain on the selected public room; "
+                "the room will be skipped"
+            )
+            return False
+
+        context.logger.info(
+            "[ROOM RELOAD] Refreshed the same Chaturbate room; room inspection continues"
+        )
         return True
 
     def execute(self, context, platform) -> dict:
@@ -576,9 +606,10 @@ class InspectInterfaceScenario:
             )
             room_inspected = False
             last_known_url = str(result.get("room_navigation_url") or last_known_url)
+            room_reload_attempted = False
 
-            # Each untried mirror receives a complete room-load budget. Retry is
-            # finite because the adapter records every attempted mirror host.
+            # Each room has a fresh load budget; Chaturbate may receive one
+            # same-room reload before the candidate is skipped.
             while not room_inspected and "room_inspection" not in result and not browser_session_lost:
                 room_deadline = time.monotonic() + room_load_timeout
                 last_status_log = 0.0
@@ -885,6 +916,37 @@ class InspectInterfaceScenario:
 
                     time.sleep(room_poll_interval)
 
+                if (
+                    platform.name == "chaturbate"
+                    and not room_inspected
+                    and not skip_current_room
+                    and not browser_session_lost
+                    and "room_inspection" not in result
+                ):
+                    # A room can expose video without mounting its chat root,
+                    # or vice versa. Treat that timeout as a candidate-level
+                    # failure so the main room loop can retry/skip it.
+                    try:
+                        timeout_chat = platform.inspect_chat_interface(context)
+                        timeout_video = platform.inspect_video_player(context)
+                    except WebDriverException as exc:
+                        timeout_chat = {"chat_root_found": False}
+                        timeout_video = {"playable_video_found": False}
+                        context.logger.warning(
+                            "[ROOM LOAD] Final Chaturbate UI check failed: %s",
+                            type(exc).__name__,
+                        )
+                    if (
+                        not timeout_chat.get("chat_root_found")
+                        or not timeout_video.get("playable_video_found")
+                    ):
+                        skip_current_room = True
+                        skip_reason = "room_ui_not_ready_after_timeout"
+                        context.logger.warning(
+                            "[ROOM FILTER] Chaturbate room UI did not become ready "
+                            "within the load budget; routing through the reload/skip path"
+                        )
+
                 continue_to_next_room = False
 
                 if room_inspected:
@@ -923,6 +985,25 @@ class InspectInterfaceScenario:
                     continue_to_next_room = True
 
                 elif skip_current_room:
+                    retryable_room_state = skip_reason in {
+                        "video_missing_no_play_live_control",
+                        "video_not_decoded_after_play_live",
+                        "room_ui_not_ready_after_timeout",
+                    }
+                    if (
+                        retryable_room_state
+                        and not room_reload_attempted
+                        and self._reload_chaturbate_room_once(
+                            context, platform, room_reload_attempted, room_load_timeout
+                        )
+                    ):
+                        room_reload_attempted = True
+                        room_started = time.monotonic()
+                        context.logger.info(
+                            "[ROOM RELOAD] Continuing the same room after its one allowed reload"
+                        )
+                        continue
+
                     skipped_href = str(selected.get("href") or "")
                     if skipped_href:
                         attempted_candidates.add(skipped_href)
@@ -1097,6 +1178,7 @@ class InspectInterfaceScenario:
                         break
 
                     attempted_room_count += 1
+                    room_reload_attempted = False
                     room_started = time.monotonic()
                     result["room_navigation_url"] = selected["href"]
                     result["random_room_candidates"] = len(candidate_pool)

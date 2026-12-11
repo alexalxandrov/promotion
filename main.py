@@ -22,9 +22,11 @@ from scenarios.inspect_interface import InspectInterfaceScenario
 # Protective/access gates always remain manual.
 CONTINUE_BUTTON_TEXT = "I'm Over 18"
 
-# One optional message for each eligible public room (one attempt per room per run).
-# Set to an empty string to disable sending.
+# Legacy chat text retained unchanged; automated room posting stays disabled.
 CHAT_MESSAGE_TEXT = "hiiii)"
+# Automated posting to randomly selected public rooms is disabled. The text
+# constant is retained, but it is not passed to either platform adapter.
+CHAT_MESSAGE_AUTOMATION_ENABLED = False
 
 
 def build_registry() -> Registry:
@@ -33,14 +35,14 @@ def build_registry() -> Registry:
         "stripchat",
         lambda: StripchatAdapter(
             continue_button_text=CONTINUE_BUTTON_TEXT,
-            chat_message_text=CHAT_MESSAGE_TEXT,
+            chat_message_text=(CHAT_MESSAGE_TEXT if CHAT_MESSAGE_AUTOMATION_ENABLED else ""),
         ),
     )
     registry.register_platform(
         "chaturbate",
         lambda: ChaturbateAdapter(
             continue_button_text=CONTINUE_BUTTON_TEXT,
-            chat_message_text=CHAT_MESSAGE_TEXT,
+            chat_message_text=(CHAT_MESSAGE_TEXT if CHAT_MESSAGE_AUTOMATION_ENABLED else ""),
         ),
     )
     registry.register_scenario("inspect", InspectInterfaceScenario)

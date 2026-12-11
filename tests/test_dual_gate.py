@@ -1,70 +1,56 @@
-"""Tests for coordinated manual-auth pauses across parallel site workers."""
+"""Tests for non-interactive, per-platform protective-gate handling."""
 from __future__ import annotations
 
-import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from core.dual_gate import DualGateCoordinator
+from core.dual_gate import DualGateCoordinator, PlatformGateDetected
 
 
 class DualGateCoordinatorTests(unittest.TestCase):
-    def test_gate_in_one_site_waits_for_both_sites_to_clear(self):
+    def test_gate_stops_only_affected_platform_without_terminal_input(self):
         logger = Mock()
         coordinator = DualGateCoordinator(("stripchat", "chaturbate"), logger)
-        primary = Mock()
-        secondary = Mock()
-        primary.name = "stripchat"
-        secondary.name = "chaturbate"
-        primary.has_manual_gate.side_effect = [True, True, False]
-        secondary_checked = threading.Event()
-        def secondary_gate_check(_context):
-            secondary_checked.set()
-            return False
-        secondary.has_manual_gate.side_effect = secondary_gate_check
-        primary_context = Mock(platform_name="stripchat")
-        secondary_context = Mock(platform_name="chaturbate")
-        entered = threading.Event()
-        completed = []
 
-        def primary_worker():
-            def confirm(*_):
-                entered.set()
-                self.assertTrue(secondary_checked.wait(timeout=2))
-            with patch("builtins.input", side_effect=confirm):
-                completed.append(
-                    coordinator.wait_if_needed(primary_context, primary)
-                )
+        blocked_platform = Mock()
+        blocked_platform.name = "chaturbate"
+        blocked_platform.manual_gate_report.return_value = {
+            "detected": True,
+            "reason": "cloudflare_challenge",
+        }
+        peer_platform = Mock()
+        peer_platform.name = "stripchat"
+        peer_platform.manual_gate_report.return_value = {"detected": False}
 
-        def secondary_worker():
-            # The secondary worker reaches its checkpoint while Stripchat is gated.
-            completed.append(
-                coordinator.wait_if_needed(secondary_context, secondary)
-            )
+        blocked_context = Mock(platform_name="chaturbate")
+        peer_context = Mock(platform_name="stripchat")
 
-        first = threading.Thread(target=primary_worker)
-        second = threading.Thread(target=secondary_worker)
-        first.start()
-        self.assertTrue(entered.wait(timeout=2))
-        second.start()
-        first.join(timeout=3)
-        second.join(timeout=3)
+        with patch("builtins.input", side_effect=AssertionError("input must not be called")) as prompt:
+            with self.assertRaises(PlatformGateDetected) as raised:
+                coordinator.wait_if_needed(blocked_context, blocked_platform)
 
-        self.assertFalse(first.is_alive())
-        self.assertFalse(second.is_alive())
-        self.assertEqual(len(completed), 2)
-        self.assertTrue(all(completed))
-        self.assertEqual(primary.has_manual_gate.call_count, 3)
-        self.assertGreaterEqual(secondary.has_manual_gate.call_count, 1)
+            self.assertEqual(raised.exception.platform_name, "chaturbate")
+            self.assertEqual(raised.exception.reason, "cloudflare_challenge")
+            self.assertFalse(coordinator.wait_if_needed(peer_context, peer_platform))
 
-    def test_verification_error_aborts_both_workers(self):
+        prompt.assert_not_called()
+        peer_platform.manual_gate_report.assert_called_once_with(peer_context)
+
+    def test_verification_error_aborts_peer_at_its_next_checkpoint(self):
         coordinator = DualGateCoordinator(("stripchat", "chaturbate"), Mock())
-        platform = Mock()
-        platform.name = "stripchat"
-        platform.has_manual_gate.side_effect = RuntimeError("webdriver lost")
-        context = Mock(platform_name="stripchat")
+        blocked_platform = Mock()
+        blocked_platform.name = "chaturbate"
+        blocked_platform.manual_gate_report.side_effect = RuntimeError("webdriver lost")
+        blocked_context = Mock(platform_name="chaturbate")
+
         with self.assertRaisesRegex(RuntimeError, "Could not verify"):
-            coordinator.wait_if_needed(context, platform)
+            coordinator.wait_if_needed(blocked_context, blocked_platform)
+
+        peer_platform = Mock()
+        peer_platform.name = "stripchat"
+        peer_context = Mock(platform_name="stripchat")
+        with self.assertRaisesRegex(RuntimeError, "peer failed"):
+            coordinator.wait_if_needed(peer_context, peer_platform)
 
 
 if __name__ == "__main__":
