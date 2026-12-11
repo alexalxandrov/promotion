@@ -54,7 +54,7 @@ class DualGateCoordinatorTests(unittest.TestCase):
         self.assertFalse(second.is_alive())
         self.assertEqual(len(completed), 2)
         self.assertTrue(all(completed))
-        self.assertEqual(primary.has_manual_gate.call_count, 2)
+        self.assertEqual(primary.has_manual_gate.call_count, 3)
         self.assertGreaterEqual(secondary.has_manual_gate.call_count, 1)
 
     def test_verification_error_aborts_both_workers(self):

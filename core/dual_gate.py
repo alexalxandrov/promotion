@@ -34,7 +34,7 @@ class DualGateCoordinator:
         if site not in self.platform_names:
             raise RuntimeError(f"Unregistered platform worker: {site}")
 
-        resumed = False
+        was_paused = False
         while True:
             with self._condition:
                 if self._failure is not None:
@@ -70,7 +70,9 @@ class DualGateCoordinator:
                     self._ready.add(site)
 
                 if not self._paused:
-                    return resumed
+                    return was_paused
+
+                was_paused = True
 
                 if self._ready == self.platform_names:
                     self._paused = False
@@ -92,7 +94,7 @@ class DualGateCoordinator:
                     try:
                         if platform.has_manual_gate(context):
                             print(
-                                f"\\n[AUTH PAUSE] {site} needs manual login/verification. "
+                                f"\n[AUTH PAUSE] {site} needs manual login/verification. "
                                 "Both browser windows are paused and remain open."
                             )
                             input(
