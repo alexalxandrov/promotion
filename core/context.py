@@ -13,3 +13,4 @@ class ExecutionContext:
     logger: Any
     diagnostics: Any = None
     gate_watchdog: Any = None
+    stop_event: Any = None

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
+from threading import Event
 
 from collectors.diagnostics import DiagnosticsCollector
 from core.context import ExecutionContext
@@ -58,6 +59,7 @@ class Orchestrator:
 
     def run(self) -> dict:
         runtime = self.config.runtime
+        stop_event = Event()
         validate_scenario(runtime.scenario)
         scenario = self.registry.create_scenario(runtime.scenario)
         primary_driver = self.browser_manager.start()
@@ -65,7 +67,7 @@ class Orchestrator:
         primary_platform = self.registry.create_platform(runtime.platform)
         primary_context = ExecutionContext(
             config=self.config, driver=primary_driver, logger=self.logger,
-            diagnostics=diagnostics,
+            diagnostics=diagnostics, stop_event=stop_event,
         )
         primary_context.platform_name = runtime.platform
 
@@ -80,7 +82,7 @@ class Orchestrator:
             secondary_platform = self.registry.create_platform(runtime.secondary_platform)
             secondary_context = ExecutionContext(
                 config=self.config, driver=secondary_driver, logger=self.logger,
-                diagnostics=diagnostics,
+                diagnostics=diagnostics, stop_event=stop_event,
             )
             secondary_context.platform_name = runtime.secondary_platform
 
@@ -139,24 +141,33 @@ class Orchestrator:
                 with ThreadPoolExecutor(
                     max_workers=2, thread_name_prefix="platform-inspection"
                 ) as executor:
-                    primary_future = executor.submit(
-                        execute_worker, primary_context, primary_platform
-                    )
-                    secondary_future = executor.submit(
-                        execute_worker, secondary_context, secondary_platform
-                    )
-                    futures = (primary_future, secondary_future)
-                    done, _ = wait(futures, return_when=FIRST_EXCEPTION)
-                    failed = next(
-                        (future for future in done if future.exception() is not None),
-                        None,
-                    )
-                    if failed is not None:
-                        coordinator.abort(failed.exception())
-                    # The executor joins both workers; an unexpected failure
-                    # is propagated to the peer at its next safety checkpoint.
-                    primary_result = primary_future.result()
-                    secondary_result = secondary_future.result()
+                    try:
+                        primary_future = executor.submit(
+                            execute_worker, primary_context, primary_platform
+                        )
+                        secondary_future = executor.submit(
+                            execute_worker, secondary_context, secondary_platform
+                        )
+                        futures = (primary_future, secondary_future)
+                        done, _ = wait(futures, return_when=FIRST_EXCEPTION)
+                        failed = next(
+                            (future for future in done if future.exception() is not None),
+                            None,
+                        )
+                        if failed is not None:
+                            coordinator.abort(failed.exception())
+                        # The executor joins both workers; an unexpected failure
+                        # is propagated to the peer at its next safety checkpoint.
+                        primary_result = primary_future.result()
+                        secondary_result = secondary_future.result()
+                    except KeyboardInterrupt:
+                        # This handler must cover wait() as well as future.result():
+                        # in a continuous run both workers normally stay active.
+                        stop_event.set()
+                        self.logger.info(
+                            "[STOP] Ctrl+C received; asking both platform workers to stop cleanly"
+                        )
+                        raise
 
                 results = {
                     "platform": runtime.platform,
@@ -178,6 +189,7 @@ class Orchestrator:
             diagnostics.finish(primary_context, error=exc)
             raise
         finally:
+            stop_event.set()
             if completed and runtime.manual_review_pause:
                 self._wait_for_manual_review(self.logger)
             self.browser_manager.close()

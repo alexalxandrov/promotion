@@ -1,6 +1,7 @@
 """Stripchat public-page and chat-UI inspection adapter."""
 from __future__ import annotations
 
+import time
 from urllib.parse import unquote, urlparse
 
 from selenium.common.exceptions import InvalidSessionIdException, StaleElementReferenceException, TimeoutException, WebDriverException
@@ -23,6 +24,7 @@ class StripchatAdapter(PlatformAdapter):
         page_keywords: tuple[str, ...] | list[str] | None = None,
         continue_button_text: str = "",
         chat_message_text: str = "",
+        max_public_messages_per_run: int = 2,
     ) -> None:
         self.base_url = ""
         self.primary_base_url = ""
@@ -43,7 +45,10 @@ class StripchatAdapter(PlatformAdapter):
         # Bound public-composer attempts independently for each room.
         self._chat_message_attempts_by_room: dict[str, int] = {}
         self._max_chat_message_attempts_per_room = 2
-        # Hard cap: at most one public chat message attempt during this run.
+        # Sending is bounded independently in each platform browser worker.
+        self._max_public_messages_per_run = max(0, int(max_public_messages_per_run))
+        self._send_attempt_count = 0
+        self._messages_sent_count = 0
         self._send_attempt_used = False
         self._draft_probe_completed = False
         self._last_page_keyword_match: tuple[str, str] | None = None
@@ -1318,13 +1323,317 @@ class StripchatAdapter(PlatformAdapter):
                 "message_length": len(message),
             }
 
-    def send_public_chat_message(self, context) -> dict:
-        """Sending remains manual; automation only places a verified draft."""
-        return {
-            "attempted": False,
-            "sent": False,
-            "status": "manual_send_only",
+    @staticmethod
+    def _public_chat_field_text(field) -> str:
+        """Read only the composer value, never the contents of the public message list."""
+        for attribute in ("value", "textContent", "innerText"):
+            try:
+                value = field.get_attribute(attribute)
+            except Exception:
+                value = ""
+            if value:
+                return str(value).strip()
+        try:
+            return str(field.text or "").strip()
+        except Exception:
+            return ""
+
+    def _find_public_chat_composer(self, context) -> dict:
+        """Return a visible editable field and its Send control from a public chat only."""
+        script = r"""
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 &&
+            s.display !== 'none' && s.visibility !== 'hidden' &&
+            Number(s.opacity) !== 0;
+        };
+        const fieldSelector =
+          'textarea, input:not([type="hidden"]):not([type="password"]):not([type="submit"]):not([type="button"]), ' +
+          '[contenteditable="true"], [role="textbox"]';
+        const sendSelector = [
+          'button[type="submit"]', '[role="button"][type="submit"]',
+          'button[aria-label*="send" i]', 'button[title*="send" i]',
+          'button[data-testid*="send" i]', '[class*="SendButton"]',
+          '[class*="send-button" i]', '[class*="chat-send" i]'
+        ].join(',');
+        const candidates = [];
+        for (const field of Array.from(document.querySelectorAll(fieldSelector))) {
+          if (!visible(field) || field.disabled ||
+              field.readOnly || field.getAttribute('aria-disabled') === 'true') continue;
+          let root = null;
+          let node = field.parentElement;
+          for (let depth = 0; node && depth < 9; depth += 1, node = node.parentElement) {
+            const identity = [
+              node.id || '',
+              typeof node.className === 'string' ? node.className : '',
+              node.getAttribute('data-testid') || '',
+              node.getAttribute('aria-label') || ''
+            ].join(' ').toLowerCase();
+            if (/private|whisper|direct.?message|inbox/.test(identity)) {
+              root = null;
+              break;
+            }
+            if (/chat|conversation/.test(identity)) {
+              root = node;
+              break;
+            }
+          }
+          if (!root) continue;
+          const form = field.closest('form');
+          const scope = form || root;
+          // Keep a disabled Send candidate too: some interfaces enable it only
+          // after text is entered. It is rechecked with Selenium before clicking.
+          const controls = Array.from(scope.querySelectorAll(sendSelector)).filter(visible);
+          const send = controls.find((el) => {
+            const identity = [
+              el.innerText || '', el.getAttribute('aria-label') || '',
+              el.getAttribute('title') || '', el.className || '',
+              el.getAttribute('data-testid') || ''
+            ].join(' ').toLowerCase();
+            return el.type === 'submit' || /send|отправить/.test(identity);
+          }) || null;
+          const identity = [
+            root.id || '',
+            typeof root.className === 'string' ? root.className : '',
+            root.getAttribute('data-testid') || ''
+          ].join(' ').slice(0, 240);
+          candidates.push({
+            field,
+            send_button: send,
+            field_tag: field.tagName.toLowerCase(),
+            field_class: String(field.className || '').slice(0, 180),
+            root_identity: identity,
+            send_control_found: Boolean(send)
+          });
         }
+        return candidates[0] || {field: null, send_button: null, public_chat: false};
+        """;
+        try:
+            return context.driver.execute_script(script) or {}
+        except InvalidSessionIdException:
+            raise
+        except WebDriverException as exc:
+            context.logger.warning(
+                "[CHAT] Could not locate a public composer: %s",
+                type(exc).__name__,
+            )
+            return {}
+
+    def send_public_chat_message(self, context) -> dict:
+        """Send one configured message in a verified public chat, with delivery confirmation."""
+        message = self.chat_message_text
+        if not message:
+            return {"attempted": False, "sent": False, "status": "message_not_configured"}
+        if len(message) > 500:
+            return {"attempted": False, "sent": False, "status": "message_too_long"}
+        if self._send_attempt_count >= self._max_public_messages_per_run:
+            return {
+                "attempted": False,
+                "sent": False,
+                "status": "send_limit_reached",
+                "limit": self._max_public_messages_per_run,
+            }
+
+        try:
+            current_url = str(context.driver.current_url or "")
+            if self.classify_public_route(current_url) != "public_room":
+                return {"attempted": False, "sent": False, "status": "not_a_public_room"}
+
+            gate = self.manual_gate_report(context)
+            if gate.get("detected"):
+                return {"attempted": False, "sent": False, "status": "protective_gate"}
+
+            restriction_method = getattr(self, "room_chat_restriction_report", None)
+            if callable(restriction_method):
+                restriction = restriction_method(context) or {}
+                if restriction.get("detected"):
+                    return {
+                        "attempted": False,
+                        "sent": False,
+                        "status": str(restriction.get("reason") or "chat_restricted"),
+                    }
+
+            chat = self.inspect_chat_interface(context)
+            if not chat.get("chat_root_found"):
+                return {"attempted": False, "sent": False, "status": "public_chat_not_found"}
+            if not chat.get("composer_enabled"):
+                return {"attempted": False, "sent": False, "status": "composer_disabled"}
+
+            before_count = int(chat.get("message_node_count") or 0)
+            field = None
+            send_button = None
+            selected = {}
+            input_error = None
+
+            # A React/Vue render can replace the composer between inspection and
+            # interaction. Re-resolve it once after a normal WebDriver failure.
+            for input_attempt in range(2):
+                selected = self._find_public_chat_composer(context)
+                field = selected.get("field")
+                send_button = selected.get("send_button")
+                if field is None or not selected.get("public_chat", True):
+                    return {
+                        "attempted": False,
+                        "sent": False,
+                        "status": "public_composer_element_not_found",
+                    }
+                try:
+                    if not field.is_displayed() or not field.is_enabled():
+                        return {
+                            "attempted": False,
+                            "sent": False,
+                            "status": "composer_not_interactable",
+                        }
+                    if self._public_chat_field_text(field):
+                        return {
+                            "attempted": False,
+                            "sent": False,
+                            "status": "composer_not_empty",
+                        }
+                    try:
+                        context.driver.execute_script(
+                            "arguments[0].scrollIntoView({block:'center', inline:'nearest'});",
+                            field,
+                        )
+                    except WebDriverException:
+                        pass
+                    field.click()
+                    field.send_keys(message)
+                    if self._public_chat_field_text(field) == message:
+                        input_error = None
+                        break
+                    input_error = "composer_input_unverified"
+                except WebDriverException as exc:
+                    input_error = type(exc).__name__
+                    if self._public_chat_field_text(field) == message:
+                        input_error = None
+                        break
+                    if input_attempt == 1:
+                        break
+
+            if input_error or self._public_chat_field_text(field) != message:
+                context.logger.warning(
+                    "[CHAT] Public composer input did not verify after re-resolving the field: %s",
+                    input_error or "text_mismatch",
+                )
+                return {
+                    "attempted": False,
+                    "sent": False,
+                    "status": "composer_input_unverified",
+                    "error_type": input_error,
+                    "field_tag": selected.get("field_tag"),
+                    "field_class": selected.get("field_class"),
+                    "message_length": len(message),
+                }
+
+            # Typing can cause the site to enable Send or replace the composer
+            # subtree. Re-resolve both elements after the input event and retain
+            # the refreshed pair only when it still contains this exact text.
+            refreshed = self._find_public_chat_composer(context)
+            refreshed_field = refreshed.get("field")
+            if (
+                refreshed_field is not None
+                and self._public_chat_field_text(refreshed_field) == message
+            ):
+                field = refreshed_field
+                send_button = refreshed.get("send_button")
+                selected = refreshed
+
+            if send_button is None:
+                return {
+                    "attempted": False,
+                    "sent": False,
+                    "status": "public_send_control_not_found",
+                    "field_tag": selected.get("field_tag"),
+                    "field_class": selected.get("field_class"),
+                }
+            if (
+                not send_button.is_displayed()
+                or not send_button.is_enabled()
+                or send_button.get_attribute("aria-disabled") == "true"
+            ):
+                return {
+                    "attempted": False,
+                    "sent": False,
+                    "status": "public_send_control_disabled",
+                }
+
+            # Consume a slot before clicking. A stale response after a successful
+            # click must never trigger a duplicate retry in another room.
+            self._send_attempt_count += 1
+            self._send_attempt_used = True
+            try:
+                send_button.click()
+            except WebDriverException as exc:
+                context.logger.warning(
+                    "[CHAT] Send control interaction failed: %s",
+                    type(exc).__name__,
+                )
+                return {
+                    "attempted": True,
+                    "sent": False,
+                    "status": "send_click_error",
+                    "error_type": type(exc).__name__,
+                    "message_length": len(message),
+                }
+
+            deadline = time.monotonic() + 3.0
+            last_count = before_count
+            while time.monotonic() < deadline:
+                composer_text = self._public_chat_field_text(field)
+                try:
+                    after_chat = self.inspect_chat_interface(context)
+                    last_count = int(after_chat.get("message_node_count") or 0)
+                except WebDriverException:
+                    pass
+                if not composer_text and last_count > before_count:
+                    self._messages_sent_count += 1
+                    context.logger.info(
+                        "[CHAT MESSAGE] Public message delivery confirmed: count=%d/%d",
+                        self._messages_sent_count,
+                        self._max_public_messages_per_run,
+                    )
+                    return {
+                        "attempted": True,
+                        "sent": True,
+                        "status": "sent_confirmed",
+                        "message_length": len(message),
+                        "messages_sent_this_run": self._messages_sent_count,
+                        "limit": self._max_public_messages_per_run,
+                        "confirmation": "composer_cleared_and_message_node_added",
+                    }
+                time.sleep(0.2)
+
+            context.logger.warning(
+                "[CHAT MESSAGE] Send was clicked but delivery could not be confirmed; "
+                "no duplicate retry will be attempted"
+            )
+            return {
+                "attempted": True,
+                "sent": False,
+                "status": "send_not_confirmed",
+                "message_length": len(message),
+                "messages_sent_this_run": self._messages_sent_count,
+                "limit": self._max_public_messages_per_run,
+                "composer_cleared": not bool(self._public_chat_field_text(field)),
+                "message_nodes_before": before_count,
+                "message_nodes_after": last_count,
+            }
+        except InvalidSessionIdException:
+            raise
+        except WebDriverException as exc:
+            context.logger.warning(
+                "[CHAT MESSAGE] Public chat send failed: %s",
+                type(exc).__name__,
+            )
+            return {
+                "attempted": False,
+                "sent": False,
+                "status": "webdriver_error",
+                "error_type": type(exc).__name__,
+                "message_length": len(message),
+            }
 
     def inspect_chat_interface(self, context) -> dict:
         """Inspect public chat DOM structure only; never read message contents."""

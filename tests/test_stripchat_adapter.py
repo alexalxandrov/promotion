@@ -214,16 +214,54 @@ class PublicChatDraftTests(unittest.TestCase):
         context.driver.execute_script.assert_not_called()
         self.assertEqual(field.sent, [])
 
-    def test_send_method_remains_manual_only(self):
+    def test_public_send_is_confirmed_and_run_limit_is_enforced(self):
         field = self.FakeField()
         adapter, context = self._context(field)
+        adapter._max_public_messages_per_run = 1
+        adapter._find_public_chat_composer = Mock(return_value={
+            "field": field,
+            "send_button": None,
+            "public_chat": True,
+            "field_tag": "div",
+            "field_class": "chat-input-field",
+        })
+
+        class SendButton:
+            def __init__(self):
+                self.clicked = 0
+
+            def is_displayed(self):
+                return True
+
+            def is_enabled(self):
+                return True
+
+            def click(self):
+                self.clicked += 1
+                field.value = ""
+
+            def get_attribute(self, name):
+                return ""
+
+        button = SendButton()
+        adapter._find_public_chat_composer.return_value["send_button"] = button
+        adapter.inspect_chat_interface = Mock(side_effect=[
+            {"chat_root_found": True, "composer_enabled": True, "message_node_count": 2},
+            {"chat_root_found": True, "composer_enabled": True, "message_node_count": 3},
+        ])
 
         result = adapter.send_public_chat_message(context)
 
-        self.assertEqual(result["status"], "manual_send_only")
-        self.assertFalse(result["attempted"])
-        self.assertFalse(result["sent"])
-        self.assertEqual(field.sent, [])
+        self.assertTrue(result["attempted"])
+        self.assertTrue(result["sent"])
+        self.assertEqual(result["status"], "sent_confirmed")
+        self.assertEqual(result["confirmation"], "composer_cleared_and_message_node_added")
+        self.assertEqual(field.sent, ["hiiii)"])
+        self.assertEqual(button.clicked, 1)
+
+        limited = adapter.send_public_chat_message(context)
+        self.assertEqual(limited["status"], "send_limit_reached")
+        self.assertEqual(button.clicked, 1)
 
 
 class PublicRoomAccessAndVideoControlTests(unittest.TestCase):
