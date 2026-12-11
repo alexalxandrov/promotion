@@ -798,137 +798,135 @@ class InspectInterfaceScenario:
                 elif "room_inspection" in result or browser_session_lost:
                     break
 
-                if not continue_to_next_room:
-                    break
-
-                attempt_limit = int(getattr(inspection, "max_room_attempts", 12))
-                if attempted_room_count >= attempt_limit:
-                    if last_successful_room_result is not None:
-                        result["room_inspection"] = last_successful_room_result
-                    else:
-                        result["room_inspection"] = {
-                            "status": "room_attempt_limit_reached",
-                            "url": last_known_url,
-                            "skipped_rooms": skipped_room_count,
+                if continue_to_next_room:
+                    if attempted_room_count >= attempt_limit:
+                        if last_successful_room_result is not None:
+                            result["room_inspection"] = last_successful_room_result
+                        else:
+                            result["room_inspection"] = {
+                                "status": "room_attempt_limit_reached",
+                                "url": last_known_url,
+                                "skipped_rooms": skipped_room_count,
+                                "attempted_rooms": attempted_room_count,
+                                "chat_ui": None,
+                                "messages_sent": 0,
+                            }
+                        result["room_batch"] = {
+                            "status": "attempt_limit_reached",
                             "attempted_rooms": attempted_room_count,
-                            "chat_ui": None,
-                            "messages_sent": 0,
-                        }
-                    result["room_batch"] = {
-                        "status": "attempt_limit_reached",
-                        "attempted_rooms": attempted_room_count,
-                        "completed_rooms": completed_room_count,
-                        "skipped_rooms": skipped_room_count,
-                        "max_room_attempts": attempt_limit,
-                    }
-                    break
-
-                try:
-                    platform.open_public_landing(context)
-                    self._wait_for_document(
-                        context, "configured public listing after room inspection",
-                        timeout=min(landing_timeout, 8),
-                    )
-                    listing_url = context.driver.current_url
-                except (InvalidSessionIdException, NoSuchWindowException):
-                    browser_session_lost = True
-                    break
-                except (WebDriverException, RuntimeError, PermissionError) as exc:
-                    if last_successful_room_result is not None:
-                        result["room_inspection"] = last_successful_room_result
-                    else:
-                        result["room_inspection"] = {
-                            "status": "could_not_return_to_public_listing",
-                            "url": last_known_url,
+                            "completed_rooms": completed_room_count,
                             "skipped_rooms": skipped_room_count,
-                            "attempted_rooms": attempted_room_count,
-                            "chat_ui": None,
-                            "messages_sent": 0,
+                            "max_room_attempts": attempt_limit,
                         }
-                    context.logger.warning(
-                        "[NAVIGATION] Could not reopen the configured public listing: %s",
-                        type(exc).__name__,
-                    )
-                    break
+                        break
 
-                if not platform.is_allowed_public_landing_url(listing_url):
-                    if last_successful_room_result is not None:
-                        result["room_inspection"] = last_successful_room_result
-                    else:
-                        result["room_inspection"] = {
-                            "status": "could_not_return_to_public_listing",
-                            "url": listing_url,
-                            "skipped_rooms": skipped_room_count,
-                            "attempted_rooms": attempted_room_count,
-                            "chat_ui": None,
-                            "messages_sent": 0,
-                        }
-                    context.logger.warning(
-                        "[NAVIGATION] Configured listing navigation did not return to the public root: %s",
-                        listing_url,
-                    )
-                    break
-
-                remaining = self._eligible_unattempted_candidates(
-                    candidate_pool, attempted_candidates
-                )
-                opened_next = False
-                while remaining:
-                    selected = random.choice(remaining)
                     try:
-                        open_mode = platform.open_public_room_candidate(context, selected)
-                        context.logger.info(
-                            "[NAVIGATION] Next candidate opened using %s",
-                            open_mode,
+                        platform.open_public_landing(context)
+                        self._wait_for_document(
+                            context, "configured public listing after room inspection",
+                            timeout=min(landing_timeout, 8),
                         )
-                        opened_next = True
+                        listing_url = context.driver.current_url
+                    except (InvalidSessionIdException, NoSuchWindowException):
+                        browser_session_lost = True
                         break
                     except (WebDriverException, RuntimeError, PermissionError) as exc:
-                        failed_href = str(selected.get("href") or "")
-                        if failed_href:
-                            attempted_candidates.add(failed_href)
-                        remaining = [
-                            item for item in remaining
-                            if str(item.get("href") or "") != failed_href
-                        ]
+                        if last_successful_room_result is not None:
+                            result["room_inspection"] = last_successful_room_result
+                        else:
+                            result["room_inspection"] = {
+                                "status": "could_not_return_to_public_listing",
+                                "url": last_known_url,
+                                "skipped_rooms": skipped_room_count,
+                                "attempted_rooms": attempted_room_count,
+                                "chat_ui": None,
+                                "messages_sent": 0,
+                            }
                         context.logger.warning(
-                            "[NAVIGATION] Could not open candidate; trying another one: %s",
+                            "[NAVIGATION] Could not reopen the configured public listing: %s",
                             type(exc).__name__,
                         )
+                        break
 
-                if not opened_next:
-                    if last_successful_room_result is not None:
-                        result["room_inspection"] = last_successful_room_result
-                    else:
-                        result["room_inspection"] = {
-                            "status": "no_eligible_public_room_candidates",
-                            "url": listing_url,
-                            "skipped_rooms": skipped_room_count,
+                    if not platform.is_allowed_public_landing_url(listing_url):
+                        if last_successful_room_result is not None:
+                            result["room_inspection"] = last_successful_room_result
+                        else:
+                            result["room_inspection"] = {
+                                "status": "could_not_return_to_public_listing",
+                                "url": listing_url,
+                                "skipped_rooms": skipped_room_count,
+                                "attempted_rooms": attempted_room_count,
+                                "chat_ui": None,
+                                "messages_sent": 0,
+                            }
+                        context.logger.warning(
+                            "[NAVIGATION] Configured listing navigation did not return to the public root: %s",
+                            listing_url,
+                        )
+                        break
+
+                    remaining = self._eligible_unattempted_candidates(
+                        candidate_pool, attempted_candidates
+                    )
+                    opened_next = False
+                    while remaining:
+                        selected = random.choice(remaining)
+                        try:
+                            open_mode = platform.open_public_room_candidate(context, selected)
+                            context.logger.info(
+                                "[NAVIGATION] Next candidate opened using %s",
+                                open_mode,
+                            )
+                            opened_next = True
+                            break
+                        except (WebDriverException, RuntimeError, PermissionError) as exc:
+                            failed_href = str(selected.get("href") or "")
+                            if failed_href:
+                                attempted_candidates.add(failed_href)
+                            remaining = [
+                                item for item in remaining
+                                if str(item.get("href") or "") != failed_href
+                            ]
+                            context.logger.warning(
+                                "[NAVIGATION] Could not open candidate; trying another one: %s",
+                                type(exc).__name__,
+                            )
+
+                    if not opened_next:
+                        if last_successful_room_result is not None:
+                            result["room_inspection"] = last_successful_room_result
+                        else:
+                            result["room_inspection"] = {
+                                "status": "no_eligible_public_room_candidates",
+                                "url": listing_url,
+                                "skipped_rooms": skipped_room_count,
+                                "attempted_rooms": attempted_room_count,
+                                "chat_ui": None,
+                                "messages_sent": 0,
+                            }
+                        result["room_batch"] = {
+                            "status": "candidate_pool_exhausted",
                             "attempted_rooms": attempted_room_count,
-                            "chat_ui": None,
-                            "messages_sent": 0,
+                            "completed_rooms": completed_room_count,
+                            "skipped_rooms": skipped_room_count,
+                            "remaining_candidates": 0,
                         }
-                    result["room_batch"] = {
-                        "status": "candidate_pool_exhausted",
-                        "attempted_rooms": attempted_room_count,
-                        "completed_rooms": completed_room_count,
-                        "skipped_rooms": skipped_room_count,
-                        "remaining_candidates": 0,
-                    }
-                    break
+                        break
 
-                attempted_room_count += 1
-                room_started = time.monotonic()
-                result["room_navigation_url"] = selected["href"]
-                result["random_room_candidates"] = len(candidate_pool)
-                context.logger.info(
-                    "[NAVIGATION] Opened next public room (%d/%d): %s — %s",
-                    attempted_room_count,
-                    attempt_limit,
-                    selected.get("label") or "Unnamed",
-                    selected.get("href"),
-                )
-                continue
+                    attempted_room_count += 1
+                    room_started = time.monotonic()
+                    result["room_navigation_url"] = selected["href"]
+                    result["random_room_candidates"] = len(candidate_pool)
+                    context.logger.info(
+                        "[NAVIGATION] Opened next public room (%d/%d): %s — %s",
+                        attempted_room_count,
+                        attempt_limit,
+                        selected.get("label") or "Unnamed",
+                        selected.get("href"),
+                    )
+                    continue
+
 
                 try:
                     final_url = context.driver.current_url
