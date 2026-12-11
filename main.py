@@ -25,7 +25,7 @@ CONTINUE_BUTTON_TEXT = "I'm Over 18"
 # One greeting may be sent in one selected public Chaturbate room per program run.
 # Stripchat sending remains disabled. No private messages or recipient lists.
 CHAT_MESSAGE_TEXT = "hiiii)"
-STRIPCHAT_CHAT_MESSAGE_AUTOMATION_ENABLED = False
+STRIPCHAT_CHAT_MESSAGE_AUTOMATION_ENABLED = True
 CHATURBATE_CHAT_MESSAGE_AUTOMATION_ENABLED = True
 
 
