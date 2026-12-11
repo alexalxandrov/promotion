@@ -1083,8 +1083,7 @@ class StripchatAdapter(PlatformAdapter):
         message = self.chat_message_text
         if not message:
             return {"attempted": False, "sent": False, "status": "disabled"}
-        if self._chat_message_attempted:
-            return {"attempted": False, "sent": False, "status": "already_attempted"}
+        
         self._chat_message_attempted = True
 
         if len(message) > 500:
