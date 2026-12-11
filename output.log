@@ -1,804 +1,134 @@
-2026-12-11 22:27:56 | INFO     | promotion | Starting promotion
-2026-12-11 22:27:56 | INFO     | promotion | Dual-window mode enabled: stripchat left, chaturbate right
-2026-12-11 22:27:56 | INFO     | promotion | [BROWSER] Persistent Chrome profile: /home/oleg/.local/share/promotion/chrome-profile
-2026-12-11 22:27:56 | INFO     | promotion | [BROWSER] Preferred interface language: English (en-US)
-2026-12-11 22:27:56 | INFO     | promotion | Using browser binary: /usr/bin/chromium
-2026-12-11 22:27:56 | INFO     | promotion | Using ChromeDriver: /usr/bin/chromedriver
-2026-12-11 22:27:57 | WARNING  | promotion | [BROWSER] Desktop changed requested window geometry: requested={'x': 0, 'y': 0, 'width': 960, 'height': 1080} actual={'height': 1056, 'width': 960, 'x': 0, 'y': 34}
-2026-12-11 22:27:57 | INFO     | promotion | [BROWSER] Started: chrome (page_load_strategy=none, locale=en-US)
-2026-12-11 22:27:57 | INFO     | promotion | [BROWSER] Persistent Chrome profile: /home/oleg/.local/share/promotion/chaturbate-profile
-2026-12-11 22:27:57 | INFO     | promotion | [BROWSER] Preferred interface language: English (en-US)
-2026-12-11 22:27:57 | INFO     | promotion | Using browser binary: /usr/bin/chromium
-2026-12-11 22:27:57 | INFO     | promotion | Using ChromeDriver: /usr/bin/chromedriver
-2026-12-11 22:27:58 | WARNING  | promotion | [BROWSER] Desktop changed requested window geometry: requested={'x': 960, 'y': 0, 'width': 960, 'height': 1080} actual={'height': 1056, 'width': 960, 'x': 960, 'y': 34}
-2026-12-11 22:27:58 | INFO     | promotion | [BROWSER] Started: chrome (page_load_strategy=none, locale=en-US)
-2026-12-11 22:27:58 | INFO     | promotion | [BROWSER] Split layout: Stripchat left (960x1080), Chaturbate right (960x1080)
-2026-12-11 22:27:58 | INFO     | promotion | [BROWSER] Separate persistent profiles are active; sign in manually in each site window
-2026-12-11 22:27:58 | INFO     | promotion | [NAVIGATION] Opening configured official Stripchat page: https://stripchat.com/
-2026-12-11 22:27:58 | INFO     | promotion | [NAVIGATION] Landing-page request dispatched: https://stripchat.com/
-2026-12-11 22:27:58 | INFO     | promotion | [NAVIGATION] Opening configured official Chaturbate page: https://chaturbate.com/
-2026-12-11 22:27:58 | INFO     | promotion | [NAVIGATION] Chaturbate landing-page request dispatched: https://chaturbate.com/
-2026-12-11 22:27:58 | INFO     | promotion | Diagnostics collection started: 20261211T192758Z-f59751
-2026-12-11 22:27:58 | INFO     | promotion | Starting platform=stripchat scenario=inspect
-2026-12-11 22:27:58 | INFO     | promotion | [DUAL] Running the same inspection scenario concurrently on stripchat and chaturbate
-2026-12-11 22:27:58 | INFO     | promotion | [STEP 1/5] Waiting for the selected landing page
-2026-12-11 22:27:58 | INFO     | promotion | [WAIT] Waiting up to 20.0 seconds for page readiness (landing page)
-2026-12-11 22:27:58 | INFO     | promotion | [STEP 1/5] Waiting for the selected landing page
-2026-12-11 22:27:58 | INFO     | promotion | [WAIT] Waiting up to 20.0 seconds for page readiness (landing page)
-2026-12-11 22:28:00 | INFO     | promotion | [PAGE] Ready: state=interactive phase=landing page
-2026-12-11 22:28:00 | INFO     | promotion | [STEP 2/5] Checking the site-entry Continue control
-2026-12-11 22:28:02 | INFO     | promotion | [PAGE] Ready: state=interactive phase=landing page
-2026-12-11 22:28:02 | INFO     | promotion | [STEP 2/5] Checking the site-entry Continue control
-2026-12-11 22:28:02 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
-2026-12-11 22:28:02 | INFO     | promotion | [NAVIGATION] Continue is not visible yet; discovery will keep checking
-2026-12-11 22:28:02 | INFO     | promotion | No unambiguous cookie-consent Accept control found; no generic Accept button was clicked
-2026-12-11 22:28:02 | INFO     | promotion | [LOCALE] Browser language=en-US page language=en
-2026-12-11 22:28:04 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
-2026-12-11 22:28:04 | INFO     | promotion | [NAVIGATION] Continue is not visible yet; discovery will keep checking
-2026-12-11 22:28:04 | INFO     | promotion | No unambiguous cookie-consent Accept control found; no generic Accept button was clicked
-2026-12-11 22:28:04 | INFO     | promotion | [LOCALE] Browser language=en-US page language=en
-2026-12-11 22:28:09 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/stripchat_page_before_continue_or_room_detection.png
-2026-12-11 22:28:09 | INFO     | promotion | [STEP 3/5] Discovering a random public room: budget=15 s
-2026-12-11 22:28:09 | INFO     | promotion | [DEBUG] Room-load budget after room click: 18 s
-2026-12-11 22:28:10 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/chaturbate_page_before_continue_or_room_detection.png
-2026-12-11 22:28:10 | INFO     | promotion | [STEP 3/5] Discovering a random public room: budget=15 s
-2026-12-11 22:28:10 | INFO     | promotion | [DEBUG] Room-load budget after room click: 18 s
-2026-12-11 22:28:11 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
-2026-12-11 22:28:11 | INFO     | promotion | [DISCOVERY] Added 30 new public room(s); unique_pool=30
-2026-12-11 22:28:11 | INFO     | promotion | [DISCOVERY] Still scanning: visible=30 unique_pool=30 elapsed=1.4/15 s url=https://stripchat.com/
-2026-12-11 22:28:12 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
-2026-12-11 22:28:12 | INFO     | promotion | [SELECTION] Random public room selected from 30 eligible candidate(s): LollyPollly — https://stripchat.com/LollyPollly
-2026-12-11 22:28:12 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/LollyPollly
-2026-12-11 22:28:12 | INFO     | promotion | [NAVIGATION] Public room link clicked from fresh DOM: https://stripchat.com/LollyPollly label='unnamed'
-2026-12-11 22:28:13 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/selected_room_card_after_click.png
-2026-12-11 22:28:13 | INFO     | promotion | [NAVIGATION] Random public room card clicked; starting 18-second room-load and chat-detection timer
-2026-12-11 22:28:13 | INFO     | promotion | [STEP 4/5] Waiting for the public room and its chat interface
-2026-12-11 22:28:13 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:28:13 | INFO     | promotion | [CHAT] root_found=false candidates=1 containers=0 composers=0 ready_state=complete; continuing structural detection
-2026-12-11 22:28:13 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:28:16 | INFO     | promotion | [CHAT MESSAGE] One public send attempt completed; cleared_after_click=False
-2026-12-11 22:28:16 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=send_clicked_unconfirmed
-2026-12-11 22:28:16 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 13.0 seconds
-2026-12-11 22:28:21 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/12.6s after public chat and video became ready
-2026-12-11 22:28:22 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
-2026-12-11 22:28:22 | INFO     | promotion | [DISCOVERY] Added 60 new public room(s); unique_pool=60
-2026-12-11 22:28:22 | INFO     | promotion | [SELECTION] Random public room selected from 60 eligible candidate(s): charlottieeeexx — https://chaturbate.com/charlottieeeexx/
-2026-12-11 22:28:22 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://chaturbate.com/charlottieeeexx/
-2026-12-11 22:28:22 | INFO     | promotion | [NAVIGATION] Public room link clicked from fresh DOM: https://chaturbate.com/charlottieeeexx/ label='unnamed'
-2026-12-11 22:28:22 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/selected_room_card_after_click.png
-2026-12-11 22:28:22 | INFO     | promotion | [NAVIGATION] Chaturbate room URL verified after card click: https://chaturbate.com/charlottieeeexx/
-2026-12-11 22:28:22 | INFO     | promotion | [NAVIGATION] Random public room card clicked; starting 18-second room-load and chat-detection timer
-2026-12-11 22:28:22 | INFO     | promotion | [STEP 4/5] Waiting for the public room and its chat interface
-2026-12-11 22:28:22 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:28:22 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=0 frame=0x0 paused=True css=inline/visible rect=0x0 source=False error=0 parent=video-js vjs-default-skin vjs-paused vjs-controls-disabled vjs-workinghover vjs-v7 vjs-user-active]
-2026-12-11 22:28:26 | INFO     | promotion | [ROOM DWELL] elapsed=10.1/12.6s after public chat and video became ready
-2026-12-11 22:28:28 | INFO     | promotion | [DIAGNOSTICS] Player structure captured: stage=chaturbate_room-01 candidates=0 screenshot=False
-2026-12-11 22:28:28 | INFO     | promotion | [ROOM FILTER] No video or explicit Play/Live control 5.1s after document readiness (player_container_not_found; player_roots=0 live_overlays=0); skipping room
-2026-12-11 22:28:28 | INFO     | promotion | [ROOM RELOAD] Evaluating same-room reload: reason=video_missing_no_play_live_control already_reloaded=False
-2026-12-11 22:28:28 | WARNING  | promotion | [ROOM RELOAD] Public-room UI was not ready; refreshing the same room once before skipping it
-2026-12-11 22:28:28 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room after one reload)
-2026-12-11 22:28:29 | INFO     | promotion | [PAGE] Ready: state=interactive phase=public room after one reload
-2026-12-11 22:28:29 | INFO     | promotion | [ROOM RELOAD] Refreshed the same public room; room inspection continues
-2026-12-11 22:28:29 | INFO     | promotion | [ROOM RELOAD] Continuing the same room after its one allowed reload
-2026-12-11 22:28:29 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:28:29 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:28:29 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=12.6/12.6s
-2026-12-11 22:28:29 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:28:29 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:28:29 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:28:29 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=1 skipped=0 attempted=1
-2026-12-11 22:28:29 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:28:29 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:28:31 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
-2026-12-11 22:28:31 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/BadLilAngelXXX
-2026-12-11 22:28:31 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:28:31 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/BadLilAngelXXX
-2026-12-11 22:28:31 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/BadLilAngelXXX current=https://stripchat.com/BadLilAngelXXX
-2026-12-11 22:28:31 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:28:31 | INFO     | promotion | [NAVIGATION] Opened next public room (2/∞): BadLilAngelXXX — https://stripchat.com/BadLilAngelXXX
-2026-12-11 22:28:31 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
-2026-12-11 22:28:32 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:28:32 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
-2026-12-11 22:28:32 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:28:34 | INFO     | promotion | [DIAGNOSTICS] Player structure captured: stage=chaturbate_room-01 candidates=0 screenshot=False
-2026-12-11 22:28:34 | INFO     | promotion | [ROOM FILTER] No video or explicit Play/Live control 5.0s after document readiness (player_container_not_found; player_roots=0 live_overlays=0); skipping room
-2026-12-11 22:28:34 | INFO     | promotion | [ROOM RELOAD] Evaluating same-room reload: reason=video_missing_no_play_live_control already_reloaded=True
-2026-12-11 22:28:34 | INFO     | promotion | [ROOM FILTER] Returning to listing after video_missing_no_play_live_control; skipped=1 completed=0 attempted=1
-2026-12-11 22:28:34 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://chaturbate.com/
-2026-12-11 22:28:34 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:28:35 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
-2026-12-11 22:28:35 | INFO     | promotion | [DISCOVERY] Rebuilt Chaturbate candidate pool from the current listing DOM: 0 card(s)
-2026-12-11 22:28:35 | INFO     | promotion | [DISCOVERY] Current listing has no unused eligible cards; rescanning and scrolling for live candidates
-2026-12-11 22:28:35 | INFO     | promotion | [SCROLL] Looking for additional rooms after a skipped candidate: position=669/5542
-2026-12-11 22:28:36 | INFO     | promotion | [DISCOVERY] Refreshed listing yielded 59 eligible public room(s)
-2026-12-11 22:28:36 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://chaturbate.com/emilyfinne/
-2026-12-11 22:28:36 | INFO     | promotion | [NAVIGATION] Public room link clicked from fresh DOM: https://chaturbate.com/emilyfinne/ label='unnamed'
-2026-12-11 22:28:36 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/selected_room_card_after_click.png
-2026-12-11 22:28:36 | INFO     | promotion | [NAVIGATION] Chaturbate room URL verified after card click: https://chaturbate.com/emilyfinne/
-2026-12-11 22:28:36 | INFO     | promotion | [NAVIGATION] Next candidate opened using card_click
-2026-12-11 22:28:36 | INFO     | promotion | [NAVIGATION] Opened next public room (2/∞): emilyfinne — https://chaturbate.com/emilyfinne/
-2026-12-11 22:28:36 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:28:36 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:28:37 | INFO     | promotion | [DIAGNOSTICS] Player structure captured: stage=stripchat_room-02 candidates=12 screenshot=True
-2026-12-11 22:28:37 | INFO     | promotion | [VIDEO] Clicked explicit player control 'Stripchat toggle overlay' (kind=stripchat_toggle_overlay method=webdriver_native player_roots=6 live_overlays=1); waiting for decoded frame
-2026-12-11 22:28:37 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=2 frame=0x0 paused=False css=inline/visible rect=925x737 source=True error=0 parent=video-element-wrapper video-element-wrapper--loading]
-2026-12-11 22:28:38 | INFO     | promotion | [CHAT MESSAGE] One public send attempt completed; cleared_after_click=False
-2026-12-11 22:28:38 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=send_clicked_unconfirmed
-2026-12-11 22:28:38 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 13.5 seconds
-2026-12-11 22:28:41 | INFO     | promotion | [DIAGNOSTICS] Player structure captured: stage=chaturbate_room-02 candidates=0 screenshot=False
-2026-12-11 22:28:41 | INFO     | promotion | [ROOM FILTER] No video or explicit Play/Live control 5.3s after document readiness (player_container_not_found; player_roots=0 live_overlays=0); skipping room
-2026-12-11 22:28:41 | INFO     | promotion | [ROOM RELOAD] Evaluating same-room reload: reason=video_missing_no_play_live_control already_reloaded=False
-2026-12-11 22:28:41 | WARNING  | promotion | [ROOM RELOAD] Public-room UI was not ready; refreshing the same room once before skipping it
-2026-12-11 22:28:41 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room after one reload)
-2026-12-11 22:28:42 | WARNING  | promotion | [CLOUDFLARE] Interstitial detected on chaturbate (marker='just a moment'); performing one normal page refresh and rechecking without interacting with the challenge
-2026-12-11 22:28:43 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/13.3s after public chat and video became ready
-2026-12-11 22:28:46 | WARNING  | promotion | [CLOUDFLARE] Gate remains after one ordinary refresh (reason=cloudflare_challenge, marker='cloudflare'); stopping this platform worker without solving or bypassing it
-2026-12-11 22:28:46 | WARNING  | promotion | [ACCESS GATE] chaturbate presented a protective/access gate (cloudflare_challenge, marker='cloudflare'); stopping only this platform worker without a manual prompt
-2026-12-11 22:28:46 | WARNING  | promotion | [ACCESS GATE] chaturbate worker stopped; the other platform continues
-2026-12-11 22:28:48 | INFO     | promotion | [ROOM DWELL] elapsed=10.1/13.3s after public chat and video became ready
-2026-12-11 22:28:51 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=13.3/13.3s
-2026-12-11 22:28:51 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:28:51 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:28:51 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:28:51 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=2 skipped=0 attempted=2
-2026-12-11 22:28:51 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:28:51 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:28:52 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
-2026-12-11 22:28:52 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/xoxoamberr
-2026-12-11 22:28:52 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:28:52 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/xoxoamberr
-2026-12-11 22:28:53 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/xoxoamberr current=https://stripchat.com/xoxoamberr
-2026-12-11 22:28:53 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:28:53 | INFO     | promotion | [NAVIGATION] Opened next public room (3/∞): xoxoamberr — https://stripchat.com/xoxoamberr
-2026-12-11 22:28:53 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
-2026-12-11 22:28:53 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:28:53 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
-2026-12-11 22:28:53 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:28:59 | INFO     | promotion | [DIAGNOSTICS] Player structure captured: stage=stripchat_room-03 candidates=12 screenshot=True
-2026-12-11 22:28:59 | INFO     | promotion | [VIDEO] Clicked explicit player control 'Stripchat toggle overlay' (kind=stripchat_toggle_overlay method=webdriver_native player_roots=6 live_overlays=1); waiting for decoded frame
-2026-12-11 22:28:59 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=2 frame=0x0 paused=True css=inline/visible rect=925x529 source=True error=0 parent=video-element-wrapper video-element-wrapper--loading]
-2026-12-11 22:29:00 | INFO     | promotion | [CHAT MESSAGE] One public send attempt completed; cleared_after_click=False
-2026-12-11 22:29:00 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=send_clicked_unconfirmed
-2026-12-11 22:29:00 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 9.0 seconds
-2026-12-11 22:29:06 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/8.8s after public chat and video became ready
-2026-12-11 22:29:09 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=8.8/8.8s
-2026-12-11 22:29:09 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:29:09 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:29:09 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:29:09 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=3 skipped=0 attempted=3
-2026-12-11 22:29:09 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:29:09 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:29:11 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
-2026-12-11 22:29:11 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/IreneHabibi
-2026-12-11 22:29:11 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:29:11 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/IreneHabibi
-2026-12-11 22:29:12 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/IreneHabibi current=https://stripchat.com/IreneHabibi
-2026-12-11 22:29:12 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:29:12 | INFO     | promotion | [NAVIGATION] Opened next public room (4/∞): IreneHabibi — https://stripchat.com/IreneHabibi
-2026-12-11 22:29:12 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
-2026-12-11 22:29:13 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:29:13 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
-2026-12-11 22:29:13 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:29:18 | INFO     | promotion | [VIDEO] Clicked explicit player control 'Stripchat toggle overlay' (kind=stripchat_toggle_overlay method=webdriver_native player_roots=6 live_overlays=1); waiting for decoded frame
-2026-12-11 22:29:18 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=2 frame=0x0 paused=True css=inline/visible rect=925x529 source=True error=0 parent=video-element-wrapper video-element-wrapper--loading]
-2026-12-11 22:29:20 | INFO     | promotion | [CHAT MESSAGE] One public send attempt completed; cleared_after_click=False
-2026-12-11 22:29:20 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=send_clicked_unconfirmed
-2026-12-11 22:29:20 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 6.6 seconds
-2026-12-11 22:29:25 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/6.4s after public chat and video became ready
-2026-12-11 22:29:27 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=6.5/6.4s
-2026-12-11 22:29:27 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:29:27 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:29:27 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:29:27 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=4 skipped=0 attempted=4
-2026-12-11 22:29:27 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:29:27 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:29:28 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
-2026-12-11 22:29:28 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Palmer__
-2026-12-11 22:29:28 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:29:28 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/Palmer__
-2026-12-11 22:29:29 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/Palmer__ current=https://stripchat.com/Palmer__
-2026-12-11 22:29:29 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:29:29 | INFO     | promotion | [NAVIGATION] Opened next public room (5/∞): Palmer__ — https://stripchat.com/Palmer__
-2026-12-11 22:29:29 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
-2026-12-11 22:29:29 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:29:29 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
-2026-12-11 22:29:29 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:29:34 | INFO     | promotion | [CHAT MESSAGE] One public send attempt completed; cleared_after_click=False
-2026-12-11 22:29:34 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=send_clicked_unconfirmed
-2026-12-11 22:29:34 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 9.1 seconds
-2026-12-11 22:29:39 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/8.8s after public chat and video became ready
-2026-12-11 22:29:43 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=8.8/8.8s
-2026-12-11 22:29:43 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:29:43 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:29:43 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:29:43 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=5 skipped=0 attempted=5
-2026-12-11 22:29:43 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:29:43 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:29:45 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
-2026-12-11 22:29:45 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Evaa_rosex
-2026-12-11 22:29:45 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:29:45 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/Evaa_rosex
-2026-12-11 22:29:45 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/Evaa_rosex current=https://stripchat.com/Evaa_rosex
-2026-12-11 22:29:45 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:29:45 | INFO     | promotion | [NAVIGATION] Opened next public room (6/∞): Pauliny23sex — https://stripchat.com/Evaa_rosex
-2026-12-11 22:29:45 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:29:45 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
-2026-12-11 22:29:45 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:29:51 | INFO     | promotion | [VIDEO] Clicked explicit player control 'Stripchat toggle overlay' (kind=stripchat_toggle_overlay method=webdriver_native player_roots=6 live_overlays=1); waiting for decoded frame
-2026-12-11 22:29:51 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=2 frame=0x0 paused=True css=inline/visible rect=925x529 source=True error=0 parent=video-element-wrapper video-element-wrapper--loading]
-2026-12-11 22:29:52 | INFO     | promotion | [CHAT MESSAGE] One public send attempt completed; cleared_after_click=False
-2026-12-11 22:29:52 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=send_clicked_unconfirmed
-2026-12-11 22:29:52 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 14.4 seconds
-2026-12-11 22:29:57 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/14.2s after public chat and video became ready
-2026-12-11 22:30:02 | INFO     | promotion | [ROOM DWELL] elapsed=10.2/14.2s after public chat and video became ready
-2026-12-11 22:30:06 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=14.3/14.2s
-2026-12-11 22:30:06 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:30:06 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:30:06 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:30:06 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=6 skipped=0 attempted=6
-2026-12-11 22:30:06 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:30:06 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:30:07 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
-2026-12-11 22:30:07 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/blonde_exe
-2026-12-11 22:30:07 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:30:07 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/blonde_exe
-2026-12-11 22:30:08 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/blonde_exe current=https://stripchat.com/blonde_exe
-2026-12-11 22:30:08 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:30:08 | INFO     | promotion | [NAVIGATION] Opened next public room (7/∞): blonde_exe — https://stripchat.com/blonde_exe
-2026-12-11 22:30:08 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
-2026-12-11 22:30:08 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:30:08 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
-2026-12-11 22:30:08 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:30:13 | INFO     | promotion | [VIDEO] Clicked explicit player control 'Stripchat toggle overlay' (kind=stripchat_toggle_overlay method=webdriver_native player_roots=6 live_overlays=1); waiting for decoded frame
-2026-12-11 22:30:13 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=2 frame=0x0 paused=True css=inline/visible rect=925x737 source=True error=0 parent=video-element-wrapper video-element-wrapper--loading]
-2026-12-11 22:30:15 | INFO     | promotion | [CHAT MESSAGE] One public send attempt completed; cleared_after_click=False
-2026-12-11 22:30:15 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=send_clicked_unconfirmed
-2026-12-11 22:30:15 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 8.8 seconds
-2026-12-11 22:30:20 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/8.6s after public chat and video became ready
-2026-12-11 22:30:23 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=8.7/8.6s
-2026-12-11 22:30:23 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:30:23 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:30:24 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:30:24 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=7 skipped=0 attempted=7
-2026-12-11 22:30:24 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:30:24 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:30:25 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
-2026-12-11 22:30:25 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Naughty_Bianca
-2026-12-11 22:30:25 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:30:25 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/Naughty_Bianca
-2026-12-11 22:30:26 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/Naughty_Bianca current=https://stripchat.com/Naughty_Bianca
-2026-12-11 22:30:26 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:30:26 | INFO     | promotion | [NAVIGATION] Opened next public room (8/∞): Naughty_Bianca — https://stripchat.com/Naughty_Bianca
-2026-12-11 22:30:26 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
-2026-12-11 22:30:26 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:30:26 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
-2026-12-11 22:30:26 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:30:31 | INFO     | promotion | [VIDEO] Clicked explicit player control 'Stripchat toggle overlay' (kind=stripchat_toggle_overlay method=webdriver_native player_roots=6 live_overlays=1); waiting for decoded frame
-2026-12-11 22:30:31 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=2 frame=0x0 paused=True css=inline/visible rect=925x737 source=True error=0 parent=video-element-wrapper video-element-wrapper--loading]
-2026-12-11 22:30:33 | INFO     | promotion | [CHAT MESSAGE] One public send attempt completed; cleared_after_click=False
-2026-12-11 22:30:33 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=send_clicked_unconfirmed
-2026-12-11 22:30:33 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 9.3 seconds
-2026-12-11 22:30:38 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/9.1s after public chat and video became ready
-2026-12-11 22:30:42 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=9.1/9.1s
-2026-12-11 22:30:42 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:30:42 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:30:43 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:30:43 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=8 skipped=0 attempted=8
-2026-12-11 22:30:43 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:30:43 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:30:43 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
-2026-12-11 22:30:43 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/PollyLolly
-2026-12-11 22:30:43 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:30:43 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/PollyLolly
-2026-12-11 22:30:44 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/PollyLolly current=https://stripchat.com/PollyLolly
-2026-12-11 22:30:44 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:30:44 | INFO     | promotion | [NAVIGATION] Opened next public room (9/∞): PollyLolly — https://stripchat.com/PollyLolly
-2026-12-11 22:30:44 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
-2026-12-11 22:30:45 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:30:45 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
-2026-12-11 22:30:45 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:30:50 | INFO     | promotion | [CHAT MESSAGE] One public send attempt completed; cleared_after_click=False
-2026-12-11 22:30:50 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=send_clicked_unconfirmed
-2026-12-11 22:30:50 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 12.2 seconds
-2026-12-11 22:30:55 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/12.0s after public chat and video became ready
-2026-12-11 22:31:00 | INFO     | promotion | [ROOM DWELL] elapsed=10.2/12.0s after public chat and video became ready
-2026-12-11 22:31:02 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=12.0/12.0s
-2026-12-11 22:31:02 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:31:02 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:31:02 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:31:02 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=9 skipped=0 attempted=9
-2026-12-11 22:31:02 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:31:02 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:31:04 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
-2026-12-11 22:31:04 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Pauliny23sex
-2026-12-11 22:31:04 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:31:04 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/Pauliny23sex
-2026-12-11 22:31:05 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/Pauliny23sex current=https://stripchat.com/Pauliny23sex
-2026-12-11 22:31:05 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:31:05 | INFO     | promotion | [NAVIGATION] Opened next public room (10/∞): Pauliny23sex — https://stripchat.com/Pauliny23sex
-2026-12-11 22:31:05 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
-2026-12-11 22:31:05 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:31:05 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
-2026-12-11 22:31:05 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:31:10 | INFO     | promotion | [VIDEO] Clicked explicit player control 'Stripchat toggle overlay' (kind=stripchat_toggle_overlay method=webdriver_native player_roots=6 live_overlays=1); waiting for decoded frame
-2026-12-11 22:31:10 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=2 frame=0x0 paused=True css=inline/visible rect=925x529 source=True error=0 parent=video-element-wrapper video-element-wrapper--loading]
-2026-12-11 22:31:13 | INFO     | promotion | [CHAT MESSAGE] One public send attempt completed; cleared_after_click=False
-2026-12-11 22:31:13 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=send_clicked_unconfirmed
-2026-12-11 22:31:13 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 9.4 seconds
-2026-12-11 22:31:18 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/9.2s after public chat and video became ready
-2026-12-11 22:31:22 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=9.2/9.2s
-2026-12-11 22:31:22 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:31:22 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:31:22 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:31:22 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=10 skipped=0 attempted=10
-2026-12-11 22:31:22 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:31:22 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:31:23 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
-2026-12-11 22:31:23 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/MissCumberdale
-2026-12-11 22:31:23 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:31:23 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/MissCumberdale
-2026-12-11 22:31:24 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/MissCumberdale current=https://stripchat.com/MissCumberdale
-2026-12-11 22:31:24 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:31:24 | INFO     | promotion | [NAVIGATION] Opened next public room (11/∞): MissCumberdale — https://stripchat.com/MissCumberdale
-2026-12-11 22:31:24 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
-2026-12-11 22:31:24 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:31:24 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
-2026-12-11 22:31:24 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:31:29 | INFO     | promotion | [VIDEO] Clicked explicit player control 'Stripchat toggle overlay' (kind=stripchat_toggle_overlay method=webdriver_native player_roots=6 live_overlays=1); waiting for decoded frame
-2026-12-11 22:31:29 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=2 frame=0x0 paused=False css=inline/visible rect=925x705 source=True error=0 parent=video-element-wrapper video-element-wrapper--loading]
-2026-12-11 22:31:30 | INFO     | promotion | [CHAT MESSAGE] One public send attempt completed; cleared_after_click=False
-2026-12-11 22:31:30 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=send_clicked_unconfirmed
-2026-12-11 22:31:30 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 5.6 seconds
-2026-12-11 22:31:35 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/5.4s after public chat and video became ready
-2026-12-11 22:31:35 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=5.4/5.4s
-2026-12-11 22:31:35 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:31:35 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:31:35 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:31:35 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=11 skipped=0 attempted=11
-2026-12-11 22:31:35 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:31:35 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:31:36 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
-2026-12-11 22:31:36 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/DestinyReece
-2026-12-11 22:31:36 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:31:36 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/DestinyReece
-2026-12-11 22:31:37 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/DestinyReece current=https://stripchat.com/DestinyReece
-2026-12-11 22:31:37 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:31:37 | INFO     | promotion | [NAVIGATION] Opened next public room (12/∞): DestinyReece — https://stripchat.com/DestinyReece
-2026-12-11 22:31:37 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
-2026-12-11 22:31:38 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:31:38 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
-2026-12-11 22:31:38 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:31:43 | INFO     | promotion | [VIDEO] Clicked explicit player control 'Stripchat toggle overlay' (kind=stripchat_toggle_overlay method=webdriver_native player_roots=6 live_overlays=1); waiting for decoded frame
-2026-12-11 22:31:43 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=2 frame=0x0 paused=True css=inline/visible rect=925x529 source=True error=0 parent=video-element-wrapper video-element-wrapper--loading]
-2026-12-11 22:31:44 | INFO     | promotion | [CHAT MESSAGE] One public send attempt completed; cleared_after_click=False
-2026-12-11 22:31:44 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=send_clicked_unconfirmed
-2026-12-11 22:31:44 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 13.4 seconds
-2026-12-11 22:31:49 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/13.2s after public chat and video became ready
-2026-12-11 22:31:54 | INFO     | promotion | [ROOM DWELL] elapsed=10.2/13.2s after public chat and video became ready
-2026-12-11 22:31:57 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=13.2/13.2s
-2026-12-11 22:31:57 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:31:57 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:31:58 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:31:58 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=12 skipped=0 attempted=12
-2026-12-11 22:31:58 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:31:58 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:31:59 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
-2026-12-11 22:31:59 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/candyclaws05
-2026-12-11 22:31:59 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:31:59 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/candyclaws05
-2026-12-11 22:32:00 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/candyclaws05 current=https://stripchat.com/candyclaws05
-2026-12-11 22:32:00 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:32:00 | INFO     | promotion | [NAVIGATION] Opened next public room (13/∞): candyclaws05 — https://stripchat.com/candyclaws05
-2026-12-11 22:32:00 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
-2026-12-11 22:32:00 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:32:00 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
-2026-12-11 22:32:00 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:32:06 | INFO     | promotion | [ROOM FILTER] No video or explicit Play/Live control 5.2s after document readiness (webdriver_click_error; player_roots=6 live_overlays=1); skipping room
-2026-12-11 22:32:06 | INFO     | promotion | [ROOM RELOAD] Evaluating same-room reload: reason=video_missing_no_play_live_control already_reloaded=False
-2026-12-11 22:32:06 | WARNING  | promotion | [ROOM RELOAD] Public-room UI was not ready; refreshing the same room once before skipping it
-2026-12-11 22:32:06 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room after one reload)
-2026-12-11 22:32:07 | INFO     | promotion | [PAGE] Ready: state=complete phase=public room after one reload
-2026-12-11 22:32:07 | INFO     | promotion | [ROOM RELOAD] Refreshed the same public room; room inspection continues
-2026-12-11 22:32:07 | INFO     | promotion | [ROOM RELOAD] Continuing the same room after its one allowed reload
-2026-12-11 22:32:07 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:32:07 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=complete; continuing structural detection
-2026-12-11 22:32:07 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:32:13 | INFO     | promotion | [CHAT MESSAGE] One public send attempt completed; cleared_after_click=False
-2026-12-11 22:32:13 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=send_clicked_unconfirmed
-2026-12-11 22:32:13 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 7.0 seconds
-2026-12-11 22:32:18 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/6.8s after public chat and video became ready
-2026-12-11 22:32:20 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=6.8/6.8s
-2026-12-11 22:32:20 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:32:20 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:32:20 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:32:20 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=13 skipped=0 attempted=13
-2026-12-11 22:32:20 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:32:20 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:32:21 | INFO     | promotion | [PAGE] Ready: state=complete phase=configured public listing after room inspection
-2026-12-11 22:32:21 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/MayaRouse
-2026-12-11 22:32:21 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:32:21 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/MayaRouse
-2026-12-11 22:32:21 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/MayaRouse current=https://stripchat.com/MayaRouse
-2026-12-11 22:32:21 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:32:21 | INFO     | promotion | [NAVIGATION] Opened next public room (14/∞): Msbutterworths — https://stripchat.com/MayaRouse
-2026-12-11 22:32:21 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
-2026-12-11 22:32:22 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:32:22 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=complete; continuing structural detection
-2026-12-11 22:32:22 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:32:27 | INFO     | promotion | [VIDEO] Clicked explicit player control 'Stripchat toggle overlay' (kind=stripchat_toggle_overlay method=webdriver_native player_roots=6 live_overlays=1); waiting for decoded frame
-2026-12-11 22:32:27 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=2 frame=0x0 paused=True css=inline/visible rect=925x529 source=True error=0 parent=video-element-wrapper video-element-wrapper--loading]
-2026-12-11 22:32:29 | INFO     | promotion | [CHAT MESSAGE] One public send attempt completed; cleared_after_click=False
-2026-12-11 22:32:29 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=send_clicked_unconfirmed
-2026-12-11 22:32:29 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 8.7 seconds
-2026-12-11 22:32:34 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/8.5s after public chat and video became ready
-2026-12-11 22:32:38 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=8.5/8.5s
-2026-12-11 22:32:38 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:32:38 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:32:38 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:32:38 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=14 skipped=0 attempted=14
-2026-12-11 22:32:38 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:32:38 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:32:39 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
-2026-12-11 22:32:39 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Dixie_grey1
-2026-12-11 22:32:39 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:32:39 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/Dixie_grey1
-2026-12-11 22:32:39 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/Dixie_grey1 current=https://stripchat.com/Dixie_grey1
-2026-12-11 22:32:39 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:32:39 | INFO     | promotion | [NAVIGATION] Opened next public room (15/∞): Dixie_grey1 — https://stripchat.com/Dixie_grey1
-2026-12-11 22:32:39 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
-2026-12-11 22:32:40 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:32:40 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
-2026-12-11 22:32:40 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:32:45 | INFO     | promotion | [VIDEO] Clicked explicit player control 'Stripchat toggle overlay' (kind=stripchat_toggle_overlay method=webdriver_native player_roots=6 live_overlays=1); waiting for decoded frame
-2026-12-11 22:32:45 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=2 frame=0x0 paused=True css=inline/visible rect=925x529 source=True error=0 parent=video-element-wrapper video-element-wrapper--loading]
-2026-12-11 22:32:46 | INFO     | promotion | [CHAT MESSAGE] One public send attempt completed; cleared_after_click=False
-2026-12-11 22:32:46 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=send_clicked_unconfirmed
-2026-12-11 22:32:46 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 4.9 seconds
-2026-12-11 22:32:51 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=4.7/4.7s
-2026-12-11 22:32:51 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:32:51 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:32:51 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:32:51 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=15 skipped=0 attempted=15
-2026-12-11 22:32:51 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:32:51 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:32:52 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
-2026-12-11 22:32:52 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/nina_blazex
-2026-12-11 22:32:52 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:32:52 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/nina_blazex
-2026-12-11 22:32:53 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/nina_blazex current=https://stripchat.com/nina_blazex
-2026-12-11 22:32:53 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:32:53 | INFO     | promotion | [NAVIGATION] Opened next public room (16/∞): nina_blazex — https://stripchat.com/nina_blazex
-2026-12-11 22:32:53 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
-2026-12-11 22:32:53 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:32:53 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
-2026-12-11 22:32:53 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:32:58 | INFO     | promotion | [CHAT MESSAGE] One public send attempt completed; cleared_after_click=False
-2026-12-11 22:32:58 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=send_clicked_unconfirmed
-2026-12-11 22:32:58 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 3.8 seconds
-2026-12-11 22:33:02 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=3.6/3.6s
-2026-12-11 22:33:02 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:33:02 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:33:02 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:33:02 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=16 skipped=0 attempted=16
-2026-12-11 22:33:02 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:33:02 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:33:03 | INFO     | promotion | [PAGE] Ready: state=complete phase=configured public listing after room inspection
-2026-12-11 22:33:03 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Sara_fun
-2026-12-11 22:33:03 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:33:03 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/Sara_fun
-2026-12-11 22:33:04 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/Sara_fun current=https://stripchat.com/Sara_fun
-2026-12-11 22:33:04 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:33:04 | INFO     | promotion | [NAVIGATION] Opened next public room (17/∞): Sara_fun — https://stripchat.com/Sara_fun
-2026-12-11 22:33:04 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
-2026-12-11 22:33:04 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:33:04 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=complete; continuing structural detection
-2026-12-11 22:33:04 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:33:09 | INFO     | promotion | [VIDEO] Clicked explicit player control 'Stripchat toggle overlay' (kind=stripchat_toggle_overlay method=webdriver_native player_roots=6 live_overlays=1); waiting for decoded frame
-2026-12-11 22:33:09 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=2 frame=0x0 paused=False css=inline/visible rect=925x737 source=True error=0 parent=video-element-wrapper video-element-wrapper--loading]
-2026-12-11 22:33:10 | INFO     | promotion | [CHAT MESSAGE] One public send attempt completed; cleared_after_click=False
-2026-12-11 22:33:10 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=send_clicked_unconfirmed
-2026-12-11 22:33:10 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 8.3 seconds
-2026-12-11 22:33:15 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/8.1s after public chat and video became ready
-2026-12-11 22:33:18 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=8.1/8.1s
-2026-12-11 22:33:18 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:33:18 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:33:18 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:33:18 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=17 skipped=0 attempted=17
-2026-12-11 22:33:18 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:33:18 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:33:19 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
-2026-12-11 22:33:19 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/jackiediary
-2026-12-11 22:33:19 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:33:19 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/jackiediary
-2026-12-11 22:33:20 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/jackiediary current=https://stripchat.com/jackiediary
-2026-12-11 22:33:20 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:33:20 | INFO     | promotion | [NAVIGATION] Opened next public room (18/∞): jackiediary — https://stripchat.com/jackiediary
-2026-12-11 22:33:20 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
-2026-12-11 22:33:20 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:33:20 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
-2026-12-11 22:33:20 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:33:25 | INFO     | promotion | [VIDEO] Clicked explicit player control 'Stripchat toggle overlay' (kind=stripchat_toggle_overlay method=webdriver_native player_roots=6 live_overlays=1); waiting for decoded frame
-2026-12-11 22:33:25 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=2 frame=0x0 paused=True css=inline/visible rect=925x737 source=True error=0 parent=video-element-wrapper video-element-wrapper--loading]
-
-[PUBLIC ROOM CANDIDATES]
-# 1  Pauliny23sex  https://stripchat.com/Pauliny23sex
-# 2  Naughty_Bianca  https://stripchat.com/Naughty_Bianca
-# 3  ari_rosex  https://stripchat.com/ari_rosex
-# 4  ava_bbyxo  https://stripchat.com/ava_bbyxo
-# 5  Dixie_grey1  https://stripchat.com/Dixie_grey1
-# 6  nina_blazex  https://stripchat.com/nina_blazex
-# 7  candyclaws05  https://stripchat.com/candyclaws05
-# 8  jacepaie  https://stripchat.com/jacepaie
-# 9  DestinyReece  https://stripchat.com/DestinyReece
-#10  Controllercutie  https://stripchat.com/Controllercutie
-#11  Pauliny23sex  https://stripchat.com/jasminnee_
-#12  Pauliny23sex  https://stripchat.com/Evaa_rosex
-#13  laylavaughtt  https://stripchat.com/laylavaughtt
-#14  blonde_exe  https://stripchat.com/blonde_exe
-#15  PollyLolly  https://stripchat.com/PollyLolly
-#16  LolliePopsXXX  https://stripchat.com/LolliePopsXXX
-#17  IreneHabibi  https://stripchat.com/IreneHabibi
-#18  Palmer__  https://stripchat.com/Palmer__
-#19  Msbutterworths  https://stripchat.com/Msbutterworths
-#20  MissCumberdale  https://stripchat.com/MissCumberdale
-#21  princessmoon129  https://stripchat.com/princessmoon129
-#22  ArieliciousXXX  https://stripchat.com/ArieliciousXXX
-#23  Sara_fun  https://stripchat.com/Sara_fun
-#24  BadLilAngelXXX  https://stripchat.com/BadLilAngelXXX
-#25  CherrySmirkXXX  https://stripchat.com/CherrySmirkXXX
-#26  jackiediary  https://stripchat.com/jackiediary
-#27  xoxoamberr  https://stripchat.com/xoxoamberr
-#28  LollyPollly  https://stripchat.com/LollyPollly
-#29  amaridafairyduh  https://stripchat.com/amaridafairyduh
-#30  Msbutterworths  https://stripchat.com/MayaRouse
-
-[CHAT UI INSPECTION]
-Visible chat containers: 10
-Visible chat composer fields: 1
-Visible chat-related controls: 4
-Message contents read: no
-01. tag=input type=text role=- enabled=True
-
-[PUBLIC ROOM CANDIDATES]
-# 1  mollyflwers  https://chaturbate.com/mollyflwers/
-# 2  miablueye  https://chaturbate.com/miablueye/
-# 3  honeyyy95  https://chaturbate.com/honeyyy95/
-# 4  hayleex  https://chaturbate.com/hayleex/
-# 5  mia_dynasty  https://chaturbate.com/mia_dynasty/
-# 6  brazilians_doitbetter  https://chaturbate.com/brazilians_doitbetter/
-# 7  ellinrose  https://chaturbate.com/ellinrose/
-# 8  shiny_lily  https://chaturbate.com/shiny_lily/
-# 9  PROMOTED  https://chaturbate.com/firemen6306/
-#10  linalive2005  https://chaturbate.com/linalive2005/
-#11  letiziafulkers1  https://chaturbate.com/letiziafulkers1/
-#12  val_baby  https://chaturbate.com/val_baby/
-#13  jeangreybianca  https://chaturbate.com/jeangreybianca/
-#14  julcy_peach  https://chaturbate.com/julcy_peach/
-#15  bellapazzia13  https://chaturbate.com/bellapazzia13/
-#16  lil_eva  https://chaturbate.com/lil_eva/
-#17  charlottieeeexx  https://chaturbate.com/charlottieeeexx/
-#18  dietmountaindew_  https://chaturbate.com/dietmountaindew_/
-#19  chroniclove  https://chaturbate.com/chroniclove/
-#20  kimilee22  https://chaturbate.com/kimilee22/
-#21  pinkloving  https://chaturbate.com/pinkloving/
-#22  allegraschroeter  https://chaturbate.com/allegraschroeter/
-#23  hollyextra  https://chaturbate.com/hollyextra/
-#24  naughtysammx  https://chaturbate.com/naughtysammx/
-#25  indulgencex  https://chaturbate.com/indulgencex/
-#26  nuryforerogh  https://chaturbate.com/nuryforerogh/
-#27  oooops__  https://chaturbate.com/oooops__/
-#28  vanandjuani  https://chaturbate.com/vanandjuani/
-#29  dovia  https://chaturbate.com/dovia/
-#30  elizabeth_swan18  https://chaturbate.com/elizabeth_swan18/
-#31  itsdanielriversxxx  https://chaturbate.com/itsdanielriversxxx/
-#32  jenie_fire  https://chaturbate.com/jenie_fire/
-#33  elliemore  https://chaturbate.com/elliemore/
-#34  mary_meys  https://chaturbate.com/mary_meys/
-#35  scarletterose_504259  https://chaturbate.com/scarletterose_504259/
-#36  rossy_rose_  https://chaturbate.com/rossy_rose_/
-#37  camillemong  https://chaturbate.com/camillemong/
-#38  karlenegries  https://chaturbate.com/karlenegries/
-#39  sam_y_sen  https://chaturbate.com/sam_y_sen/
-#40  evalims  https://chaturbate.com/evalims/
-#41  masters_sexx  https://chaturbate.com/masters_sexx/
-#42  oke_doke  https://chaturbate.com/oke_doke/
-#43  like_pie  https://chaturbate.com/like_pie/
-#44  liia_sweett  https://chaturbate.com/liia_sweett/
-#45  dora_sexplorer  https://chaturbate.com/dora_sexplorer/
-#46  amazing_group_hot69  https://chaturbate.com/amazing_group_hot69/
-#47  vixenp  https://chaturbate.com/vixenp/
-#48  mbca  https://chaturbate.com/mbca/
-#49  salimurr  https://chaturbate.com/salimurr/
-#50  cyanide_candys  https://chaturbate.com/cyanide_candys/
-#51  sexxylaurab  https://chaturbate.com/sexxylaurab/
-#52  my_eyes_higher  https://chaturbate.com/my_eyes_higher/
-#53  juliyajam  https://chaturbate.com/juliyajam/
-#54  _babby_doll  https://chaturbate.com/_babby_doll/
-#55  legswattitude  https://chaturbate.com/legswattitude/
-#56  mikaelafranch  https://chaturbate.com/mikaelafranch/
-#57  santaarnow  https://chaturbate.com/santaarnow/
-#58  sweetdreamvic  https://chaturbate.com/sweetdreamvic/
-#59  adr_twink  https://chaturbate.com/adr_twink/
-#60  ketrinlove  https://chaturbate.com/ketrinlove/
-
-[CHAT UI INSPECTION]
-Visible chat containers: 10
-Visible chat composer fields: 1
-Visible chat-related controls: 6
-Message contents read: no
-01. tag=input type=text role=- enabled=True
-
-[CHAT UI INSPECTION]
-Visible chat containers: 10
-Visible chat composer fields: 1
-Visible chat-related controls: 7
-Message contents read: no
-01. tag=input type=text role=- enabled=True
-
-[CHAT UI INSPECTION]
-Visible chat containers: 10
-Visible chat composer fields: 1
-Visible chat-related controls: 4
-Message contents read: no
-01. tag=input type=text role=- enabled=True
-
-[CHAT UI INSPECTION]
-Visible chat containers: 10
-Visible chat composer fields: 1
-Visible chat-related controls: 6
-Message contents read: no
-01. tag=input type=text role=- enabled=True
-
-[CHAT UI INSPECTION]
-Visible chat containers: 10
-Visible chat composer fields: 1
-Visible chat-related controls: 6
-Message contents read: no
-01. tag=input type=text role=- enabled=True
-
-[CHAT UI INSPECTION]
-Visible chat containers: 10
-Visible chat composer fields: 1
-Visible chat-related controls: 8
-Message contents read: no
-01. tag=input type=text role=- enabled=True
-
-[CHAT UI INSPECTION]
-Visible chat containers: 10
-Visible chat composer fields: 1
-Visible chat-related controls: 10
-Message contents read: no
-01. tag=input type=text role=- enabled=True
-
-[CHAT UI INSPECTION]
-Visible chat containers: 10
-Visible chat composer fields: 1
-Visible chat-related controls: 5
-Message contents read: no
-01. tag=input type=text role=- enabled=True
-
-[CHAT UI INSPECTION]
-Visible chat containers: 10
-Visible chat composer fields: 1
-Visible chat-related controls: 8
-Message contents read: no
-01. tag=input type=text role=- enabled=True
-
-[CHAT UI INSPECTION]
-Visible chat containers: 10
-Visible chat composer fields: 1
-Visible chat-related controls: 7
-Message contents read: no
-01. tag=input type=text role=- enabled=True
-
-[CHAT UI INSPECTION]
-Visible chat containers: 10
-Visible chat composer fields: 1
-Visible chat-related controls: 9
-Message contents read: no
-01. tag=input type=text role=- enabled=True
-
-[CHAT UI INSPECTION]
-Visible chat containers: 10
-Visible chat composer fields: 1
-Visible chat-related controls: 6
-Message contents read: no
-01. tag=input type=text role=- enabled=True
-
-[CHAT UI INSPECTION]
-Visible chat containers: 10
-Visible chat composer fields: 1
-Visible chat-related controls: 18
-Message contents read: no
-01. tag=input type=text role=- enabled=True
-
-[CHAT UI INSPECTION]
-Visible chat containers: 10
-Visible chat composer fields: 1
-Visible chat-related controls: 5
-Message contents read: no
-01. tag=input type=text role=- enabled=True
-
-[CHAT UI INSPECTION]
-Visible chat containers: 10
-Visible chat composer fields: 1
-Visible chat-related controls: 11
-Message contents read: no
-01. tag=input type=text role=- enabled=True
-
-[CHAT UI INSPECTION]
-Visible chat containers: 10
-Visible chat composer fields: 1
-Visible chat-related controls: 7
-Message contents read: no
-01. tag=input type=text role=- enabled=True
-
-[CHAT UI INSPECTION]
-Visible chat containers: 10
-Visible chat composer fields: 1
-Visible chat-related controls: 7
-Message contents read: no2026-12-11 22:33:26 | INFO     | promotion | [CHAT MESSAGE] One public send attempt completed; cleared_after_click=False
-2026-12-11 22:33:26 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=send_clicked_unconfirmed
-2026-12-11 22:33:26 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 3.0 seconds
-2026-12-11 22:33:29 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=2.8/2.8s
-2026-12-11 22:33:29 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
-2026-12-11 22:33:29 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
-2026-12-11 22:33:29 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T192758Z-f59751/screenshots/stripchat_selected_public_room_chat.png
-2026-12-11 22:33:29 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=18 skipped=0 attempted=18
-2026-12-11 22:33:29 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:33:29 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:33:30 | INFO     | promotion | [PAGE] Ready: state=complete phase=configured public listing after room inspection
-2026-12-11 22:33:30 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/ava_bbyxo
-2026-12-11 22:33:30 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:33:30 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/ava_bbyxo
-2026-12-11 22:33:31 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/ava_bbyxo current=https://stripchat.com/ava_bbyxo
-2026-12-11 22:33:31 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:33:31 | INFO     | promotion | [NAVIGATION] Opened next public room (19/∞): ava_bbyxo — https://stripchat.com/ava_bbyxo
-2026-12-11 22:33:31 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:33:31 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=complete; continuing structural detection
-2026-12-11 22:33:31 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:33:36 | INFO     | promotion | [ROOM FILTER] No video or explicit Play/Live control 5.3s after document readiness (player_container_not_found; player_roots=0 live_overlays=0); skipping room
-2026-12-11 22:33:36 | INFO     | promotion | [ROOM RELOAD] Evaluating same-room reload: reason=video_missing_no_play_live_control already_reloaded=False
-2026-12-11 22:33:37 | WARNING  | promotion | [ROOM RELOAD] Public-room UI was not ready; refreshing the same room once before skipping it
-2026-12-11 22:33:37 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room after one reload)
-2026-12-11 22:33:38 | INFO     | promotion | [PAGE] Ready: state=complete phase=public room after one reload
-2026-12-11 22:33:38 | INFO     | promotion | [ROOM RELOAD] Refreshed the same public room; room inspection continues
-2026-12-11 22:33:38 | INFO     | promotion | [ROOM RELOAD] Continuing the same room after its one allowed reload
-2026-12-11 22:33:38 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:33:38 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=complete; continuing structural detection
-2026-12-11 22:33:38 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:33:43 | INFO     | promotion | [ROOM FILTER] No video or explicit Play/Live control 5.3s after document readiness (player_container_not_found; player_roots=0 live_overlays=0); skipping room
-2026-12-11 22:33:43 | INFO     | promotion | [ROOM RELOAD] Evaluating same-room reload: reason=video_missing_no_play_live_control already_reloaded=True
-2026-12-11 22:33:43 | INFO     | promotion | [ROOM FILTER] Returning to listing after video_missing_no_play_live_control; skipped=1 completed=18 attempted=19
-2026-12-11 22:33:43 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
-2026-12-11 22:33:43 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
-2026-12-11 22:33:44 | INFO     | promotion | [PAGE] Ready: state=complete phase=configured public listing after room inspection
-2026-12-11 22:33:44 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/CherrySmirkXXX
-2026-12-11 22:33:44 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
-2026-12-11 22:33:44 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/CherrySmirkXXX
-2026-12-11 22:33:45 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/CherrySmirkXXX current=https://stripchat.com/CherrySmirkXXX
-2026-12-11 22:33:45 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
-2026-12-11 22:33:45 | INFO     | promotion | [NAVIGATION] Opened next public room (20/∞): CherrySmirkXXX — https://stripchat.com/CherrySmirkXXX
-2026-12-11 22:33:45 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
-2026-12-11 22:33:45 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
-2026-12-11 22:33:45 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=complete; continuing structural detection
-2026-12-11 22:33:45 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
-2026-12-11 22:33:50 | INFO     | promotion | [CHAT MESSAGE] One public send attempt completed; cleared_after_click=False
-2026-12-11 22:33:50 | INFO     | promotion | [CHAT MESSAGE] attempted=True sent_confirmed=False status=send_clicked_unconfirmed
-2026-12-11 22:33:50 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 9.5 seconds
-2026-12-11 22:33:52 | WARNING  | promotion | [ACCESS GATE] stripchat presented a protective/access gate (gate_inspection_unavailable, marker=None); stopping only this platform worker without a manual prompt
-2026-12-11 22:33:52 | WARNING  | promotion | [ACCESS GATE] stripchat worker stopped; the other platform continues
-2026-12-11 22:33:52 | INFO     | promotion | [DONE] All configured platform inspections completed
-2026-12-11 22:33:52 | INFO     | promotion | Diagnostics ready: local=diagnostics/runs/20261211T192758Z-f59751 publication=disabled
-2026-12-11 22:33:54 | INFO     | promotion | Browser session closed
-2026-12-11 22:33:56 | INFO     | promotion | Browser session closed
-2026-12-11 22:33:56 | INFO     | promotion | Finished. Platform=stripchat URL=unknown
-
-01. tag=input type=text role=- enabled=True
-
-[CHAT UI INSPECTION]
-Visible chat containers: 10
-Visible chat composer fields: 1
-Visible chat-related controls: 7
-Message contents read: no
-01. tag=input type=text role=- enabled=True
+2026-12-11 22:40:22 | INFO     | promotion | Starting promotion
+2026-12-11 22:40:22 | INFO     | promotion | Dual-window mode enabled: stripchat left, chaturbate right
+2026-12-11 22:40:22 | INFO     | promotion | [BROWSER] Persistent Chrome profile: /home/oleg/.local/share/promotion/chrome-profile
+2026-12-11 22:40:22 | INFO     | promotion | [BROWSER] Preferred interface language: English (en-US)
+2026-12-11 22:40:22 | INFO     | promotion | Using browser binary: /usr/bin/chromium
+2026-12-11 22:40:22 | INFO     | promotion | Using ChromeDriver: /usr/bin/chromedriver
+2026-12-11 22:40:23 | WARNING  | promotion | [BROWSER] Desktop changed requested window geometry: requested={'x': 0, 'y': 0, 'width': 960, 'height': 1080} actual={'height': 1056, 'width': 960, 'x': 0, 'y': 34}
+2026-12-11 22:40:23 | INFO     | promotion | [BROWSER] Started: chrome (page_load_strategy=none, locale=en-US)
+2026-12-11 22:40:23 | INFO     | promotion | [BROWSER] Persistent Chrome profile: /home/oleg/.local/share/promotion/chaturbate-profile
+2026-12-11 22:40:23 | INFO     | promotion | [BROWSER] Preferred interface language: English (en-US)
+2026-12-11 22:40:23 | INFO     | promotion | Using browser binary: /usr/bin/chromium
+2026-12-11 22:40:23 | INFO     | promotion | Using ChromeDriver: /usr/bin/chromedriver
+2026-12-11 22:40:24 | INFO     | promotion | [BROWSER] Window geometry confirmed: {'height': 1080, 'width': 960, 'x': 960, 'y': 0}
+2026-12-11 22:40:24 | INFO     | promotion | [BROWSER] Started: chrome (page_load_strategy=none, locale=en-US)
+2026-12-11 22:40:24 | INFO     | promotion | [BROWSER] Split layout: Stripchat left (960x1080), Chaturbate right (960x1080)
+2026-12-11 22:40:24 | INFO     | promotion | [BROWSER] Separate persistent profiles are active; sign in manually in each site window
+2026-12-11 22:40:24 | INFO     | promotion | [NAVIGATION] Opening configured official Stripchat page: https://stripchat.com/
+2026-12-11 22:40:24 | INFO     | promotion | [NAVIGATION] Landing-page request dispatched: https://stripchat.com/
+2026-12-11 22:40:24 | INFO     | promotion | [NAVIGATION] Opening configured official Chaturbate page: https://chaturbate.com/
+2026-12-11 22:40:24 | INFO     | promotion | [NAVIGATION] Chaturbate landing-page request dispatched: https://chaturbate.com/
+2026-12-11 22:40:24 | INFO     | promotion | Diagnostics collection started: 20261211T194024Z-dc9b6a
+2026-12-11 22:40:24 | INFO     | promotion | Starting platform=stripchat scenario=inspect
+2026-12-11 22:40:24 | INFO     | promotion | [DUAL] Running the same inspection scenario concurrently on stripchat and chaturbate
+2026-12-11 22:40:24 | INFO     | promotion | [STEP 1/5] Waiting for the selected landing page
+2026-12-11 22:40:24 | INFO     | promotion | [WAIT] Waiting up to 20.0 seconds for page readiness (landing page)
+2026-12-11 22:40:24 | INFO     | promotion | [STEP 1/5] Waiting for the selected landing page
+2026-12-11 22:40:24 | INFO     | promotion | [WAIT] Waiting up to 20.0 seconds for page readiness (landing page)
+2026-12-11 22:40:27 | INFO     | promotion | [PAGE] Ready: state=interactive phase=landing page
+2026-12-11 22:40:27 | INFO     | promotion | [STEP 2/5] Checking the site-entry Continue control
+2026-12-11 22:40:28 | INFO     | promotion | [PAGE] Ready: state=interactive phase=landing page
+2026-12-11 22:40:28 | INFO     | promotion | [STEP 2/5] Checking the site-entry Continue control
+2026-12-11 22:40:29 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
+2026-12-11 22:40:29 | INFO     | promotion | [NAVIGATION] Continue is not visible yet; discovery will keep checking
+2026-12-11 22:40:29 | INFO     | promotion | No unambiguous cookie-consent Accept control found; no generic Accept button was clicked
+2026-12-11 22:40:29 | INFO     | promotion | [LOCALE] Browser language=en-US page language=en
+2026-12-11 22:40:35 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T194024Z-dc9b6a/screenshots/stripchat_page_before_continue_or_room_detection.png
+2026-12-11 22:40:35 | INFO     | promotion | [STEP 3/5] Discovering a random public room: budget=15 s
+2026-12-11 22:40:35 | INFO     | promotion | [DEBUG] Room-load budget after room click: 18 s
+2026-12-11 22:40:36 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
+2026-12-11 22:40:36 | INFO     | promotion | [DISCOVERY] Added 30 new public room(s); unique_pool=30
+2026-12-11 22:40:36 | INFO     | promotion | [DISCOVERY] Still scanning: visible=30 unique_pool=30 elapsed=1.5/15 s url=https://stripchat.com/
+2026-12-11 22:40:38 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
+2026-12-11 22:40:38 | INFO     | promotion | [NAVIGATION] Continue is not visible yet; discovery will keep checking
+2026-12-11 22:40:38 | INFO     | promotion | No unambiguous cookie-consent Accept control found; no generic Accept button was clicked
+2026-12-11 22:40:38 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
+2026-12-11 22:40:38 | INFO     | promotion | [SELECTION] Random public room selected from 30 eligible candidate(s): OdetteAven — https://stripchat.com/OdetteAven
+2026-12-11 22:40:38 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/OdetteAven
+2026-12-11 22:40:39 | INFO     | promotion | [NAVIGATION] Public room link clicked from fresh DOM: https://stripchat.com/OdetteAven label='unnamed'
+2026-12-11 22:40:39 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T194024Z-dc9b6a/screenshots/selected_room_card_after_click.png
+2026-12-11 22:40:39 | INFO     | promotion | [NAVIGATION] Random public room card clicked; starting 18-second room-load and chat-detection timer
+2026-12-11 22:40:39 | INFO     | promotion | [STEP 4/5] Waiting for the public room and its chat interface
+2026-12-11 22:40:39 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-11 22:40:39 | INFO     | promotion | [CHAT] root_found=false candidates=1 containers=0 composers=0 ready_state=complete; continuing structural detection
+2026-12-11 22:40:39 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-11 22:40:39 | INFO     | promotion | [LOCALE] Browser language=en-US page language=en
+2026-12-11 22:40:42 | INFO     | promotion | [CHAT MESSAGE] attempted=False sent_confirmed=False status=disabled
+2026-12-11 22:40:42 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 10.9 seconds
+2026-12-11 22:40:46 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T194024Z-dc9b6a/screenshots/chaturbate_page_before_continue_or_room_detection.png
+2026-12-11 22:40:46 | INFO     | promotion | [STEP 3/5] Discovering a random public room: budget=15 s
+2026-12-11 22:40:46 | INFO     | promotion | [DEBUG] Room-load budget after room click: 18 s
+2026-12-11 22:40:48 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/10.9s after public chat and video became ready
+2026-12-11 22:40:53 | INFO     | promotion | [ROOM DWELL] elapsed=10.1/10.9s after public chat and video became ready
+2026-12-11 22:40:53 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=11.0/10.9s
+2026-12-11 22:40:53 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
+2026-12-11 22:40:53 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
+2026-12-11 22:40:54 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T194024Z-dc9b6a/screenshots/stripchat_selected_public_room_chat.png
+2026-12-11 22:40:54 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=1 skipped=0 attempted=1
+2026-12-11 22:40:54 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
+2026-12-11 22:40:54 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-11 22:40:55 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-11 22:40:55 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/-missbehaving-
+2026-12-11 22:40:55 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-11 22:40:55 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/-missbehaving-
+2026-12-11 22:40:55 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/-missbehaving- current=https://stripchat.com/-missbehaving-
+2026-12-11 22:40:55 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-11 22:40:55 | INFO     | promotion | [NAVIGATION] Opened next public room (2/∞): -missbehaving- — https://stripchat.com/-missbehaving-
+2026-12-11 22:40:55 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
+2026-12-11 22:40:56 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-11 22:40:56 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
+2026-12-11 22:40:56 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-11 22:40:58 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT="I'm Over 18"
+2026-12-11 22:40:59 | INFO     | promotion | [DISCOVERY] Added 60 new public room(s); unique_pool=60
+2026-12-11 22:40:59 | INFO     | promotion | [SELECTION] Random public room selected from 60 eligible candidate(s): lil_eva — https://chaturbate.com/lil_eva/
+2026-12-11 22:40:59 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://chaturbate.com/lil_eva/
+2026-12-11 22:40:59 | INFO     | promotion | [NAVIGATION] Public room link clicked from fresh DOM: https://chaturbate.com/lil_eva/ label='unnamed'
+2026-12-11 22:40:59 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T194024Z-dc9b6a/screenshots/selected_room_card_after_click.png
+2026-12-11 22:40:59 | INFO     | promotion | [NAVIGATION] Chaturbate room URL verified after card click: https://chaturbate.com/lil_eva/
+2026-12-11 22:40:59 | INFO     | promotion | [NAVIGATION] Random public room card clicked; starting 18-second room-load and chat-detection timer
+2026-12-11 22:40:59 | INFO     | promotion | [STEP 4/5] Waiting for the public room and its chat interface
+2026-12-11 22:40:59 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-11 22:40:59 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=0 frame=0x0 paused=True css=inline/visible rect=0x0 source=False error=0 parent=video-js vjs-default-skin vjs-paused vjs-controls-disabled vjs-workinghover vjs-v7 vjs-user-active]
+2026-12-11 22:41:01 | INFO     | promotion | [CHAT MESSAGE] attempted=False sent_confirmed=False status=disabled
+2026-12-11 22:41:01 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 6.1 seconds
+2026-12-11 22:41:03 | INFO     | promotion | [CHAT MESSAGE] attempted=False sent_confirmed=False status=disabled
+2026-12-11 22:41:03 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 4.2 seconds
+2026-12-11 22:41:06 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/6.1s after public chat and video became ready
+2026-12-11 22:41:07 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=6.2/6.1s
+2026-12-11 22:41:07 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
+2026-12-11 22:41:07 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
+2026-12-11 22:41:07 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T194024Z-dc9b6a/screenshots/stripchat_selected_public_room_chat.png
+2026-12-11 22:41:07 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=2 skipped=0 attempted=2
+2026-12-11 22:41:07 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
+2026-12-11 22:41:07 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-11 22:41:07 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=4.2/4.2s
+2026-12-11 22:41:07 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_and_video_ready
+2026-12-11 22:41:07 | INFO     | promotion | [VIDEO] playable_video_found=true visible=1 ready=1 elements=1
+2026-12-11 22:41:08 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T194024Z-dc9b6a/screenshots/chaturbate_selected_public_room_chat.png
+2026-12-11 22:41:08 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=1 skipped=0 attempted=1
+2026-12-11 22:41:08 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://chaturbate.com/
+2026-12-11 22:41:08 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-11 22:41:08 | INFO     | promotion | [PAGE] Ready: state=complete phase=configured public listing after room inspection
+2026-12-11 22:41:08 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/xoxoamberr
+2026-12-11 22:41:08 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-11 22:41:08 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/xoxoamberr
+2026-12-11 22:41:09 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-11 22:41:09 | INFO     | promotion | [DISCOVERY] Rebuilt Chaturbate candidate pool from the current listing DOM: 0 card(s)
+2026-12-11 22:41:09 | INFO     | promotion | [DISCOVERY] Current listing has no unused eligible cards; rescanning and scrolling for live candidates
+2026-12-11 22:41:09 | INFO     | promotion | [SCROLL] Looking for additional rooms after a skipped candidate: position=669/5542
+2026-12-11 22:41:09 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/xoxoamberr current=https://stripchat.com/xoxoamberr
+2026-12-11 22:41:09 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-11 22:41:09 | INFO     | promotion | [NAVIGATION] Opened next public room (3/∞): xoxoamberr — https://stripchat.com/xoxoamberr
+2026-12-11 22:41:09 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
+2026-12-11 22:41:09 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-11 22:41:09 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=complete; continuing structural detection
+2026-12-11 22:41:09 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-11 22:41:10 | INFO     | promotion | [DISCOVERY] Refreshed listing yielded 59 eligible public room(s)
+2026-12-11 22:41:10 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://chaturbate.com/allegraschroeter/
+2026-12-11 22:41:10 | INFO     | promotion | [NAVIGATION] Public room link clicked from fresh DOM: https://chaturbate.com/allegraschroeter/ label='unnamed'
+2026-12-11 22:41:10 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261211T194024Z-dc9b6a/screenshots/selected_room_card_after_click.png
+2026-12-11 22:41:10 | INFO     | promotion | [NAVIGATION] Chaturbate room URL verified after card click: https://chaturbate.com/allegraschroeter/
+2026-12-11 22:41:10 | INFO     | promotion | [NAVIGATION] Next candidate opened using card_click
+2026-12-11 22:41:10 | INFO     | promotion | [NAVIGATION] Opened next public room (2/∞): allegraschroeter — https://chaturbate.com/allegraschroeter/
+2026-12-11 22:41:10 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-11 22:41:10 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=1 first[ready=0 network=0 frame=0x0 paused=True css=inline/visible rect=0x0 source=False error=0 parent=video-js vjs-default-skin vjs-paused vjs-controls-disabled vjs-workinghover vjs-v7 vjs-user-active]

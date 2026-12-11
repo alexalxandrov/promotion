@@ -25,7 +25,7 @@ CONTINUE_BUTTON_TEXT = "I'm Over 18"
 # One configured message may be posted in public chat, with a hard cap of two
 # send attempts per platform run. No private messages or recipient lists.
 CHAT_MESSAGE_TEXT = "hiiii)"
-CHAT_MESSAGE_AUTOMATION_ENABLED = True
+CHAT_MESSAGE_AUTOMATION_ENABLED = False
 
 
 def build_registry() -> Registry:
