@@ -610,7 +610,6 @@ class InspectInterfaceScenario:
 
             # Each room has a fresh load budget; Chaturbate may receive one
             # same-room reload before the candidate is skipped.
-            # finite because the adapter records every attempted mirror host.
             while not room_inspected and "room_inspection" not in result and not browser_session_lost:
                 room_deadline = time.monotonic() + room_load_timeout
                 last_status_log = 0.0
