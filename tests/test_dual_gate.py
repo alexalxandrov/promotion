@@ -4,7 +4,11 @@ from __future__ import annotations
 import unittest
 from unittest.mock import Mock, patch
 
-from core.dual_gate import DualGateCoordinator, PlatformGateDetected
+from core.dual_gate import (
+    CLOUDFLARE_REFRESH_GRACE_SECONDS,
+    DualGateCoordinator,
+    PlatformGateDetected,
+)
 
 
 class DualGateCoordinatorTests(unittest.TestCase):
@@ -56,7 +60,45 @@ class DualGateCoordinatorTests(unittest.TestCase):
         driver.refresh.assert_called_once_with()
         self.assertEqual(platform.manual_gate_report.call_count, 2)
 
-    def test_cloudflare_gate_still_stops_after_one_refresh_if_it_persists(self):
+    def test_cloudflare_challenge_that_clears_during_grace_period_resumes(self):
+        logger = Mock()
+        coordinator = DualGateCoordinator(("stripchat", "chaturbate"), logger)
+        platform = Mock()
+        platform.name = "chaturbate"
+        # First report detects Cloudflare; subsequent passive checks remain blocked
+        # briefly, then show the ordinary page has loaded.
+        platform.manual_gate_report.side_effect = [
+            {"detected": True, "reason": "cloudflare_challenge"},
+            {"detected": True, "reason": "cloudflare_challenge"},
+            {"detected": True, "reason": "cloudflare_challenge"},
+            {"detected": False, "reason": "no_visible_gate"},
+        ]
+        driver = Mock()
+        driver.current_url = "https://chaturbate.com/example_room/?__cf_chl_rt_tk=x"
+        context = Mock(platform_name="chaturbate", driver=driver)
+
+        class FakeClock:
+            now = 0.0
+
+            def monotonic(self):
+                return self.now
+
+            def sleep(self, seconds):
+                self.now += seconds
+
+        clock = FakeClock()
+        with (
+            patch("core.dual_gate.time.sleep", side_effect=clock.sleep),
+            patch("core.dual_gate.time.monotonic", side_effect=clock.monotonic),
+        ):
+            result = coordinator.wait_if_needed(context, platform)
+
+        self.assertFalse(result)
+        driver.refresh.assert_called_once_with()
+        self.assertEqual(platform.manual_gate_report.call_count, 4)
+        self.assertLessEqual(clock.now, CLOUDFLARE_REFRESH_GRACE_SECONDS)
+
+    def test_cloudflare_gate_still_stops_after_one_refresh_and_full_grace_if_it_persists(self):
         logger = Mock()
         coordinator = DualGateCoordinator(("stripchat", "chaturbate"), logger)
         platform = Mock()
@@ -69,15 +111,26 @@ class DualGateCoordinatorTests(unittest.TestCase):
         driver.current_url = "https://chaturbate.com/example_room/?__cf_chl_rt_tk=x"
         context = Mock(platform_name="chaturbate", driver=driver)
 
+        class FakeClock:
+            now = 0.0
+
+            def monotonic(self):
+                return self.now
+
+            def sleep(self, seconds):
+                self.now += seconds
+
+        clock = FakeClock()
         with (
-            patch("core.dual_gate.time.sleep"),
-            patch("core.dual_gate.time.monotonic", side_effect=[10.0, 11.0, 15.0]),
+            patch("core.dual_gate.time.sleep", side_effect=clock.sleep),
+            patch("core.dual_gate.time.monotonic", side_effect=clock.monotonic),
         ):
             with self.assertRaises(PlatformGateDetected):
                 coordinator.wait_if_needed(context, platform)
 
         driver.refresh.assert_called_once_with()
-        self.assertEqual(platform.manual_gate_report.call_count, 2)
+        self.assertGreaterEqual(clock.now, CLOUDFLARE_REFRESH_GRACE_SECONDS)
+        self.assertGreater(platform.manual_gate_report.call_count, 2)
 
     def test_transient_site_error_gets_one_normal_refresh_and_is_rechecked(self):
         logger = Mock()

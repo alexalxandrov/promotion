@@ -1635,11 +1635,13 @@ class StripchatAdapter(PlatformAdapter):
                 if not composer_text and last_count > before_count:
                     self._messages_sent_count += 1
                     context.logger.info(
-                        "[CHAT MESSAGE] Public message delivery confirmed: count=%d/%d",
+                        "[CHAT MESSAGE] platform=%s public message delivery confirmed: count=%d/%d",
+                        self.name,
                         self._messages_sent_count,
                         self._max_public_messages_per_run,
                     )
                     return {
+                        "platform": self.name,
                         "attempted": True,
                         "sent": True,
                         "status": "sent_confirmed",
@@ -1651,8 +1653,9 @@ class StripchatAdapter(PlatformAdapter):
                 time.sleep(0.2)
 
             context.logger.warning(
-                "[CHAT MESSAGE] Send was clicked but delivery could not be confirmed; "
-                "no duplicate retry will be attempted"
+                "[CHAT MESSAGE] platform=%s Send was clicked but delivery could not be confirmed; "
+                "no duplicate retry will be attempted",
+                self.name,
             )
             return {
                 "attempted": True,

@@ -247,6 +247,7 @@ class ChaturbateAdapterTests(unittest.TestCase):
 
         result = adapter.send_public_chat_message(context)
 
+        self.assertEqual(result["platform"], "chaturbate")
         self.assertTrue(result["attempted"])
         self.assertTrue(result["sent"])
         self.assertEqual(result["status"], "sent_confirmed")

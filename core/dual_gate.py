@@ -8,6 +8,10 @@ from urllib.parse import urlparse
 from selenium.common.exceptions import TimeoutException, WebDriverException
 
 
+CLOUDFLARE_REFRESH_GRACE_SECONDS = 15.0
+CLOUDFLARE_REFRESH_POLL_SECONDS = 0.5
+
+
 class PlatformGateDetected(RuntimeError):
     """Raised when one platform presents a login or protective-access gate."""
 
@@ -153,8 +157,8 @@ class DualGateCoordinator:
 
         if detected and reason == "cloudflare_challenge":
             # A single ordinary page refresh is allowed for an intermittent
-            # Cloudflare interstitial. This does not solve or click the challenge.
-            # If it remains after refresh, the worker stops normally.
+            # Cloudflare interstitial. Wait passively for it to clear; never solve,
+            # click, or repeatedly refresh the challenge. If it persists, stop this worker.
             try:
                 parsed = urlparse(str(context.driver.current_url or ""))
                 refresh_key = f"{site}:{parsed.scheme}://{parsed.netloc}{parsed.path}"
@@ -185,9 +189,17 @@ class DualGateCoordinator:
                         type(exc).__name__,
                     )
 
-                deadline = time.monotonic() + 4.0
+                # Give the site's normal client-side challenge/interstitial
+                # enough time to finish after the single ordinary reload. This is
+                # passive observation only; the challenge is never interacted with.
+                deadline = time.monotonic() + CLOUDFLARE_REFRESH_GRACE_SECONDS
+                self.logger.info(
+                    "[CLOUDFLARE] Waiting up to %.1f seconds for the refreshed page "
+                    "to return normally; no challenge interaction will be attempted",
+                    CLOUDFLARE_REFRESH_GRACE_SECONDS,
+                )
                 while time.monotonic() < deadline:
-                    time.sleep(0.25)
+                    time.sleep(CLOUDFLARE_REFRESH_POLL_SECONDS)
                     try:
                         refreshed_report = report_method(context) if callable(report_method) else {}
                         refreshed_report = refreshed_report or {}
