@@ -79,6 +79,36 @@ class DualGateCoordinatorTests(unittest.TestCase):
         driver.refresh.assert_called_once_with()
         self.assertEqual(platform.manual_gate_report.call_count, 2)
 
+    def test_transient_site_error_gets_one_normal_refresh_and_is_rechecked(self):
+        logger = Mock()
+        coordinator = DualGateCoordinator(("stripchat", "chaturbate"), logger)
+
+        class TransientErrorPlatform:
+            name = "chaturbate"
+
+            def __init__(self):
+                self.error_reports = iter([
+                    {"detected": True, "marker": "something went wrong"},
+                    {"detected": False, "marker": None},
+                ])
+
+            def manual_gate_report(self, _context):
+                return {"detected": False, "reason": "no_visible_gate"}
+
+            def transient_page_error_report(self, _context):
+                return next(self.error_reports)
+
+        platform = TransientErrorPlatform()
+        driver = Mock()
+        driver.current_url = "https://chaturbate.com/example_room/"
+        context = Mock(platform_name="chaturbate", driver=driver)
+
+        with patch("core.dual_gate.time.sleep"):
+            result = coordinator.wait_if_needed(context, platform)
+
+        self.assertFalse(result)
+        driver.refresh.assert_called_once_with()
+
     def test_verification_error_aborts_peer_at_its_next_checkpoint(self):
         coordinator = DualGateCoordinator(("stripchat", "chaturbate"), Mock())
         blocked_platform = Mock()
