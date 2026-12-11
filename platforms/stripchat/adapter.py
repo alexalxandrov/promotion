@@ -1158,7 +1158,7 @@ class StripchatAdapter(PlatformAdapter):
         return True
 
     def send_public_chat_message(self, context) -> dict:
-        """Attempt one configured message per public room; never use private chat."""
+        """Send at most one configured message in a public room during this run."""
         message = self.chat_message_text
         if not message:
             return {"attempted": False, "sent": False, "status": "disabled"}
