@@ -10,6 +10,7 @@ from selenium.common.exceptions import TimeoutException, WebDriverException
 
 CLOUDFLARE_REFRESH_GRACE_SECONDS = 15.0
 CLOUDFLARE_REFRESH_POLL_SECONDS = 0.5
+CLOUDFLARE_MANUAL_WAIT_POLL_SECONDS = 1.0
 
 
 class PlatformGateDetected(RuntimeError):
@@ -24,10 +25,11 @@ class PlatformGateDetected(RuntimeError):
 
 
 class DualGateCoordinator:
-    """Check each browser independently; never pause a peer or prompt for input.
+    """Check browsers independently and isolate protective gates by platform.
 
-    A detected gate ends only the affected platform worker. It is not solved,
-    clicked through, hidden, or retried on another host.
+    A persistent Cloudflare page pauses only its own worker for manual
+    operator resolution. No challenge is solved, clicked, hidden, or bypassed.
+    Other platform workers continue independently.
     """
 
     def __init__(self, platform_names, logger):
@@ -219,12 +221,48 @@ class DualGateCoordinator:
                             f"Could not recheck account/access state for {site} after refresh"
                         ) from exc
 
-                self.logger.warning(
-                    "[CLOUDFLARE] Gate remains after one ordinary refresh (reason=%s, marker=%r); "
-                    "stopping this platform worker without solving or bypassing it",
-                    reason,
-                    report.get("marker"),
-                )
+                if reason == "cloudflare_challenge":
+                    self.logger.warning(
+                        "[CLOUDFLARE] Challenge is still visible after one ordinary refresh; "
+                        "pausing only %s until it is cleared manually in its browser window. "
+                        "No challenge interaction or further refresh will be attempted.",
+                        site,
+                    )
+                    stop_event = getattr(context, "stop_event", None)
+                    while True:
+                        if stop_event is not None and stop_event.is_set():
+                            self.logger.info(
+                                "[CLOUDFLARE] Stop requested while %s was paused for manual review",
+                                site,
+                            )
+                            return False
+                        time.sleep(CLOUDFLARE_MANUAL_WAIT_POLL_SECONDS)
+                        try:
+                            refreshed_report = (
+                                report_method(context) if callable(report_method) else {}
+                            ) or {}
+                        except Exception as exc:
+                            self.abort(exc)
+                            raise RuntimeError(
+                                f"Could not recheck account/access state for {site} "
+                                "while waiting for manual Cloudflare resolution"
+                            ) from exc
+
+                        if not refreshed_report.get("detected"):
+                            self.logger.info(
+                                "[CLOUDFLARE] Challenge cleared manually on %s; "
+                                "resuming this platform worker",
+                                site,
+                            )
+                            return False
+
+                        refreshed_reason = str(
+                            refreshed_report.get("reason") or "protective_or_access_gate"
+                        )
+                        if refreshed_reason != "cloudflare_challenge":
+                            reason = refreshed_reason
+                            report = refreshed_report
+                            break
 
         if detected:
             self.logger.warning(
