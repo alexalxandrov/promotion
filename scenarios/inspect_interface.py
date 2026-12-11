@@ -79,14 +79,16 @@ class InspectInterfaceScenario:
         scan_interval: float,
         scroll_interval: float,
         poll_interval: float,
+        fresh_only: bool = False,
     ) -> list[dict]:
-        """Rescan and scroll the official listing when cached room candidates are exhausted."""
+        """Rescan and scroll the listing, optionally returning only cards seen in this DOM."""
         deadline = time.monotonic() + max(0.0, float(timeout))
         scan_interval = max(0.05, float(scan_interval))
         scroll_interval = max(0.05, float(scroll_interval))
         poll_interval = max(0.05, float(poll_interval))
         last_scan = float("-inf")
         last_scroll = float("-inf")
+        freshly_seen: dict[str, dict] = {}
 
         while time.monotonic() < deadline:
             now = time.monotonic()
@@ -112,9 +114,11 @@ class InspectInterfaceScenario:
                         candidate_pool[href].update(item)
                     else:
                         candidate_pool[href] = item
+                    freshly_seen[href] = candidate_pool[href]
 
+                source_pool = freshly_seen if fresh_only else candidate_pool
                 eligible = InspectInterfaceScenario._eligible_unattempted_candidates(
-                    candidate_pool, attempted_candidates
+                    source_pool, attempted_candidates
                 )
                 if eligible:
                     context.logger.info(
@@ -149,8 +153,9 @@ class InspectInterfaceScenario:
             if remaining > 0:
                 time.sleep(min(poll_interval, remaining))
 
+        source_pool = freshly_seen if fresh_only else candidate_pool
         return InspectInterfaceScenario._eligible_unattempted_candidates(
-            candidate_pool, attempted_candidates
+            source_pool, attempted_candidates
         )
 
     @staticmethod
@@ -1008,13 +1013,32 @@ class InspectInterfaceScenario:
                         )
                         break
 
+                    fresh_candidates_only = bool(
+                        getattr(platform, "fresh_room_candidates_only", False)
+                    )
+                    if fresh_candidates_only:
+                        # Chaturbate's listing is dynamic. Cached hrefs can disappear
+                        # or be replaced after a room view; use only cards present in
+                        # the newly loaded listing DOM.
+                        candidate_pool.clear()
+                        live_candidates = platform.find_public_room_candidates(context)
+                        for item in live_candidates:
+                            href = str(item.get("href") or "")
+                            if href:
+                                candidate_pool[href] = item
+                        context.logger.info(
+                            "[DISCOVERY] Rebuilt Chaturbate candidate pool from the "
+                            "current listing DOM: %d card(s)",
+                            len(candidate_pool),
+                        )
+
                     remaining = self._eligible_unattempted_candidates(
                         candidate_pool, attempted_candidates
                     )
                     if not remaining:
                         context.logger.info(
-                            "[DISCOVERY] Cached candidates are exhausted; rescanning and "
-                            "scrolling the public listing for another eligible room"
+                            "[DISCOVERY] Current listing has no unused eligible cards; "
+                            "rescanning and scrolling for live candidates"
                         )
                         remaining = self._refresh_public_room_candidates(
                             context,
@@ -1025,6 +1049,7 @@ class InspectInterfaceScenario:
                             scan_interval=scan_interval,
                             scroll_interval=scroll_interval,
                             poll_interval=room_poll_interval,
+                            fresh_only=fresh_candidates_only,
                         )
                     opened_next = False
                     while remaining:
