@@ -68,6 +68,90 @@ class InspectInterfaceScenario:
         ]
 
     @staticmethod
+    def _refresh_public_room_candidates(
+        context,
+        platform,
+        candidate_pool: dict[str, dict],
+        attempted_candidates: set[str],
+        timeout: float,
+        scan_interval: float,
+        scroll_interval: float,
+        poll_interval: float,
+    ) -> list[dict]:
+        """Rescan and scroll the official listing when cached room candidates are exhausted."""
+        deadline = time.monotonic() + max(0.0, float(timeout))
+        scan_interval = max(0.05, float(scan_interval))
+        scroll_interval = max(0.05, float(scroll_interval))
+        poll_interval = max(0.05, float(poll_interval))
+        last_scan = float("-inf")
+        last_scroll = float("-inf")
+
+        while time.monotonic() < deadline:
+            now = time.monotonic()
+            if now - last_scan >= scan_interval:
+                try:
+                    discovered = platform.find_public_room_candidates(context)
+                except (InvalidSessionIdException, NoSuchWindowException):
+                    raise
+                except WebDriverException as exc:
+                    context.logger.debug(
+                        "[DISCOVERY DEBUG] Could not refresh public room candidates: %s",
+                        type(exc).__name__,
+                    )
+                    discovered = []
+
+                for item in discovered:
+                    href = str(item.get("href") or "")
+                    if not href:
+                        continue
+                    if href in candidate_pool:
+                        # Refresh card metadata: an Unlock marker may have appeared
+                        # or disappeared since the first listing scan.
+                        candidate_pool[href].update(item)
+                    else:
+                        candidate_pool[href] = item
+
+                eligible = InspectInterfaceScenario._eligible_unattempted_candidates(
+                    candidate_pool, attempted_candidates
+                )
+                if eligible:
+                    context.logger.info(
+                        "[DISCOVERY] Refreshed listing yielded %d eligible public room(s)",
+                        len(eligible),
+                    )
+                    return eligible
+                last_scan = time.monotonic()
+
+            now = time.monotonic()
+            if now - last_scroll >= scroll_interval:
+                try:
+                    scroll_state = platform.scroll_public_room_listing(context)
+                except (InvalidSessionIdException, NoSuchWindowException):
+                    raise
+                except WebDriverException as exc:
+                    context.logger.debug(
+                        "[SCROLL DEBUG] Could not advance listing during room refresh: %s",
+                        type(exc).__name__,
+                    )
+                    scroll_state = {}
+                if scroll_state.get("moved"):
+                    context.logger.info(
+                        "[SCROLL] Looking for additional rooms after a skipped candidate: "
+                        "position=%s/%s",
+                        scroll_state.get("position", "?"),
+                        scroll_state.get("maximum", "?"),
+                    )
+                last_scroll = time.monotonic()
+
+            remaining = deadline - time.monotonic()
+            if remaining > 0:
+                time.sleep(min(poll_interval, remaining))
+
+        return InspectInterfaceScenario._eligible_unattempted_candidates(
+            candidate_pool, attempted_candidates
+        )
+
+    @staticmethod
     def _choose_room_dwell_seconds(inspection) -> float:
         """Choose a random dwell duration within the configured inclusive range."""
         minimum = max(
@@ -872,6 +956,21 @@ class InspectInterfaceScenario:
                     remaining = self._eligible_unattempted_candidates(
                         candidate_pool, attempted_candidates
                     )
+                    if not remaining:
+                        context.logger.info(
+                            "[DISCOVERY] Cached candidates are exhausted; rescanning and "
+                            "scrolling the public listing for another eligible room"
+                        )
+                        remaining = self._refresh_public_room_candidates(
+                            context,
+                            platform,
+                            candidate_pool,
+                            attempted_candidates,
+                            timeout=discovery_timeout,
+                            scan_interval=scan_interval,
+                            scroll_interval=scroll_interval,
+                            poll_interval=room_poll_interval,
+                        )
                     opened_next = False
                     while remaining:
                         selected = random.choice(remaining)
