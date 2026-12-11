@@ -896,6 +896,17 @@ class InspectInterfaceScenario:
                                 )
                                 break
 
+                            if platform.name == "chaturbate":
+                                restriction = platform.room_chat_restriction_report(context)
+                                if restriction.get("detected"):
+                                    skip_current_room = True
+                                    skip_reason = "chat_restricted_tokens"
+                                    context.logger.info(
+                                        "[ROOM FILTER] Chaturbate token-only chat notice detected; "
+                                        "skipping this room and returning to the public listing"
+                                    )
+                                    break
+
                             chat = platform.inspect_chat_interface(context)
                             video = platform.inspect_video_player(context)
                             now = time.monotonic()
@@ -989,7 +1000,23 @@ class InspectInterfaceScenario:
                                     "message_contents_read": False,
                                     "messages_sent": 0,
                                 }
-                                message_send = platform.send_public_chat_message(context)
+                                if platform.name == "chaturbate":
+                                    message_send = platform.type_public_chat_draft(context)
+                                    if message_send.get("status") != "draft_typed":
+                                        skip_current_room = True
+                                        skip_reason = (
+                                            "chat_draft_probe_"
+                                            + str(message_send.get("status") or "failed")
+                                        )
+                                        context.logger.info(
+                                            "[ROOM FILTER] Chaturbate draft-input test did not succeed "
+                                            "(%s); returning to the public listing",
+                                            message_send.get("status"),
+                                        )
+                                        break
+                                    room_result["status"] = "public_chat_draft_ready_for_manual_review"
+                                else:
+                                    message_send = platform.send_public_chat_message(context)
                                 room_result["message_send"] = message_send
                                 room_result["messages_sent"] = (
                                     1 if message_send.get("sent") else 0
@@ -1000,13 +1027,23 @@ class InspectInterfaceScenario:
                                     message_send.get("sent"),
                                     message_send.get("status"),
                                 )
-                                context.logger.info(
-                                    "[ROOM DWELL] Holding ready public room for random %.1f seconds",
-                                    dwell_seconds,
-                                )
-                                dwell_result = self._hold_ready_room(
-                                    context, platform, public_ready_at + dwell_seconds
-                                )
+                                if (
+                                    platform.name == "chaturbate"
+                                    and message_send.get("status") == "draft_typed"
+                                ):
+                                    dwell_result = {
+                                        "status": "draft_ready_for_manual_review",
+                                        "elapsed_seconds": 0.0,
+                                        "configured_seconds": 0.0,
+                                    }
+                                else:
+                                    context.logger.info(
+                                        "[ROOM DWELL] Holding ready public room for random %.1f seconds",
+                                        dwell_seconds,
+                                    )
+                                    dwell_result = self._hold_ready_room(
+                                        context, platform, public_ready_at + dwell_seconds
+                                    )
                                 room_result["room_dwell"] = dwell_result
                                 if dwell_result.get("status") == "manual_protective_gate_detected":
                                     room_result["status"] = "manual_protective_gate_detected"
@@ -1175,6 +1212,17 @@ class InspectInterfaceScenario:
                         completed_room_count, skipped_room_count, attempted_room_count,
                     )
                     result["room_attempts"] = room_attempt_results
+
+                    if (
+                        platform.name == "chaturbate"
+                        and message_send_result.get("status") == "draft_typed"
+                    ):
+                        result["room_inspection"] = completed_result
+                        context.logger.info(
+                            "[CHAT DRAFT] Leaving the Chaturbate room open with the draft in the composer; "
+                            "no message was sent"
+                        )
+                        break
 
                     if browser_session_lost:
                         result["room_inspection"] = completed_result
