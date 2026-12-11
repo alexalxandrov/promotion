@@ -34,6 +34,7 @@ class DualGateCoordinator:
         self._lock = threading.Lock()
         self._failure = None
         self._cloudflare_refresh_attempted: set[str] = set()
+        self._transient_error_refresh_attempted: set[str] = set()
 
     def abort(self, error: BaseException) -> None:
         """Propagate unexpected worker failures to the peer at its next checkpoint."""
@@ -69,6 +70,87 @@ class DualGateCoordinator:
                 f"Could not verify account/access state for {site}; stopping safely"
             ) from exc
 
+        # Handle an explicit site-level error panel separately from access gates.
+        # This is one ordinary refresh per public page, never a challenge bypass.
+        transient_method = getattr(type(platform), "transient_page_error_report", None)
+        if not detected and callable(transient_method):
+            try:
+                page_error_report = platform.transient_page_error_report(context) or {}
+                if page_error_report.get("detected"):
+                    try:
+                        parsed = urlparse(str(context.driver.current_url or ""))
+                        page_error_key = (
+                            f"{site}:{parsed.scheme}://{parsed.netloc}{parsed.path}"
+                        )
+                    except Exception:
+                        page_error_key = f"{site}:current-page-unavailable"
+
+                    with self._lock:
+                        should_refresh_error = (
+                            page_error_key not in self._transient_error_refresh_attempted
+                        )
+                        if should_refresh_error:
+                            self._transient_error_refresh_attempted.add(page_error_key)
+
+                    marker = str(page_error_report.get("marker") or "site_error")
+                    if not should_refresh_error:
+                        self.logger.warning(
+                            "[PAGE ERROR] %s still displays %r after its one ordinary refresh; "
+                            "stopping this platform worker",
+                            site,
+                            marker,
+                        )
+                        raise PlatformGateDetected(site, "transient_page_error_persisted")
+
+                    self.logger.warning(
+                        "[PAGE ERROR] %s displays %r; performing one ordinary page refresh",
+                        site,
+                        marker,
+                    )
+                    try:
+                        context.driver.refresh()
+                    except TimeoutException:
+                        self.logger.warning(
+                            "[PAGE ERROR] Refresh reached its navigation timeout; checking current page"
+                        )
+                    except WebDriverException as exc:
+                        self.logger.warning(
+                            "[PAGE ERROR] Ordinary refresh failed (%s); rechecking current page",
+                            type(exc).__name__,
+                        )
+
+                    error_deadline = time.monotonic() + 4.0
+                    error_cleared = False
+                    while time.monotonic() < error_deadline:
+                        time.sleep(0.25)
+                        page_error_report = (
+                            platform.transient_page_error_report(context) or {}
+                        )
+                        if not page_error_report.get("detected"):
+                            error_cleared = True
+                            break
+
+                    if error_cleared:
+                        self.logger.info(
+                            "[PAGE ERROR] Transient site error cleared after ordinary refresh; "
+                            "continuing normal page checks"
+                        )
+                    else:
+                        self.logger.warning(
+                            "[PAGE ERROR] Transient site error remains after one ordinary refresh; "
+                            "stopping this platform worker"
+                        )
+                        raise PlatformGateDetected(
+                            site, "transient_page_error_persisted"
+                        )
+            except PlatformGateDetected:
+                raise
+            except Exception as exc:
+                self.abort(exc)
+                raise RuntimeError(
+                    f"Could not verify transient page-error state for {site}; stopping safely"
+                ) from exc
+
         if detected and reason == "cloudflare_challenge":
             # A single ordinary page refresh is allowed for an intermittent
             # Cloudflare interstitial. This does not solve or click the challenge.
@@ -86,9 +168,10 @@ class DualGateCoordinator:
 
             if should_refresh:
                 self.logger.warning(
-                    "[CLOUDFLARE] Interstitial detected on %s; performing one normal page refresh "
+                    "[CLOUDFLARE] Interstitial detected on %s (marker=%r); performing one normal page refresh "
                     "and rechecking without interacting with the challenge",
                     site,
+                    report.get("marker"),
                 )
                 try:
                     context.driver.refresh()
@@ -117,6 +200,7 @@ class DualGateCoordinator:
                         reason = str(
                             refreshed_report.get("reason") or "protective_or_access_gate"
                         )
+                        report = refreshed_report
                     except Exception as exc:
                         self.abort(exc)
                         raise RuntimeError(
@@ -124,16 +208,19 @@ class DualGateCoordinator:
                         ) from exc
 
                 self.logger.warning(
-                    "[CLOUDFLARE] Gate remains after one ordinary refresh; "
-                    "stopping this platform worker without solving or bypassing it"
+                    "[CLOUDFLARE] Gate remains after one ordinary refresh (reason=%s, marker=%r); "
+                    "stopping this platform worker without solving or bypassing it",
+                    reason,
+                    report.get("marker"),
                 )
 
         if detected:
             self.logger.warning(
-                "[ACCESS GATE] %s presented a protective/access gate (%s); "
+                "[ACCESS GATE] %s presented a protective/access gate (%s, marker=%r); "
                 "stopping only this platform worker without a manual prompt",
                 site,
                 reason,
+                report.get("marker") if callable(report_method) else None,
             )
             raise PlatformGateDetected(site, reason)
 
