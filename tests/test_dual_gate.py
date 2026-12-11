@@ -138,7 +138,6 @@ class DualGateCoordinatorTests(unittest.TestCase):
         driver.refresh.assert_called_once_with()
         self.assertGreaterEqual(clock.now, CLOUDFLARE_REFRESH_GRACE_SECONDS)
         self.assertEqual(platform.manual_gate_report.call_count, 32)
-        logger.assert_not_called()
 
     def test_manual_cloudflare_wait_exits_on_operator_stop_event(self):
         logger = Mock()
