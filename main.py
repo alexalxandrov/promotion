@@ -38,7 +38,10 @@ def build_registry() -> Registry:
     )
     registry.register_platform(
         "chaturbate",
-        lambda: ChaturbateAdapter(chat_message_text=CHAT_MESSAGE_TEXT),
+        lambda: ChaturbateAdapter(
+            continue_button_text=CONTINUE_BUTTON_TEXT,
+            chat_message_text=CHAT_MESSAGE_TEXT,
+        ),
     )
     registry.register_scenario("inspect", InspectInterfaceScenario)
     return registry

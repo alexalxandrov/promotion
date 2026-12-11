@@ -361,11 +361,13 @@ class InspectInterfaceScenario:
         room_attempt_results: list[dict] = []
         last_successful_room_result: dict | None = None
 
+        platform_label = str(getattr(context, "platform_name", platform.name))
         if context.diagnostics:
             context.diagnostics.capture_screenshot(
                 context,
-                "rooms_listing_after_continue" if continue_clicked
-                else "page_before_continue_or_room_detection"
+                f"{platform_label}_"
+                + ("rooms_listing_after_continue" if continue_clicked
+                   else "page_before_continue_or_room_detection")
             )
         if continue_clicked:
             time.sleep(0.8)
@@ -420,7 +422,7 @@ class InspectInterfaceScenario:
                         )
                         if context.diagnostics:
                             context.diagnostics.capture_screenshot(
-                                context, "rooms_listing_after_continue"
+                                context, f"{platform_label}_rooms_listing_after_continue"
                             )
 
                 now = time.monotonic()
@@ -671,7 +673,7 @@ class InspectInterfaceScenario:
                                     if context.diagnostics and attempted_room_count <= 3:
                                         context.diagnostics.capture_player_diagnostics(
                                             context,
-                                            f"room-{attempted_room_count:02d}",
+                                            f"{platform_label}_room-{attempted_room_count:02d}",
                                         )
                                 if (
                                     not video_control_attempted
@@ -788,7 +790,7 @@ class InspectInterfaceScenario:
                                 )
                                 if context.diagnostics:
                                     context.diagnostics.capture_screenshot(
-                                        context, "selected_public_room_chat"
+                                        context, f"{platform_label}_selected_public_room_chat"
                                     )
                                 result["room_inspection"] = room_result
                                 room_inspected = True
