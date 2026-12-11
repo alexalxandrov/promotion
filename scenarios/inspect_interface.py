@@ -330,6 +330,157 @@ class InspectInterfaceScenario:
         )
         return True
 
+    @staticmethod
+    def _open_chaturbate_room_until_available(
+        context,
+        platform,
+        candidate_pool: dict[str, dict],
+        attempted_candidates: set[str],
+        discovery_timeout: float,
+        scan_interval: float,
+        scroll_interval: float,
+        poll_interval: float,
+    ) -> dict:
+        """Rescan the official public listing until a room card opens successfully.
+
+        This loop is intentionally unbounded for Chaturbate. It retries transient
+        listing/card failures but stops immediately when a protective/access gate
+        is detected or the browser session is gone.
+        """
+        cycle = 0
+        backoff = max(1.0, min(3.0, float(poll_interval) * 4.0))
+
+        while True:
+            InspectInterfaceScenario._wait_if_manual_gate(context, platform)
+            try:
+                current_url = str(context.driver.current_url or "")
+                if not platform.is_allowed_public_landing_url(current_url):
+                    platform.open_public_landing(context)
+                    InspectInterfaceScenario._wait_for_document(
+                        context,
+                        "Chaturbate listing recovery",
+                        timeout=min(8.0, max(2.0, float(discovery_timeout))),
+                    )
+
+                listing_url = str(context.driver.current_url or "")
+                if not platform.is_allowed_public_landing_url(listing_url):
+                    raise RuntimeError(
+                        "Chaturbate did not return to its configured public listing"
+                    )
+
+                candidate_pool.clear()
+                discovered = platform.find_public_room_candidates(context)
+                for item in discovered:
+                    href = str(item.get("href") or "")
+                    if href:
+                        candidate_pool[href] = item
+
+                eligible = InspectInterfaceScenario._eligible_unattempted_candidates(
+                    candidate_pool, attempted_candidates
+                )
+                if not eligible:
+                    eligible = InspectInterfaceScenario._refresh_public_room_candidates(
+                        context,
+                        platform,
+                        candidate_pool,
+                        attempted_candidates,
+                        timeout=discovery_timeout,
+                        scan_interval=scan_interval,
+                        scroll_interval=scroll_interval,
+                        poll_interval=poll_interval,
+                        fresh_only=True,
+                    )
+
+                if not eligible:
+                    cycle += 1
+                    attempted_candidates.clear()
+                    candidate_pool.clear()
+                    context.logger.warning(
+                        "[DISCOVERY] Chaturbate listing pass %d found no unused room; "
+                        "refreshing the public listing and starting another pass",
+                        cycle,
+                    )
+                    context.driver.refresh()
+                    InspectInterfaceScenario._wait_for_document(
+                        context,
+                        "Chaturbate public listing after retry refresh",
+                        timeout=min(8.0, max(2.0, float(discovery_timeout))),
+                    )
+                    time.sleep(backoff)
+                    continue
+
+                while eligible:
+                    selected = random.choice(eligible)
+                    href = str(selected.get("href") or "")
+                    try:
+                        InspectInterfaceScenario._wait_if_manual_gate(context, platform)
+                        platform.open_public_room_candidate(context, selected)
+                        InspectInterfaceScenario._wait_if_manual_gate(context, platform)
+                        opened_url = str(context.driver.current_url or "")
+                        if (
+                            not platform.is_allowed_public_room_url(opened_url)
+                            or not platform.matches_preferred_room_url(opened_url, href)
+                        ):
+                            raise RuntimeError(
+                                "Chaturbate card click did not reach the selected public room"
+                            )
+                        context.logger.info(
+                            "[NAVIGATION] Chaturbate room opened in continuous recovery loop: %s",
+                            opened_url.split("?", 1)[0],
+                        )
+                        return selected
+                    except PlatformGateDetected:
+                        raise
+                    except (WebDriverException, RuntimeError, PermissionError) as exc:
+                        if href:
+                            attempted_candidates.add(href)
+                        eligible = [
+                            item for item in eligible
+                            if str(item.get("href") or "") != href
+                        ]
+                        context.logger.warning(
+                            "[NAVIGATION] Chaturbate card attempt failed; "
+                            "the room is marked for this scan pass and another is tried: %s",
+                            type(exc).__name__,
+                        )
+                        try:
+                            InspectInterfaceScenario._wait_if_manual_gate(context, platform)
+                            platform.open_public_landing(context)
+                            InspectInterfaceScenario._wait_for_document(
+                                context,
+                                "Chaturbate listing after failed room click",
+                                timeout=min(8.0, max(2.0, float(discovery_timeout))),
+                            )
+                        except PlatformGateDetected:
+                            raise
+                        except (WebDriverException, RuntimeError, PermissionError) as recovery_exc:
+                            context.logger.warning(
+                                "[NAVIGATION] Chaturbate listing recovery will retry: %s",
+                                type(recovery_exc).__name__,
+                            )
+                            break
+
+                cycle += 1
+                attempted_candidates.clear()
+                candidate_pool.clear()
+                context.logger.warning(
+                    "[DISCOVERY] Chaturbate pass %d exhausted its visible cards; "
+                    "the listing will be rescanned",
+                    cycle,
+                )
+                time.sleep(backoff)
+
+            except PlatformGateDetected:
+                raise
+            except (InvalidSessionIdException, NoSuchWindowException):
+                raise
+            except (WebDriverException, RuntimeError, PermissionError) as exc:
+                context.logger.warning(
+                    "[RECOVERY] Chaturbate listing cycle failed; retrying without ending inspection: %s",
+                    type(exc).__name__,
+                )
+                time.sleep(backoff)
+
     def execute(self, context, platform) -> dict:
         inspection = context.config.inspection
         landing_timeout = int(inspection.landing_page_timeout)
@@ -579,6 +730,32 @@ class InspectInterfaceScenario:
 
             time.sleep(room_poll_interval)
 
+        if (
+            selected is None
+            and platform.name == "chaturbate"
+            and not browser_session_lost
+            and not result.get("challenge_detected")
+        ):
+            context.logger.warning(
+                "[DISCOVERY] Initial Chaturbate scan found no room; "
+                "switching to the continuous recovery loop"
+            )
+            selected = self._open_chaturbate_room_until_available(
+                context,
+                platform,
+                candidate_pool,
+                attempted_candidates,
+                discovery_timeout,
+                scan_interval,
+                scroll_interval,
+                room_poll_interval,
+            )
+            attempted_room_count = 1
+            room_started = time.monotonic()
+            result["room_navigation_url"] = selected["href"]
+            result["room_navigation_mode"] = "continuous_recovery_card_click"
+            result["random_room_candidates"] = len(candidate_pool)
+
         result["random_room_discovered_count"] = len(candidate_pool)
         result["room_discovery_elapsed_seconds"] = round(
             time.monotonic() - discovery_started, 2
@@ -642,16 +819,26 @@ class InspectInterfaceScenario:
                             pass
                         elif route_class != "public_room":
                             safe_current_url = current_url.split("?", 1)[0].split("#", 1)[0]
-                            result["room_inspection"] = {
-                                "status": "stopped_on_non_public_or_restricted_route",
-                                "url": safe_current_url,
-                                "route_class": route_class,
-                                "chat_ui": None,
-                            }
-                            context.logger.warning(
-                                "[NAVIGATION] Stopped: room route rejected by policy; route_class=%s url=%s",
-                                route_class, safe_current_url,
-                            )
+                            self._wait_if_manual_gate(context, platform)
+                            if platform.name == "chaturbate":
+                                skip_current_room = True
+                                skip_reason = "unexpected_non_public_route"
+                                context.logger.warning(
+                                    "[NAVIGATION] Chaturbate left the public-room route "
+                                    "(%s); recovering through the official listing",
+                                    route_class,
+                                )
+                            else:
+                                result["room_inspection"] = {
+                                    "status": "stopped_on_non_public_or_restricted_route",
+                                    "url": safe_current_url,
+                                    "route_class": route_class,
+                                    "chat_ui": None,
+                                }
+                                context.logger.warning(
+                                    "[NAVIGATION] Stopped: room route rejected by policy; route_class=%s url=%s",
+                                    route_class, safe_current_url,
+                                )
                             break
                         else:
                             now = time.monotonic()
@@ -787,7 +974,14 @@ class InspectInterfaceScenario:
                                     "message_contents_read": False,
                                     "messages_sent": 0,
                                 }
-                                message_send = platform.send_public_chat_message(context)
+                                if platform.name == "chaturbate":
+                                    message_send = {
+                                        "attempted": False,
+                                        "sent": False,
+                                        "status": "disabled_by_policy",
+                                    }
+                                else:
+                                    message_send = platform.send_public_chat_message(context)
                                 room_result["message_send"] = message_send
                                 room_result["messages_sent"] = (
                                     1 if message_send.get("sent") else 0
@@ -974,10 +1168,23 @@ class InspectInterfaceScenario:
                     )
                     result["room_attempts"] = room_attempt_results
 
+                    if browser_session_lost:
+                        result["room_inspection"] = completed_result
+                        break
+
                     if (
-                        browser_session_lost
-                        or dwell_result.get("status") != "duration_elapsed"
+                        platform.name == "chaturbate"
+                        and dwell_result.get("status") != "duration_elapsed"
                     ):
+                        # Route changes may be recovered only after checking for
+                        # a login, CAPTCHA, age, or other protective/access gate.
+                        self._wait_if_manual_gate(context, platform)
+                        context.logger.warning(
+                            "[RECOVERY] Chaturbate room dwell ended with %s; "
+                            "returning to the public listing cycle",
+                            dwell_result.get("status"),
+                        )
+                    elif dwell_result.get("status") != "duration_elapsed":
                         result["room_inspection"] = completed_result
                         break
 
@@ -990,6 +1197,12 @@ class InspectInterfaceScenario:
                         "video_not_decoded_after_play_live",
                         "room_ui_not_ready_after_timeout",
                     }
+                    if retryable_room_state and platform.name == "chaturbate":
+                        context.logger.info(
+                            "[ROOM RELOAD] Evaluating same-room reload: reason=%s already_reloaded=%s",
+                            skip_reason,
+                            room_reload_attempted,
+                        )
                     if (
                         retryable_room_state
                         and not room_reload_attempted
@@ -1027,7 +1240,7 @@ class InspectInterfaceScenario:
                     break
 
                 if continue_to_next_room:
-                    if attempted_room_count >= attempt_limit:
+                    if platform.name != "chaturbate" and attempted_room_count >= attempt_limit:
                         if last_successful_room_result is not None:
                             result["room_inspection"] = last_successful_room_result
                         else:
@@ -1156,6 +1369,32 @@ class InspectInterfaceScenario:
                                 type(exc).__name__,
                             )
 
+                    if not opened_next and platform.name == "chaturbate":
+                        selected = self._open_chaturbate_room_until_available(
+                            context,
+                            platform,
+                            candidate_pool,
+                            attempted_candidates,
+                            discovery_timeout,
+                            scan_interval,
+                            scroll_interval,
+                            room_poll_interval,
+                        )
+                        attempted_room_count += 1
+                        room_reload_attempted = False
+                        room_started = time.monotonic()
+                        result["room_navigation_url"] = selected["href"]
+                        result["room_navigation_mode"] = "continuous_recovery_card_click"
+                        result["random_room_candidates"] = len(candidate_pool)
+                        context.logger.info(
+                            "[NAVIGATION] Continuous Chaturbate loop opened next room "
+                            "(attempt=%d): %s — %s",
+                            attempted_room_count,
+                            selected.get("label") or "Unnamed",
+                            selected.get("href"),
+                        )
+                        continue
+
                     if not opened_next:
                         if last_successful_room_result is not None:
                             result["room_inspection"] = last_successful_room_result
@@ -1183,9 +1422,9 @@ class InspectInterfaceScenario:
                     result["room_navigation_url"] = selected["href"]
                     result["random_room_candidates"] = len(candidate_pool)
                     context.logger.info(
-                        "[NAVIGATION] Opened next public room (%d/%d): %s — %s",
+                        "[NAVIGATION] Opened next public room (%d/%s): %s — %s",
                         attempted_room_count,
-                        attempt_limit,
+                        "∞" if platform.name == "chaturbate" else str(attempt_limit),
                         selected.get("label") or "Unnamed",
                         selected.get("href"),
                     )
@@ -1265,8 +1504,9 @@ class InspectInterfaceScenario:
                 "attempted_rooms": attempted_room_count,
                 "completed_rooms": completed_room_count,
                 "skipped_rooms": skipped_room_count,
-                "max_room_attempts": int(
-                    getattr(inspection, "max_room_attempts", 12)
+                "max_room_attempts": (
+                    None if platform.name == "chaturbate"
+                    else int(getattr(inspection, "max_room_attempts", 12))
                 ),
             }
         result["room_load_elapsed_seconds"] = (
