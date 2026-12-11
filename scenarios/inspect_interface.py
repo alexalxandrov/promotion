@@ -239,10 +239,11 @@ class InspectInterfaceScenario:
     def _wait_if_manual_gate(context, platform) -> bool:
         """Pause at a local gate or delegate a coordinated pause to both workers."""
         watchdog = getattr(context, "gate_watchdog", None)
-        if callable(watchdog):
+        coordinated = getattr(context, "coordinated_gate_watchdog", False) is True
+        if coordinated and callable(watchdog):
             try:
-                # In dual mode the coordinator owns the terminal prompt and
-                # resumes only after every site's own WebDriver clears its gate.
+                # In dual mode the coordinator owns the prompt and resumes only
+                # after every site's own WebDriver independently clears its gate.
                 return bool(watchdog())
             except Exception as exc:
                 context.logger.error(
@@ -251,10 +252,15 @@ class InspectInterfaceScenario:
                 )
                 raise
 
-        if platform is None:
-            return False
+        def gate_is_present() -> bool:
+            if callable(watchdog):
+                return bool(watchdog())
+            if platform is None:
+                return False
+            return bool(platform.has_manual_gate(context))
+
         try:
-            detected = bool(platform.has_manual_gate(context))
+            detected = gate_is_present()
         except Exception as exc:
             context.logger.error(
                 "[SAFETY] Could not verify account/access state; stopping: %s",
@@ -279,7 +285,7 @@ class InspectInterfaceScenario:
                 ) from exc
             time.sleep(1.0)
             try:
-                detected = bool(platform.has_manual_gate(context))
+                detected = gate_is_present()
             except Exception as exc:
                 context.logger.error(
                     "[SAFETY] Account/access recheck failed; stopping: %s",

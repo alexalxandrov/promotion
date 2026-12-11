@@ -50,9 +50,11 @@ class Orchestrator:
             coordinator = DualGateCoordinator(
                 (runtime.platform, runtime.secondary_platform), self.logger
             )
+            primary_context.coordinated_gate_watchdog = True
             primary_context.gate_watchdog = (
                 lambda: coordinator.wait_if_needed(primary_context, primary_platform)
             )
+            secondary_context.coordinated_gate_watchdog = True
             secondary_context.gate_watchdog = (
                 lambda: coordinator.wait_if_needed(secondary_context, secondary_platform)
             )
