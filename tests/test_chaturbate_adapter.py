@@ -70,16 +70,43 @@ class ChaturbateAdapterTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             adapter.initialize(context)
 
-    def test_cloudflare_challenge_url_is_a_manual_gate(self):
+    def test_stale_cloudflare_query_token_alone_is_not_a_manual_gate(self):
         adapter = ChaturbateAdapter()
         context = SimpleNamespace(
             driver=SimpleNamespace(
-                current_url="https://chaturbate.com/some_model/?__cf_chl_rt_tk=temporary-token"
+                current_url="https://chaturbate.com/some_model/?__cf_chl_rt_tk=temporary-token",
+                execute_script=Mock(return_value={
+                    "title": "Hayleex",
+                    "password_field_count": 0,
+                    "captcha_frame_count": 0,
+                    "headings": [],
+                    "controls": [],
+                    "regions": [],
+                }),
+            )
+        )
+        gate = adapter.manual_gate_report(context)
+        self.assertFalse(gate["detected"])
+        self.assertEqual(gate["reason"], "no_visible_gate")
+
+    def test_visible_cloudflare_interstitial_is_still_a_manual_gate(self):
+        adapter = ChaturbateAdapter()
+        context = SimpleNamespace(
+            driver=SimpleNamespace(
+                current_url="https://chaturbate.com/some_model/",
+                execute_script=Mock(return_value={
+                    "title": "Just a moment...",
+                    "password_field_count": 0,
+                    "captcha_frame_count": 0,
+                    "headings": ["Checking your browser before accessing"],
+                    "controls": [],
+                    "regions": [],
+                }),
             )
         )
         gate = adapter.manual_gate_report(context)
         self.assertTrue(gate["detected"])
-        self.assertEqual(gate["reason"], "cloudflare_challenge")
+        self.assertEqual(gate["reason"], "verification_phrase")
 
     def test_chaturbate_sends_only_to_the_public_composer(self):
         adapter = ChaturbateAdapter(chat_message_text="hiiii)")
