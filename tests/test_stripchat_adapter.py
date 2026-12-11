@@ -128,6 +128,52 @@ class ChatStructureTests(unittest.TestCase):
         self.assertNotIn('messages', chat)
 
 
+class PublicComposerLocatorTests(unittest.TestCase):
+    def test_locator_walks_outward_when_send_is_sibling_of_chat_form(self) -> None:
+        adapter = StripchatAdapter()
+        field = Mock()
+        send_button = Mock()
+        driver = SimpleNamespace(execute_script=Mock(return_value={
+            "field": field,
+            "send_button": send_button,
+            "public_chat": True,
+            "field_tag": "div",
+            "field_class": "chat-input-field",
+            "root_identity": "chat-row-div",
+            "send_control_found": True,
+            "send_control_count": 1,
+        }))
+        context = SimpleNamespace(driver=driver, logger=Mock())
+
+        result = adapter._find_public_chat_composer(context)
+
+        self.assertIs(result["field"], field)
+        self.assertIs(result["send_button"], send_button)
+        self.assertTrue(result["public_chat"])
+        script = driver.execute_script.call_args.args[0]
+        self.assertIn("for (let depth = 0; node && depth < 10", script)
+        self.assertIn("findSendControl(node)", script)
+        self.assertIn("privatePattern.test(identityOf(parent))", script)
+        self.assertIn("send_control_count", script)
+        self.assertNotIn("const scope = form || root;", script)
+
+    def test_locator_rejects_a_private_chat_ancestor(self) -> None:
+        adapter = StripchatAdapter()
+        driver = SimpleNamespace(execute_script=Mock(return_value={
+            "field": None,
+            "send_button": None,
+            "public_chat": False,
+            "send_control_count": 0,
+        }))
+        context = SimpleNamespace(driver=driver, logger=Mock())
+
+        result = adapter._find_public_chat_composer(context)
+
+        self.assertFalse(result["public_chat"])
+        script = driver.execute_script.call_args.args[0]
+        self.assertIn("privatePattern.test(identity)", script)
+
+
 class PublicChatDraftTests(unittest.TestCase):
     class FakeField:
         def __init__(self, value=""):
