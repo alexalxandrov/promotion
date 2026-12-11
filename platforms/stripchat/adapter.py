@@ -40,7 +40,7 @@ class StripchatAdapter(PlatformAdapter):
         self.page_keyword_matches = 0
         self.continue_button_text = str(continue_button_text or "").strip()
         self.chat_message_text = " ".join(str(chat_message_text or "").split())
-        self._chat_message_attempted = False
+        self._chat_message_attempted_rooms: set[str] = set()
         self._last_page_keyword_match: tuple[str, str] | None = None
         self.current_room_path: str | None = None
 
@@ -250,7 +250,7 @@ class StripchatAdapter(PlatformAdapter):
             "note": (
                 "The scenario may open one operator-selected public room card. "
                 "It does not read chat messages. If CHAT_MESSAGE_TEXT is configured, it may make "
-                "at most one send attempt in the selected public room, only when an authenticated "
+                "at most one send attempt per public room during the run, only when an authenticated "
                 "public composer and its send control are available. It does not open private "
                 "sessions, make purchases, or bypass age/CAPTCHA/authentication gates."
             ),
@@ -1079,13 +1079,11 @@ class StripchatAdapter(PlatformAdapter):
         }
 
     def send_public_chat_message(self, context) -> dict:
-        """Attempt one configured message in the selected public chat; never use private chat."""
+        """Attempt one configured message per public room; never use private chat."""
         message = self.chat_message_text
         if not message:
             return {"attempted": False, "sent": False, "status": "disabled"}
         
-        self._chat_message_attempted = True
-
         if len(message) > 500:
             context.logger.warning("[CHAT MESSAGE] Skipped: configured text exceeds 500 characters")
             return {"attempted": False, "sent": False, "status": "message_too_long"}
@@ -1094,6 +1092,16 @@ class StripchatAdapter(PlatformAdapter):
             current_url = context.driver.current_url
             if self.classify_public_route(current_url) != "public_room":
                 return {"attempted": False, "sent": False, "status": "not_a_public_room"}
+
+            # Normalize by room path so regional official subdomains identify the same room.
+            room_path = urlparse(current_url).path.rstrip("/") or "/"
+            room_key = room_path.casefold()
+            self.current_room_path = room_path
+            if room_key in self._chat_message_attempted_rooms:
+                return {"attempted": False, "sent": False, "status": "already_attempted"}
+            # Reserve the room before interacting with its composer to avoid duplicate sends
+            # if Selenium raises after the site has accepted the message.
+            self._chat_message_attempted_rooms.add(room_key)
 
             gate = self.manual_gate_report(context)
             if gate.get("detected"):

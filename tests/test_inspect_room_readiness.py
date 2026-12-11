@@ -60,6 +60,44 @@ class RoomDocumentReadinessTests(unittest.TestCase):
             ["https://stripchat.com/ready"],
         )
 
+    def test_refresh_finds_new_rooms_after_cached_candidates_are_exhausted(self):
+        from unittest.mock import Mock
+
+        candidate_pool = {
+            "locked": {
+                "href": "https://stripchat.com/locked",
+                "unlock_present": True,
+            }
+        }
+        new_candidate = {
+            "href": "https://stripchat.com/new-room",
+            "unlock_present": False,
+        }
+        platform = SimpleNamespace(
+            find_public_room_candidates=Mock(return_value=[new_candidate]),
+            scroll_public_room_listing=Mock(return_value={"moved": False}),
+        )
+        context = SimpleNamespace(
+            logger=SimpleNamespace(info=Mock(), debug=Mock())
+        )
+
+        remaining = InspectInterfaceScenario._refresh_public_room_candidates(
+            context,
+            platform,
+            candidate_pool,
+            {"https://stripchat.com/locked"},
+            timeout=1.0,
+            scan_interval=0.1,
+            scroll_interval=0.1,
+            poll_interval=0.05,
+        )
+
+        self.assertEqual(
+            [item["href"] for item in remaining],
+            ["https://stripchat.com/new-room"],
+        )
+        platform.find_public_room_candidates.assert_called_once_with(context)
+
     def test_room_dwell_duration_is_randomized_within_configured_bounds(self):
         from unittest.mock import patch
 

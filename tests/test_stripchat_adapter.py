@@ -380,6 +380,22 @@ class PublicChatMessageTests(unittest.TestCase):
         self.assertEqual(second["status"], "already_attempted")
         self.assertEqual(button.clicked, 1)
 
+    def test_allows_at_most_one_message_in_each_public_room(self):
+        adapter, context, field, button = self._adapter_context()
+
+        first = adapter.send_public_chat_message(context)
+        context.driver.current_url = "https://stripchat.com/another-room"
+        second = adapter.send_public_chat_message(context)
+
+        self.assertEqual(first["status"], "sent_confirmed")
+        self.assertEqual(second["status"], "sent_confirmed")
+        self.assertEqual(field.sent, ["Hello!", "Hello!"])
+        self.assertEqual(button.clicked, 2)
+        self.assertEqual(
+            adapter.send_public_chat_message(context)["status"],
+            "already_attempted",
+        )
+
     def test_ignores_site_wide_login_link_when_public_composer_is_enabled(self):
         adapter, context, field, button = self._adapter_context()
         adapter.inspect_chat_interface = Mock(return_value={
