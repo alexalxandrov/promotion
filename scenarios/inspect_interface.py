@@ -22,6 +22,8 @@ class InspectInterfaceScenario:
         )
 
         while time.monotonic() < deadline:
+            if callable(getattr(context, "gate_watchdog", None)):
+                InspectInterfaceScenario._wait_if_manual_gate(context, None)
             try:
                 state = driver.execute_script(
                     "return {ready: document.readyState, body: Boolean(document.body)};"
