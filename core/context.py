@@ -12,3 +12,4 @@ class ExecutionContext:
     driver: WebDriver
     logger: Any
     diagnostics: Any = None
+    gate_watchdog: Any = None
