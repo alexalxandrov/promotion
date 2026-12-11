@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 import threading
+import time
+from urllib.parse import urlparse
+
+from selenium.common.exceptions import TimeoutException, WebDriverException
 
 
 class PlatformGateDetected(RuntimeError):
@@ -29,6 +33,7 @@ class DualGateCoordinator:
         self.logger = logger
         self._lock = threading.Lock()
         self._failure = None
+        self._cloudflare_refresh_attempted: set[str] = set()
 
     def abort(self, error: BaseException) -> None:
         """Propagate unexpected worker failures to the peer at its next checkpoint."""
@@ -63,6 +68,65 @@ class DualGateCoordinator:
             raise RuntimeError(
                 f"Could not verify account/access state for {site}; stopping safely"
             ) from exc
+
+        if detected and reason == "cloudflare_challenge":
+            # A single ordinary page refresh is allowed for an intermittent
+            # Cloudflare interstitial. This does not solve or click the challenge.
+            # If it remains after refresh, the worker stops normally.
+            try:
+                parsed = urlparse(str(context.driver.current_url or ""))
+                refresh_key = f"{site}:{parsed.scheme}://{parsed.netloc}{parsed.path}"
+            except Exception:
+                refresh_key = f"{site}:current-page-unavailable"
+
+            with self._lock:
+                should_refresh = refresh_key not in self._cloudflare_refresh_attempted
+                if should_refresh:
+                    self._cloudflare_refresh_attempted.add(refresh_key)
+
+            if should_refresh:
+                self.logger.warning(
+                    "[CLOUDFLARE] Interstitial detected on %s; performing one normal page refresh "
+                    "and rechecking without interacting with the challenge",
+                    site,
+                )
+                try:
+                    context.driver.refresh()
+                except TimeoutException:
+                    self.logger.warning(
+                        "[CLOUDFLARE] Refresh reached its navigation timeout; checking current page"
+                    )
+                except WebDriverException as exc:
+                    self.logger.warning(
+                        "[CLOUDFLARE] Normal refresh failed (%s); protective gate remains active",
+                        type(exc).__name__,
+                    )
+                else:
+                    deadline = time.monotonic() + 4.0
+                    while time.monotonic() < deadline:
+                        time.sleep(0.25)
+                        try:
+                            refreshed_report = report_method(context) if callable(report_method) else {}
+                            refreshed_report = refreshed_report or {}
+                            if not refreshed_report.get("detected"):
+                                self.logger.info(
+                                    "[CLOUDFLARE] Interstitial cleared after ordinary refresh; "
+                                    "continuing normal page checks"
+                                )
+                                return False
+                            reason = str(
+                                refreshed_report.get("reason") or "protective_or_access_gate"
+                            )
+                        except Exception as exc:
+                            self.abort(exc)
+                            raise RuntimeError(
+                                f"Could not recheck account/access state for {site} after refresh"
+                            ) from exc
+
+                self.logger.warning(
+                    "[CLOUDFLARE] Gate remains after one ordinary refresh; "
+                    "stopping this platform worker without solving or bypassing it"
+                )
 
         if detected:
             self.logger.warning(
