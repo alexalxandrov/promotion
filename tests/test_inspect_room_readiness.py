@@ -126,7 +126,8 @@ class RoomDocumentReadinessTests(unittest.TestCase):
         )
 
         self.assertEqual(remaining, [])
-        self.assertIn("https://chaturbate.com/stale-room/", candidate_pool)
+        self.assertIn("stale", candidate_pool)
+        self.assertEqual(candidate_pool["stale"]["href"], "https://chaturbate.com/stale-room/")
 
     def test_room_dwell_duration_is_randomized_within_configured_bounds(self):
         from unittest.mock import patch
