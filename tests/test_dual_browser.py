@@ -7,6 +7,7 @@ from unittest.mock import Mock, patch
 
 from core.config import load_config
 from core.dual_browser import DualBrowserManager
+from core.orchestrator import Orchestrator
 from main import CONTINUE_BUTTON_TEXT, build_registry
 from core.screen_layout import WindowRect
 
@@ -17,7 +18,7 @@ class DualBrowserManagerTests(unittest.TestCase):
         runtime = config.runtime
 
         self.assertTrue(runtime.dual_browser_enabled)
-        self.assertFalse(runtime.manual_review_pause)
+        self.assertTrue(runtime.manual_review_pause)
         self.assertEqual(runtime.platform, "stripchat")
         self.assertEqual(runtime.secondary_platform, "chaturbate")
         self.assertNotEqual(
@@ -73,6 +74,25 @@ class DualBrowserManagerTests(unittest.TestCase):
         manager.close()
         secondary_manager.close.assert_called_once()
         primary_manager.close.assert_called_once()
+
+
+class ManualReviewPauseTests(unittest.TestCase):
+    @patch("builtins.input", return_value="")
+    def test_manual_review_waits_for_operator_before_closing_browser_windows(self, input_mock):
+        logger = Mock()
+        Orchestrator._wait_for_manual_review(logger)
+        input_mock.assert_called_once()
+        self.assertIn(
+            "[MANUAL REVIEW] Browser windows remain open",
+            logger.info.call_args.args[0],
+        )
+
+    @patch("builtins.input", side_effect=EOFError)
+    def test_manual_review_handles_noninteractive_terminal(self, input_mock):
+        logger = Mock()
+        Orchestrator._wait_for_manual_review(logger)
+        input_mock.assert_called_once()
+        logger.warning.assert_called_once()
 
 
 if __name__ == "__main__":

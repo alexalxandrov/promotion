@@ -226,6 +226,118 @@ class InspectInterfaceScenario:
         }
 
     @staticmethod
+    def _wait_for_public_video(
+        context,
+        platform,
+        inspection,
+        room_ready_at: float,
+        room_deadline: float,
+        initial_video: dict,
+        control_attempted: bool = False,
+        control_deadline: float = 0.0,
+    ) -> tuple[dict, dict]:
+        """Wait for a public player to decode a frame; click one explicit Play/Live control at most once."""
+        video = initial_video or {}
+        if video.get("playable_video_found"):
+            return video, {"status": "already_playable", "waited_seconds": 0.0}
+
+        started = time.monotonic()
+        probe_after = max(
+            0.5, float(getattr(inspection, "video_probe_after_seconds", 5.0))
+        )
+        control_wait = max(
+            1.0, float(getattr(inspection, "video_control_wait_seconds", 6.0))
+        )
+        poll_interval = max(
+            0.1, float(getattr(inspection, "room_poll_interval_seconds", 0.35))
+        )
+        probe_deadline = room_ready_at + probe_after
+        deadline = min(
+            room_deadline,
+            control_deadline if control_attempted and control_deadline > started
+            else max(started, probe_deadline) + control_wait,
+        )
+        control_result = {
+            "clicked": bool(control_attempted and control_deadline > 0),
+            "status": "already_attempted" if control_attempted else "not_attempted",
+        }
+
+        while True:
+            now = time.monotonic()
+            if now >= deadline:
+                break
+            try:
+                if platform.classify_public_route(context.driver.current_url) != "public_room":
+                    return video, {
+                        "status": "public_room_route_changed",
+                        "waited_seconds": round(time.monotonic() - started, 2),
+                        "control": control_result,
+                    }
+                InspectInterfaceScenario._wait_if_manual_gate(context, platform)
+                video = platform.inspect_video_player(context) or {}
+                if video.get("playable_video_found"):
+                    elapsed = round(time.monotonic() - started, 2)
+                    context.logger.info(
+                        "[VIDEO] Public player decoded a frame after %.1fs", elapsed
+                    )
+                    return video, {
+                        "status": "video_ready",
+                        "waited_seconds": elapsed,
+                        "control": control_result,
+                    }
+
+                now = time.monotonic()
+                if not control_attempted and now >= probe_deadline:
+                    control_attempted = True
+                    control_result = platform.activate_public_video_control(context) or {}
+                    context.logger.info(
+                        "[VIDEO] Play/Live control check: clicked=%s status=%s kind=%s",
+                        control_result.get("clicked"),
+                        control_result.get("status"),
+                        control_result.get("control_kind", "-"),
+                    )
+                    if control_result.get("clicked"):
+                        deadline = min(
+                            room_deadline, time.monotonic() + control_wait
+                        )
+                time.sleep(min(poll_interval, max(0.0, deadline - time.monotonic())))
+            except PlatformGateDetected as exc:
+                return video, {
+                    "status": "protective_gate_detected",
+                    "reason": exc.reason,
+                    "waited_seconds": round(time.monotonic() - started, 2),
+                    "control": control_result,
+                }
+            except (InvalidSessionIdException, NoSuchWindowException):
+                return video, {
+                    "status": "browser_session_lost",
+                    "waited_seconds": round(time.monotonic() - started, 2),
+                    "control": control_result,
+                }
+            except WebDriverException as exc:
+                context.logger.warning(
+                    "[VIDEO] Player wait stopped after WebDriver error: %s",
+                    type(exc).__name__,
+                )
+                return video, {
+                    "status": "webdriver_error",
+                    "error_type": type(exc).__name__,
+                    "waited_seconds": round(time.monotonic() - started, 2),
+                    "control": control_result,
+                }
+
+        elapsed = round(time.monotonic() - started, 2)
+        context.logger.info(
+            "[VIDEO] Player did not decode a frame before the wait deadline (%.1fs)",
+            elapsed,
+        )
+        return video, {
+            "status": "video_not_ready_timeout",
+            "waited_seconds": elapsed,
+            "control": control_result,
+        }
+
+    @staticmethod
     def _print_chat_summary(chat: dict) -> None:
         context_available = chat.get("available", False)
         print("\n[CHAT UI INSPECTION]")
@@ -1009,6 +1121,28 @@ class InspectInterfaceScenario:
                                 room_result["messages_sent"] = (
                                     1 if message_send.get("sent") else 0
                                 )
+                                video_wait = {
+                                    "status": "already_playable",
+                                    "waited_seconds": 0.0,
+                                }
+                                if not video.get("playable_video_found"):
+                                    video, video_wait = self._wait_for_public_video(
+                                        context,
+                                        platform,
+                                        inspection,
+                                        room_ready_at or time.monotonic(),
+                                        room_deadline,
+                                        video,
+                                        control_attempted=video_control_attempted,
+                                        control_deadline=video_control_deadline,
+                                    )
+                                    room_result["video"] = video
+                                    if video.get("playable_video_found"):
+                                        if room_result.get("status") == "public_chat_ready_video_not_ready":
+                                            room_result["status"] = "public_chat_and_video_ready"
+                                    if video_wait.get("status") == "browser_session_lost":
+                                        browser_session_lost = True
+                                room_result["video_wait"] = video_wait
                                 context.logger.info(
                                     "[CHAT DRAFT] attempted=%s sent=%s status=%s field=%s class=%s",
                                     message_send.get("attempted"),

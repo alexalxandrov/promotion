@@ -144,6 +144,45 @@ class RoomDocumentReadinessTests(unittest.TestCase):
         choose.assert_called_once_with(3.0, 15.0)
         self.assertEqual(result, 7.25)
 
+    def test_video_wait_uses_visible_play_control_and_finishes_when_frame_decodes(self):
+        import time
+        from unittest.mock import Mock
+
+        context = SimpleNamespace(
+            driver=SimpleNamespace(current_url="https://chaturbate.com/sample/"),
+            logger=Mock(),
+            platform_name="chaturbate",
+        )
+        not_ready = {"playable_video_found": False, "visible_video_count": 1}
+        ready = {"playable_video_found": True, "visible_video_count": 1}
+        platform = SimpleNamespace(
+            name="chaturbate",
+            classify_public_route=lambda _url: "public_room",
+            manual_gate_report=lambda _context: {"detected": False},
+            inspect_video_player=Mock(side_effect=[not_ready, ready]),
+            activate_public_video_control=Mock(return_value={
+                "clicked": True, "status": "clicked", "control_kind": "semantic_control"
+            }),
+        )
+        inspection = SimpleNamespace(
+            video_probe_after_seconds=0.5,
+            video_control_wait_seconds=1.0,
+            room_poll_interval_seconds=0.1,
+        )
+
+        result_video, wait_result = InspectInterfaceScenario._wait_for_public_video(
+            context,
+            platform,
+            inspection,
+            room_ready_at=time.monotonic() - 1.0,
+            room_deadline=time.monotonic() + 3.0,
+            initial_video=not_ready,
+        )
+
+        self.assertTrue(result_video["playable_video_found"])
+        self.assertEqual(wait_result["status"], "video_ready")
+        platform.activate_public_video_control.assert_called_once_with(context)
+
     def test_ready_room_dwell_is_skipped_when_configured_duration_is_zero(self):
         import time
 

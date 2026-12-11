@@ -968,7 +968,11 @@ class StripchatAdapter(PlatformAdapter):
           return r.width > 0 && r.height > 0 && s.display !== 'none' &&
             s.visibility !== 'hidden' && Number(s.opacity) !== 0;
         };
-        const excludedChat = '.model-chat-container, .model-chat-public, [class*="chat" i]';
+        const excludedChat = [
+          '.model-chat-container', '.model-chat-public',
+          '#ChatTabContainer', '[data-testid="chat-tab-container"]',
+          '[data-testid="chat-panel"]', '[role="log"]'
+        ].join(',');
         const roots = new Set();
         const rootSelector = [
           '[class*="player" i]', '[id*="player" i]',

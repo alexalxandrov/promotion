@@ -39,6 +39,23 @@ class Orchestrator:
             "messages_sent": 0,
         }
 
+    @staticmethod
+    def _wait_for_manual_review(logger) -> None:
+        """Keep browser sessions alive until the operator has reviewed the public-room drafts."""
+        logger.info(
+            "[MANUAL REVIEW] Browser windows remain open. Review each public chat; "
+            "send manually in the browser, then press Enter here to close both windows."
+        )
+        try:
+            input(
+                "\n[MANUAL REVIEW] Press Enter after reviewing the open browser windows..."
+            )
+        except EOFError:
+            logger.warning(
+                "[MANUAL REVIEW] No interactive terminal input is available; "
+                "browser windows will now close."
+            )
+
     def run(self) -> dict:
         runtime = self.config.runtime
         validate_scenario(runtime.scenario)
@@ -161,4 +178,6 @@ class Orchestrator:
             diagnostics.finish(primary_context, error=exc)
             raise
         finally:
+            if completed and runtime.manual_review_pause:
+                self._wait_for_manual_review(self.logger)
             self.browser_manager.close()
