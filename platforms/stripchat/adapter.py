@@ -579,18 +579,72 @@ class StripchatAdapter(PlatformAdapter):
         marker = next((item for item in markers if item in combined), None)
         captcha_frames = int(raw.get("captcha_frame_count") or 0)
         detected = bool(captcha_frames or marker or auth_path or password_fields)
-        return {
-            "detected": detected,
-            "reason": "captcha_element" if captcha_frames else (
-                "authentication_page" if auth_path or password_fields else (
+        cloudflare_markers = {
+            "cloudflare", "just a moment", "checking your browser",
+            "verify you are human",
+        }
+        reason = "captcha_element" if captcha_frames else (
+            "authentication_page" if auth_path or password_fields else (
+                "cloudflare_challenge" if marker in cloudflare_markers else (
                     "verification_phrase" if marker else "no_visible_gate"
                 )
-            ),
+            )
+        )
+        return {
+            "detected": detected,
+            "reason": reason,
             "marker": marker,
             "captcha_frame_count": captcha_frames,
             "password_field_count": password_fields,
             "authentication_path": auth_path,
             "visible_gate_regions": len(raw.get("regions") or []),
+        }
+
+    def transient_page_error_report(self, context) -> dict:
+        """Detect a top-level transient error without inspecting public-chat messages."""
+        script = r"""
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && s.display !== 'none' &&
+            s.visibility !== 'hidden' && Number(s.opacity) !== 0;
+        };
+        const isChatRelated = (el) => Boolean(el.closest(
+          '[id*="chat" i], [class*="chat" i], [data-testid*="chat" i], ' +
+          '[id*="message" i], [class*="message" i], [data-testid*="message" i]'
+        ));
+        const candidates = Array.from(document.querySelectorAll(
+          'h1, h2, h3, [role="alert"], [data-testid*="error" i], [class*="error" i]'
+        )).filter(el => visible(el) && !isChatRelated(el)).slice(0, 30);
+        const texts = candidates.map(el =>
+          String(el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 300)
+        ).filter(Boolean);
+        return { title: document.title || '', texts };
+        """;
+        try:
+            raw = context.driver.execute_script(script) or {}
+        except WebDriverException as exc:
+            return {
+                "detected": False,
+                "reason": "inspection_unavailable",
+                "detail": type(exc).__name__,
+            }
+
+        candidates = [str(raw.get("title") or "")] + [
+            str(item or "") for item in raw.get("texts", [])
+        ]
+        normalized = " ".join(" ".join(item.split()) for item in candidates).casefold()
+        markers = (
+            "something went wrong",
+            "something has gone wrong",
+            "unexpected error",
+            "we hit a snag",
+        )
+        marker = next((item for item in markers if item in normalized), None)
+        return {
+            "detected": marker is not None,
+            "reason": "transient_page_error" if marker else "no_transient_page_error",
+            "marker": marker,
         }
 
     def has_manual_gate(self, context) -> bool:
