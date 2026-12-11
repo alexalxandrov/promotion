@@ -22,11 +22,11 @@ from scenarios.inspect_interface import InspectInterfaceScenario
 # Protective/access gates always remain manual.
 CONTINUE_BUTTON_TEXT = "I'm Over 18"
 
-# One greeting may be sent in one selected public Chaturbate room per program run.
-# Stripchat sending remains disabled. No private messages or recipient lists.
-CHAT_MESSAGE_TEXT = "hiiii)"
-STRIPCHAT_CHAT_MESSAGE_AUTOMATION_ENABLED = True
-CHATURBATE_CHAT_MESSAGE_AUTOMATION_ENABLED = True
+# One diagnostic draft may be typed into each platform's public chat per run.
+# The program never clicks Send; delivery remains a manual action.
+CHAT_DRAFT_TEXT = "hiiii)"
+STRIPCHAT_CHAT_DRAFT_ENABLED = True
+CHATURBATE_CHAT_DRAFT_ENABLED = True
 
 
 def build_registry() -> Registry:
@@ -35,14 +35,14 @@ def build_registry() -> Registry:
         "stripchat",
         lambda: StripchatAdapter(
             continue_button_text=CONTINUE_BUTTON_TEXT,
-            chat_message_text=(CHAT_MESSAGE_TEXT if STRIPCHAT_CHAT_MESSAGE_AUTOMATION_ENABLED else ""),
+            chat_message_text=(CHAT_DRAFT_TEXT if STRIPCHAT_CHAT_DRAFT_ENABLED else ""),
         ),
     )
     registry.register_platform(
         "chaturbate",
         lambda: ChaturbateAdapter(
             continue_button_text=CONTINUE_BUTTON_TEXT,
-            chat_message_text=(CHAT_MESSAGE_TEXT if CHATURBATE_CHAT_MESSAGE_AUTOMATION_ENABLED else ""),
+            chat_message_text=(CHAT_DRAFT_TEXT if CHATURBATE_CHAT_DRAFT_ENABLED else ""),
         ),
     )
     registry.register_scenario("inspect", InspectInterfaceScenario)
