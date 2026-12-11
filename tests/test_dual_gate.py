@@ -16,15 +16,22 @@ class DualGateCoordinatorTests(unittest.TestCase):
         secondary = Mock()
         primary.name = "stripchat"
         secondary.name = "chaturbate"
-        primary.has_manual_gate.side_effect = [True, False]
-        secondary.has_manual_gate.side_effect = [False, False]
+        primary.has_manual_gate.side_effect = [True, True, False]
+        secondary_checked = threading.Event()
+        def secondary_gate_check():
+            secondary_checked.set()
+            return False
+        secondary.has_manual_gate.side_effect = secondary_gate_check
         primary_context = Mock(platform_name="stripchat")
         secondary_context = Mock(platform_name="chaturbate")
         entered = threading.Event()
         completed = []
 
         def primary_worker():
-            with patch("builtins.input", side_effect=lambda *_: entered.set()):
+            def confirm(*_):
+                entered.set()
+                self.assertTrue(secondary_checked.wait(timeout=2))
+            with patch("builtins.input", side_effect=confirm):
                 completed.append(
                     coordinator.wait_if_needed(primary_context, primary)
                 )
