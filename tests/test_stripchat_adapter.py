@@ -128,6 +128,104 @@ class ChatStructureTests(unittest.TestCase):
         self.assertNotIn('messages', chat)
 
 
+class PublicChatDraftTests(unittest.TestCase):
+    class FakeField:
+        def __init__(self, value=""):
+            self.value = value
+            self.sent = []
+            self.clicked = 0
+
+        def is_displayed(self):
+            return True
+
+        def is_enabled(self):
+            return True
+
+        def get_attribute(self, name):
+            return self.value if name in {"value", "textContent", "innerText"} else ""
+
+        @property
+        def text(self):
+            return self.value
+
+        def click(self):
+            self.clicked += 1
+
+        def send_keys(self, value):
+            self.sent.append(value)
+            self.value += value
+
+    def _context(self, field, current_url="https://stripchat.com/sample-room"):
+        adapter = StripchatAdapter(chat_message_text="hiiii)")
+        adapter.allowed_hosts = {"stripchat.com"}
+        adapter.manual_gate_report = Mock(return_value={"detected": False})
+        adapter.inspect_chat_interface = Mock(return_value={
+            "chat_root_found": True,
+            "composer_enabled": True,
+        })
+        driver = SimpleNamespace(
+            current_url=current_url,
+            execute_script=Mock(return_value={
+                "field": field,
+                "public_chat": True,
+                "field_tag": "div",
+                "field_class": "chat-input-field",
+                "root_identity": "public chat",
+            }),
+        )
+        context = SimpleNamespace(driver=driver, logger=Mock())
+        return adapter, context
+
+    def test_types_one_draft_into_detected_public_composer_without_send(self):
+        field = self.FakeField()
+        adapter, context = self._context(field)
+
+        result = adapter.type_public_chat_draft(context)
+
+        self.assertEqual(result["status"], "draft_typed")
+        self.assertEqual(field.sent, ["hiiii)"])
+        self.assertEqual(field.value, "hiiii)")
+        self.assertEqual(field.clicked, 1)
+        self.assertIn("closest(", context.driver.execute_script.call_args.args[0])
+        self.assertIn("private|whisper|direct.?message", context.driver.execute_script.call_args.args[0])
+
+        second = adapter.type_public_chat_draft(context)
+        self.assertEqual(second["status"], "draft_probe_already_completed")
+        self.assertEqual(field.sent, ["hiiii)"])
+
+    def test_does_not_overwrite_existing_composer_text(self):
+        field = self.FakeField("my existing draft")
+        adapter, context = self._context(field)
+
+        result = adapter.type_public_chat_draft(context)
+
+        self.assertEqual(result["status"], "composer_not_empty")
+        self.assertEqual(field.sent, [])
+        self.assertEqual(field.clicked, 0)
+
+    def test_does_not_type_when_a_protective_gate_is_present(self):
+        field = self.FakeField()
+        adapter, context = self._context(field)
+        adapter.manual_gate_report = Mock(return_value={"detected": True})
+
+        result = adapter.type_public_chat_draft(context)
+
+        self.assertEqual(result["status"], "protective_gate")
+        context.driver.execute_script.assert_not_called()
+        self.assertEqual(field.sent, [])
+
+    def test_send_method_remains_manual_only(self):
+        field = self.FakeField()
+        adapter, context = self._context(field)
+
+        result = adapter.send_public_chat_message(context)
+
+        self.assertEqual(result["status"], "manual_send_only")
+        self.assertFalse(result["attempted"])
+        self.assertFalse(result["sent"])
+        self.assertEqual(field.sent, [])
+
+
 class PublicRoomAccessAndVideoControlTests(unittest.TestCase):
     def test_detects_visible_unlock_offer(self):
         adapter = StripchatAdapter()
