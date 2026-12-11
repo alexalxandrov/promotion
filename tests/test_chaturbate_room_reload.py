@@ -1,4 +1,4 @@
-"""Tests for the Chaturbate one-time public-room reload retry."""
+"""Tests for the one-time public-room reload retry on both platforms."""
 from __future__ import annotations
 
 import unittest
@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 from scenarios.inspect_interface import InspectInterfaceScenario
 
 
-class ChaturbateRoomReloadTests(unittest.TestCase):
+class PublicRoomReloadTests(unittest.TestCase):
     def setUp(self):
         self.context = Mock()
         self.context.driver.current_url = "https://chaturbate.com/example_room/"
@@ -20,7 +20,7 @@ class ChaturbateRoomReloadTests(unittest.TestCase):
             patch.object(InspectInterfaceScenario, "_wait_if_manual_gate") as gate_check,
             patch.object(InspectInterfaceScenario, "_wait_for_document") as wait_page,
         ):
-            result = InspectInterfaceScenario._reload_chaturbate_room_once(
+            result = InspectInterfaceScenario._reload_public_room_once(
                 self.context, self.platform, already_reloaded=False, timeout=18
             )
 
@@ -28,7 +28,7 @@ class ChaturbateRoomReloadTests(unittest.TestCase):
         gate_check.assert_called_once_with(self.context, self.platform)
         self.context.driver.refresh.assert_called_once_with()
         wait_page.assert_called_once()
-        self.assertIn("Chaturbate public room after one reload", wait_page.call_args.args[1])
+        self.assertIn("public room after one reload", wait_page.call_args.args[1])
 
     def test_continuous_room_scan_retries_after_an_empty_listing(self):
         from types import SimpleNamespace
@@ -87,19 +87,24 @@ class ChaturbateRoomReloadTests(unittest.TestCase):
         driver.refresh.assert_called_once_with()
 
     def test_reload_is_not_repeated(self):
-        result = InspectInterfaceScenario._reload_chaturbate_room_once(
+        result = InspectInterfaceScenario._reload_public_room_once(
             self.context, self.platform, already_reloaded=True, timeout=18
         )
         self.assertFalse(result)
         self.context.driver.refresh.assert_not_called()
 
-    def test_reload_is_only_for_chaturbate(self):
+    def test_reload_also_supports_stripchat(self):
         self.platform.name = "stripchat"
-        result = InspectInterfaceScenario._reload_chaturbate_room_once(
-            self.context, self.platform, already_reloaded=False, timeout=18
-        )
-        self.assertFalse(result)
-        self.context.driver.refresh.assert_not_called()
+        self.context.driver.current_url = "https://stripchat.com/example_room/"
+        with (
+            patch.object(InspectInterfaceScenario, "_wait_if_manual_gate"),
+            patch.object(InspectInterfaceScenario, "_wait_for_document"),
+        ):
+            result = InspectInterfaceScenario._reload_public_room_once(
+                self.context, self.platform, already_reloaded=False, timeout=18
+            )
+        self.assertTrue(result)
+        self.context.driver.refresh.assert_called_once_with()
 
 
 if __name__ == "__main__":
