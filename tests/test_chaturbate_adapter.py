@@ -216,17 +216,46 @@ class ChaturbateAdapterTests(unittest.TestCase):
         self.assertEqual(result["status"], "draft_typed")
         self.assertEqual(field.text_content, "hiiii)")
 
-    def test_send_is_manual_only_and_never_clicks_send(self):
+    def test_public_send_uses_shared_bounded_delivery_confirmation(self):
         adapter = ChaturbateAdapter(chat_message_text="hiiii)")
-        send_click = Mock()
-        context = SimpleNamespace(logger=Mock())
+        adapter.allowed_hosts = {"chaturbate.com"}
+        adapter._max_public_messages_per_run = 1
+        field = FakeChatElement()
+        button = FakeChatElement(
+            class_name="Button SendButton SplitMode chat",
+            on_click=lambda: setattr(field, "text_content", ""),
+        )
+        adapter._find_public_chat_composer = Mock(return_value={
+            "field": field,
+            "send_button": button,
+            "public_chat": True,
+            "field_tag": "div",
+            "field_class": "chat-input-field",
+        })
+        adapter.room_chat_restriction_report = Mock(return_value={"detected": False})
+        adapter.inspect_chat_interface = Mock(side_effect=[
+            {"chat_root_found": True, "composer_enabled": True, "message_node_count": 4},
+            {"chat_root_found": True, "composer_enabled": True, "message_node_count": 5},
+        ])
+        context = SimpleNamespace(
+            driver=SimpleNamespace(
+                current_url="https://chaturbate.com/some_model/",
+                execute_script=Mock(return_value=None),
+            ),
+            logger=Mock(),
+        )
 
         result = adapter.send_public_chat_message(context)
 
-        self.assertFalse(result["attempted"])
-        self.assertFalse(result["sent"])
-        self.assertEqual(result["status"], "manual_send_only")
-        send_click.assert_not_called()
+        self.assertTrue(result["attempted"])
+        self.assertTrue(result["sent"])
+        self.assertEqual(result["status"], "sent_confirmed")
+        self.assertEqual(result["confirmation"], "composer_cleared_and_message_node_added")
+        self.assertEqual(field.text_content, "")
+        self.assertEqual(button.on_click.call_count, 0 if button.on_click is None else 1)
+
+        limited = adapter.send_public_chat_message(context)
+        self.assertEqual(limited["status"], "send_limit_reached")
 
     def test_failed_card_click_does_not_fall_back_to_direct_navigation(self):
         adapter = ChaturbateAdapter()
