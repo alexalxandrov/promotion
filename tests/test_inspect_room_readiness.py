@@ -42,6 +42,20 @@ class RoomDocumentReadinessTests(unittest.TestCase):
         self.assertFalse(state["body_present"])
 
 
+    def test_room_dwell_duration_is_randomized_within_configured_bounds(self):
+        from unittest.mock import patch
+
+        inspection = SimpleNamespace(
+            room_dwell_min_seconds=3.0,
+            room_dwell_max_seconds=15.0,
+        )
+        with patch(
+            "scenarios.inspect_interface.random.uniform", return_value=7.25
+        ) as choose:
+            result = InspectInterfaceScenario._choose_room_dwell_seconds(inspection)
+        choose.assert_called_once_with(3.0, 15.0)
+        self.assertEqual(result, 7.25)
+
     def test_ready_room_dwell_is_skipped_when_configured_duration_is_zero(self):
         import time
 
