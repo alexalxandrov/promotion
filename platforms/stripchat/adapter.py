@@ -45,6 +45,7 @@ class StripchatAdapter(PlatformAdapter):
         self._max_chat_message_attempts_per_room = 2
         # Hard cap: at most one public chat message attempt during this run.
         self._send_attempt_used = False
+        self._draft_probe_completed = False
         self._last_page_keyword_match: tuple[str, str] | None = None
         self.current_room_path: str | None = None
 
@@ -1157,164 +1158,166 @@ class StripchatAdapter(PlatformAdapter):
         self._chat_message_attempts_by_room[room_key] = attempts + 1
         return True
 
-    def send_public_chat_message(self, context) -> dict:
-        """Send at most one configured message in a public room during this run."""
-        message = self.chat_message_text
-        if not message:
-            return {"attempted": False, "sent": False, "status": "disabled"}
-        if self._send_attempt_used:
-            return {"attempted": False, "sent": False, "status": "run_send_limit_reached"}
+    def type_public_chat_draft(self, context) -> dict:
+        """Type one diagnostic draft in the visible public chat composer; never click Send."""
+        if self._draft_probe_completed:
+            return {
+                "attempted": False,
+                "sent": False,
+                "status": "draft_probe_already_completed",
+            }
 
+        message = self.chat_message_text or "hiiii)"
         if len(message) > 500:
-            context.logger.warning("[CHAT MESSAGE] Skipped: configured text exceeds 500 characters")
             return {"attempted": False, "sent": False, "status": "message_too_long"}
 
         try:
-            current_url = context.driver.current_url
-            if self.classify_public_route(current_url) != "public_room":
+            if self.classify_public_route(context.driver.current_url) != "public_room":
                 return {"attempted": False, "sent": False, "status": "not_a_public_room"}
-
-            # Normalize by room path so regional official subdomains identify the same room.
-            room_path = urlparse(current_url).path.rstrip("/") or "/"
-            room_key = room_path.casefold()
-            self.current_room_path = room_path
-            attempts_for_room = self._chat_message_attempts_by_room.get(room_key, 0)
-            if attempts_for_room >= self._max_chat_message_attempts_per_room:
-                return {
-                    "attempted": False,
-                    "sent": False,
-                    "status": "room_send_limit_reached",
-                    "attempts_for_room": attempts_for_room,
-                }
 
             gate = self.manual_gate_report(context)
             if gate.get("detected"):
-                context.logger.warning(
-                    "[CHAT MESSAGE] Skipped because a protective/access gate is present"
-                )
                 return {"attempted": False, "sent": False, "status": "protective_gate"}
 
             chat = self.inspect_chat_interface(context)
             if not chat.get("chat_root_found"):
                 return {"attempted": False, "sent": False, "status": "public_chat_not_found"}
-            # A site-wide header "Log in" link does not prove the public composer
-            # requires authentication. The enabled composer and actual send control
-            # below are the relevant checks; real access gates remain blocked above.
             if not chat.get("composer_enabled"):
                 return {"attempted": False, "sent": False, "status": "composer_disabled"}
 
-            roots = context.driver.find_elements(
-                "css selector",
-                ".model-chat-container.public, .model-chat-public",
-            )
-            for root in roots:
-                if not root.is_displayed():
-                    continue
-                fields = root.find_elements(
-                    "css selector",
-                    'input[class*="ChatInput__input"], textarea[class*="ChatInput__input"], '
-                    '[contenteditable="true"][class*="ChatInput"]',
-                )
-                field = next(
-                    (item for item in fields if item.is_displayed() and item.is_enabled()),
-                    None,
-                )
-                if field is None:
-                    continue
+            # Reuse the same semantic evidence as inspect_chat_interface, but
+            # return the actual visible editable node to Selenium. This avoids
+            # assuming a site-specific React class such as ChatInput__input.
+            script = r"""
+            const visible = (el) => {
+              const r = el.getBoundingClientRect();
+              const s = getComputedStyle(el);
+              return r.width > 0 && r.height > 0 &&
+                s.display !== 'none' && s.visibility !== 'hidden' &&
+                Number(s.opacity) !== 0;
+            };
+            const editable = [
+              'textarea',
+              'input:not([type="hidden"]):not([type="password"]):not([type="submit"]):not([type="button"])',
+              '[contenteditable="true"]',
+              '[role="textbox"]'
+            ].join(',');
+            const fields = Array.from(document.querySelectorAll(editable)).filter((field) => {
+              if (!visible(field) || field.disabled ||
+                  field.getAttribute('aria-disabled') === 'true') return false;
+              const root = field.closest(
+                '[id*="chat" i], [class*="chat" i], [data-testid*="chat" i], ' +
+                '[aria-label*="chat" i], [id*="message" i], [class*="message" i], ' +
+                '[data-testid*="message" i]'
+              );
+              if (!root) return false;
+              const identity = [
+                root.id || '',
+                typeof root.className === 'string' ? root.className : '',
+                root.getAttribute('data-testid') || '',
+                root.getAttribute('aria-label') || ''
+              ].join(' ').toLowerCase();
+              return /chat|conversation/.test(identity) &&
+                !/private|whisper|direct.?message/.test(identity);
+            });
+            if (!fields.length) return {field: null, public_chat: false};
+            const field = fields[0];
+            const root = field.closest(
+              '[id*="chat" i], [class*="chat" i], [data-testid*="chat" i], ' +
+              '[aria-label*="chat" i], [id*="message" i], [class*="message" i], ' +
+              '[data-testid*="message" i]'
+            );
+            return {
+              field,
+              public_chat: true,
+              field_tag: field.tagName.toLowerCase(),
+              field_class: String(field.className || '').slice(0, 180),
+              root_identity: [
+                root.id || '',
+                typeof root.className === 'string' ? root.className : '',
+                root.getAttribute('data-testid') || ''
+              ].join(' ').slice(0, 240)
+            };
+            """;
+            raw = context.driver.execute_script(script) or {}
+            field = raw.get("field")
+            if field is None or not raw.get("public_chat"):
+                return {
+                    "attempted": False,
+                    "sent": False,
+                    "status": "public_composer_element_not_found",
+                }
+            if not field.is_displayed() or not field.is_enabled():
+                return {"attempted": False, "sent": False, "status": "composer_disabled"}
 
-                existing_text = (
-                    self._attribute(field, "value")
-                    or self._attribute(field, "textContent")
-                    or str(getattr(field, "text", "") or "")
-                ).strip()
-                if existing_text:
-                    return {
-                        "attempted": False, "sent": False,
-                        "status": "composer_not_empty",
-                    }
+            existing_text = (
+                self._attribute(field, "value")
+                or self._attribute(field, "textContent")
+                or self._attribute(field, "innerText")
+                or str(getattr(field, "text", "") or "")
+            ).strip()
+            if existing_text:
+                return {
+                    "attempted": False,
+                    "sent": False,
+                    "status": "composer_not_empty",
+                }
 
-                send_controls = root.find_elements(
-                    "css selector",
-                    'button[class*="ChatInput__sendBtn"], '
-                    '[role="button"][class*="ChatInput__sendBtn"], '
-                    'button[aria-label*="send" i], '
-                    '[role="button"][aria-label*="send" i]',
-                )
-                send_button = next(
-                    (
-                        item for item in send_controls
-                        if item.is_displayed()
-                    ),
-                    None,
-                )
-                if send_button is None:
-                    continue
-
-                if not self._reserve_public_chat_send_attempt(room_key):
-                    return {
-                        "attempted": False,
-                        "sent": False,
-                        "status": "room_send_limit_reached",
-                        "attempts_for_room": self._chat_message_attempts_by_room.get(room_key, 0),
-                    }
-
-                # Reserve the single run-level input/send attempt before typing.
-                self._send_attempt_used = True
-                field.click()
-                field.send_keys(message)
-                entered_text = (
-                    self._attribute(field, "value")
-                    or self._attribute(field, "textContent")
-                    or str(getattr(field, "text", "") or "")
-                )
-                if entered_text.strip() != message:
-                    context.logger.warning(
-                        "[CHAT MESSAGE] Text could not be verified in the public composer"
-                    )
-                    return {
-                        "attempted": True, "sent": False,
-                        "status": "composer_input_unverified",
-                        "message_length": len(message),
-                    }
-                if not send_button.is_enabled():
-                    return {
-                        "attempted": True, "sent": False,
-                        "status": "send_control_disabled",
-                        "message_length": len(message),
-                    }
-
-                send_button.click()
-                remaining_text = (
-                    self._attribute(field, "value")
-                    or self._attribute(field, "textContent")
-                    or str(getattr(field, "text", "") or "")
-                ).strip()
-                confirmed = not remaining_text
-                context.logger.info(
-                    "[CHAT MESSAGE] One public send attempt completed; cleared_after_click=%s",
-                    confirmed,
+            field.click()
+            field.send_keys(message)
+            entered_text = (
+                self._attribute(field, "value")
+                or self._attribute(field, "textContent")
+                or self._attribute(field, "innerText")
+                or str(getattr(field, "text", "") or "")
+            ).strip()
+            if entered_text != message:
+                context.logger.warning(
+                    "[CHAT DRAFT] Stripchat composer did not retain the diagnostic text; tag=%s class=%s",
+                    raw.get("field_tag"), raw.get("field_class"),
                 )
                 return {
                     "attempted": True,
-                    "sent": confirmed,
-                    "status": "sent_confirmed" if confirmed else "send_clicked_unconfirmed",
+                    "sent": False,
+                    "status": "composer_input_unverified",
+                    "field_tag": raw.get("field_tag"),
+                    "field_class": raw.get("field_class"),
                     "message_length": len(message),
                 }
 
+            self._draft_probe_completed = True
+            context.logger.info(
+                "[CHAT DRAFT] Stripchat public composer accepted the diagnostic text; "
+                "Send was not clicked; field=%s.%s",
+                raw.get("field_tag"), raw.get("field_class"),
+            )
             return {
-                "attempted": False, "sent": False,
-                "status": "public_composer_or_send_control_not_found",
+                "attempted": True,
+                "sent": False,
+                "status": "draft_typed",
+                "field_tag": raw.get("field_tag"),
+                "field_class": raw.get("field_class"),
+                "message_length": len(message),
             }
         except WebDriverException as exc:
             context.logger.warning(
-                "[CHAT MESSAGE] Send attempt failed: %s", type(exc).__name__
+                "[CHAT DRAFT] Stripchat input test failed: %s", type(exc).__name__
             )
             return {
-                "attempted": True, "sent": False,
+                "attempted": True,
+                "sent": False,
                 "status": "webdriver_error",
                 "error_type": type(exc).__name__,
                 "message_length": len(message),
             }
+
+    def send_public_chat_message(self, context) -> dict:
+        """Sending remains manual; automation only places a verified draft."""
+        return {
+            "attempted": False,
+            "sent": False,
+            "status": "manual_send_only",
+        }
 
     def inspect_chat_interface(self, context) -> dict:
         """Inspect public chat DOM structure only; never read message contents."""
