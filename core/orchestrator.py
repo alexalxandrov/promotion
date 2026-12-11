@@ -141,26 +141,28 @@ class Orchestrator:
                 with ThreadPoolExecutor(
                     max_workers=2, thread_name_prefix="platform-inspection"
                 ) as executor:
-                    primary_future = executor.submit(
-                        execute_worker, primary_context, primary_platform
-                    )
-                    secondary_future = executor.submit(
-                        execute_worker, secondary_context, secondary_platform
-                    )
-                    futures = (primary_future, secondary_future)
-                    done, _ = wait(futures, return_when=FIRST_EXCEPTION)
-                    failed = next(
-                        (future for future in done if future.exception() is not None),
-                        None,
-                    )
-                    if failed is not None:
-                        coordinator.abort(failed.exception())
-                    # The executor joins both workers; an unexpected failure
-                    # is propagated to the peer at its next safety checkpoint.
                     try:
+                        primary_future = executor.submit(
+                            execute_worker, primary_context, primary_platform
+                        )
+                        secondary_future = executor.submit(
+                            execute_worker, secondary_context, secondary_platform
+                        )
+                        futures = (primary_future, secondary_future)
+                        done, _ = wait(futures, return_when=FIRST_EXCEPTION)
+                        failed = next(
+                            (future for future in done if future.exception() is not None),
+                            None,
+                        )
+                        if failed is not None:
+                            coordinator.abort(failed.exception())
+                        # The executor joins both workers; an unexpected failure
+                        # is propagated to the peer at its next safety checkpoint.
                         primary_result = primary_future.result()
                         secondary_result = secondary_future.result()
                     except KeyboardInterrupt:
+                        # This handler must cover wait() as well as future.result():
+                        # in a continuous run both workers normally stay active.
                         stop_event.set()
                         self.logger.info(
                             "[STOP] Ctrl+C received; asking both platform workers to stop cleanly"
