@@ -78,35 +78,21 @@ class ChaturbateAdapterTests(unittest.TestCase):
         self.assertTrue(gate["detected"])
         self.assertEqual(gate["reason"], "cloudflare_challenge")
 
-    def test_chaturbate_public_composer_uses_contenteditable_div_and_send_button(self):
+    def test_chaturbate_chat_posting_is_disabled_even_with_legacy_text(self):
         adapter = ChaturbateAdapter(chat_message_text="hiiii)")
-        adapter.allowed_hosts = {"chaturbate.com"}
-
-        field = FakeChatElement()
-        send_button = FakeChatElement(on_click=lambda: setattr(field, "text_content", ""))
-        form = FakeChatElement(children={"field": [field], "send": [send_button]})
-
-        context = SimpleNamespace(
-            driver=SimpleNamespace(
-                current_url="https://chaturbate.com/some_model/",
-                find_elements=Mock(return_value=[form]),
-            ),
-            logger=SimpleNamespace(info=Mock(), warning=Mock()),
-        )
-        adapter.manual_gate_report = Mock(return_value={"detected": False})
-        adapter.inspect_chat_interface = Mock(return_value={
-            "chat_root_found": True,
-            "composer_enabled": True,
-            "login_control_visible": True,
-        })
+        driver = SimpleNamespace(find_elements=Mock(
+            side_effect=AssertionError("the chat DOM must not be touched for posting")
+        ))
+        context = SimpleNamespace(driver=driver)
 
         result = adapter.send_public_chat_message(context)
 
-        self.assertTrue(result["attempted"])
-        self.assertTrue(result["sent"])
-        self.assertEqual(result["status"], "sent_confirmed")
-        self.assertIn("contenteditable", form.selectors[0])
-        self.assertIn("SendButton", form.selectors[1])
+        self.assertEqual(result, {
+            "attempted": False,
+            "sent": False,
+            "status": "disabled_by_policy",
+        })
+        driver.find_elements.assert_not_called()
 
     def test_failed_card_click_does_not_fall_back_to_direct_navigation(self):
         adapter = ChaturbateAdapter()
