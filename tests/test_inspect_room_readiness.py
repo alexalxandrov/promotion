@@ -42,6 +42,24 @@ class RoomDocumentReadinessTests(unittest.TestCase):
         self.assertFalse(state["body_present"])
 
 
+    def test_next_room_candidates_exclude_attempted_and_paid_rooms(self):
+        candidate_pool = {
+            "ready": {"href": "https://stripchat.com/ready"},
+            "attempted": {"href": "https://stripchat.com/attempted"},
+            "paid": {
+                "href": "https://stripchat.com/paid",
+                "unlock_present": True,
+            },
+            "missing": {"href": ""},
+        }
+        eligible = InspectInterfaceScenario._eligible_unattempted_candidates(
+            candidate_pool, {"https://stripchat.com/attempted"}
+        )
+        self.assertEqual(
+            [item["href"] for item in eligible],
+            ["https://stripchat.com/ready"],
+        )
+
     def test_room_dwell_duration_is_randomized_within_configured_bounds(self):
         from unittest.mock import patch
 
