@@ -552,15 +552,29 @@ class InspectInterfaceScenario:
                                     )
                                 room_inspected = True
                                 break
-                            elif chat.get("chat_root_found") and not video.get("playable_video_found"):
+                            elif not video.get("playable_video_found"):
                                 now = time.monotonic()
                                 if now - last_status_log >= 5.0:
+                                    first_video = (video.get("videos") or [{}])[0]
                                     context.logger.info(
-                                        "[VIDEO] Chat container found, but no decoded public video frame yet "
-                                        "(visible=%s ready=%s elements=%s); continuing room check",
+                                        "[VIDEO] No visible decoded frame: visible=%s ready=%s elements=%s "
+                                        "first[ready=%s network=%s frame=%sx%s paused=%s css=%s/%s "
+                                        "rect=%sx%s source=%s error=%s parent=%s]",
                                         video.get("visible_video_count"),
                                         video.get("ready_video_count"),
                                         video.get("video_element_count"),
+                                        first_video.get("ready_state", "-"),
+                                        first_video.get("network_state", "-"),
+                                        first_video.get("width", 0),
+                                        first_video.get("height", 0),
+                                        first_video.get("paused", "-"),
+                                        first_video.get("css_display", "-"),
+                                        first_video.get("css_visibility", "-"),
+                                        first_video.get("rect_width", 0),
+                                        first_video.get("rect_height", 0),
+                                        first_video.get("current_source_present", False),
+                                        first_video.get("error_code", 0),
+                                        first_video.get("parent_class", "-"),
                                     )
                                     last_status_log = now
 
