@@ -240,6 +240,9 @@ class PublicChatDraftTests(unittest.TestCase):
                 self.clicked += 1
                 field.value = ""
 
+            def get_attribute(self, name):
+                return ""
+
         button = SendButton()
         adapter._find_public_chat_composer.return_value["send_button"] = button
         adapter.inspect_chat_interface = Mock(side_effect=[
