@@ -36,26 +36,12 @@ class ChaturbateAdapter(StripchatAdapter):
 
 
     def manual_gate_report(self, context) -> dict:
-        """Detect Cloudflare challenges and leave their resolution to the operator."""
-        try:
-            parsed = urlparse(context.driver.current_url)
-            query_keys = parse_qs(parsed.query)
-            if any(key.startswith("__cf_chl") for key in query_keys):
-                return {
-                    "detected": True,
-                    "reason": "cloudflare_challenge",
-                    "marker": "Cloudflare challenge URL",
-                    "captcha_frame_count": 0,
-                    "password_field_count": 0,
-                    "authentication_path": False,
-                    "visible_gate_regions": 0,
-                }
-        except WebDriverException:
-            return {
-                "detected": True,
-                "reason": "gate_inspection_unavailable",
-                "detail": "WebDriverException",
-            }
+        """Detect a visible Cloudflare/access interstitial, not a stale URL token.
+
+        Cloudflare challenge query parameters can remain in the address after an
+        ordinary refresh has already restored the room. The URL token alone is
+        therefore not evidence that a challenge is still displayed.
+        """
         return super().manual_gate_report(context)
 
     def open_selected_public_room(self, context, candidate: dict) -> None:
