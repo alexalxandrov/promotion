@@ -14,6 +14,17 @@ class ChaturbateAdapter(StripchatAdapter):
 
     name = "chaturbate"
     fresh_room_candidates_only = True
+    CHAT_RESTRICTION_PHRASE = "This room only allows members to chat if they have tokens."
+    CHAT_DRAFT_PROBE_TEXT = "hiiii)"
+
+    def __init__(
+        self,
+        page_keywords=None,
+        continue_button_text: str = "",
+        chat_message_text: str = "",
+    ) -> None:
+        super().__init__(page_keywords, continue_button_text, chat_message_text)
+        self._draft_probe_completed = False
 
     def initialize(self, context) -> None:
         platform_config = context.config.platforms[self.name]
@@ -43,6 +54,165 @@ class ChaturbateAdapter(StripchatAdapter):
         therefore not evidence that a challenge is still displayed.
         """
         return super().manual_gate_report(context)
+
+    def room_chat_restriction_report(self, context) -> dict:
+        """Detect the room's token-only chat notice without interacting with it."""
+        script = r"""
+        const phrase = 'this room only allows members to chat if they have tokens';
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && s.display !== 'none' &&
+            s.visibility !== 'hidden' && Number(s.opacity) !== 0;
+        };
+        const normalize = (value) => String(value || '')
+          .replace(/\\s+/g, ' ').trim().toLowerCase();
+        const candidates = Array.from(document.querySelectorAll(
+          '[role="alert"], [role="status"], [class*="notice" i], ' +
+          '[class*="alert" i], [class*="restriction" i], ' +
+          '[class*="chat" i], [data-testid*="chat" i]'
+        ));
+        const detected = candidates.some(el => visible(el) &&
+          normalize(el.innerText || el.textContent).includes(phrase));
+        return {detected};
+        """;
+        try:
+            raw = context.driver.execute_script(script) or {}
+        except WebDriverException as exc:
+            return {
+                "detected": False,
+                "reason": "inspection_unavailable",
+                "error_type": type(exc).__name__,
+            }
+        return {
+            "detected": bool(raw.get("detected")),
+            "reason": (
+                "chat_restricted_tokens"
+                if raw.get("detected")
+                else "no_chat_restriction"
+            ),
+            "marker": self.CHAT_RESTRICTION_PHRASE if raw.get("detected") else None,
+        }
+
+    def type_public_chat_draft(self, context) -> dict:
+        """Type one diagnostic draft in public chat; never click Send."""
+        if self._draft_probe_completed:
+            return {
+                "attempted": False,
+                "sent": False,
+                "status": "draft_probe_already_completed",
+            }
+
+        if self.classify_public_route(context.driver.current_url) != "public_room":
+            return {"attempted": False, "sent": False, "status": "not_a_public_room"}
+
+        restriction = self.room_chat_restriction_report(context)
+        if restriction.get("detected"):
+            return {
+                "attempted": False,
+                "sent": False,
+                "status": "chat_restricted_tokens",
+            }
+
+        chat = self.inspect_chat_interface(context)
+        if not chat.get("chat_root_found"):
+            return {"attempted": False, "sent": False, "status": "public_chat_not_found"}
+        if not chat.get("composer_enabled"):
+            return {"attempted": False, "sent": False, "status": "composer_disabled"}
+
+        draft_text = self.chat_message_text or self.CHAT_DRAFT_PROBE_TEXT
+        try:
+            forms = context.driver.find_elements("css selector", "form.chat-input-form")
+            fields = []
+            for form in forms:
+                if not form.is_displayed():
+                    continue
+                fields.extend(form.find_elements(
+                    "css selector",
+                    'div.chat-input-field[contenteditable="true"], '
+                    '[contenteditable="true"].chat-input-field',
+                ))
+
+            if not fields:
+                fields = context.driver.find_elements(
+                    "css selector",
+                    'div.chat-input-field[contenteditable="true"], '
+                    '[contenteditable="true"].chat-input-field',
+                )
+
+            for field in fields:
+                if not field.is_displayed() or not field.is_enabled():
+                    continue
+                existing_text = (
+                    self._attribute(field, "textContent")
+                    or self._attribute(field, "innerText")
+                    or str(getattr(field, "text", "") or "")
+                ).strip()
+                if existing_text:
+                    return {
+                        "attempted": False,
+                        "sent": False,
+                        "status": "composer_not_empty",
+                    }
+
+                field.click()
+                field.send_keys(draft_text)
+                entered_text = (
+                    self._attribute(field, "textContent")
+                    or self._attribute(field, "innerText")
+                    or str(getattr(field, "text", "") or "")
+                ).strip()
+                if entered_text != draft_text:
+                    context.logger.warning(
+                        "[CHAT DRAFT] Chaturbate composer did not retain the diagnostic text"
+                    )
+                    return {
+                        "attempted": True,
+                        "sent": False,
+                        "status": "composer_input_unverified",
+                        "message_length": len(draft_text),
+                    }
+
+                self._draft_probe_completed = True
+                context.logger.info(
+                    "[CHAT DRAFT] Chaturbate public composer accepted the diagnostic text; "
+                    "Send was not clicked"
+                )
+                return {
+                    "attempted": True,
+                    "sent": False,
+                    "status": "draft_typed",
+                    "message_length": len(draft_text),
+                }
+
+            return {
+                "attempted": False,
+                "sent": False,
+                "status": "public_composer_not_found",
+            }
+        except WebDriverException as exc:
+            context.logger.warning(
+                "[CHAT DRAFT] Chaturbate input test failed: %s",
+                type(exc).__name__,
+            )
+            return {
+                "attempted": True,
+                "sent": False,
+                "status": "webdriver_error",
+                "error_type": type(exc).__name__,
+                "message_length": len(draft_text),
+            }
+
+    def send_public_chat_message(self, context) -> dict:
+        """Keep Chaturbate message sending manual; the inspector only types a draft."""
+        context.logger.info(
+            "[CHAT MESSAGE] Chaturbate automated sending is disabled; draft entry is separate"
+        )
+        return {
+            "attempted": False,
+            "sent": False,
+            "status": "manual_send_only",
+        }
 
     def open_selected_public_room(self, context, candidate: dict) -> None:
         """Click a room card and verify the browser reached that exact room.
