@@ -879,6 +879,7 @@ class InspectInterfaceScenario:
             and platform.name == "chaturbate"
             and not browser_session_lost
             and not result.get("challenge_detected")
+            and not self._operator_stop_requested(context)
         ):
             context.logger.warning(
                 "[DISCOVERY] Initial Chaturbate scan found no room; "
@@ -1297,6 +1298,7 @@ class InspectInterfaceScenario:
                     not room_inspected
                     and not skip_current_room
                     and not browser_session_lost
+                    and not self._operator_stop_requested(context)
                     and "room_inspection" not in result
                 ):
                     # Final readiness is based on the public chat composer only.
@@ -1340,6 +1342,7 @@ class InspectInterfaceScenario:
                         context.logger.info(
                             "[CHAT DRAFT] Final composer check: attempted=%s status=%s field=%s class=%s",
                             timeout_send.get("attempted"),
+                            timeout_send.get("sent"),
                             timeout_send.get("status"),
                             timeout_send.get("field_tag", "-"),
                             timeout_send.get("field_class", "-"),
@@ -1354,7 +1357,8 @@ class InspectInterfaceScenario:
 
                 if self._operator_stop_requested(context):
                     result["room_inspection"] = (
-                        last_successful_room_result
+                        result.get("room_inspection")
+                        or last_successful_room_result
                         or {
                             "status": "stopped_by_operator",
                             "url": last_known_url,
@@ -1590,6 +1594,17 @@ class InspectInterfaceScenario:
                             scroll_interval,
                             room_poll_interval,
                         )
+                        if not selected and self._operator_stop_requested(context):
+                            result["room_inspection"] = (
+                                last_successful_room_result
+                                or {
+                                    "status": "stopped_by_operator",
+                                    "url": listing_url,
+                                    "chat_ui": None,
+                                    "messages_sent": 0,
+                                }
+                            )
+                            break
                         attempted_room_count += 1
                         room_reload_attempted = False
                         room_started = time.monotonic()
