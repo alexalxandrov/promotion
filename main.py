@@ -20,7 +20,7 @@ from scenarios.inspect_interface import InspectInterfaceScenario
 
 # Exact visible button label to click; empty disables auto-click.
 # Protective/access gates always remain manual.
-CONTINUE_BUTTON_TEXT = "I'm Over 18"
+CONTINUE_BUTTON_TEXT = ""
 
 # Public chat message text. Replace this with the exact message you intend to post.
 CHAT_MESSAGE_TEXT = "hiiii)"
