@@ -1355,7 +1355,8 @@ class InspectInterfaceScenario:
                             "video readiness was not used to decide chat availability"
                         )
 
-                if self._operator_stop_requested(context):
+                stop_after_current_room = self._operator_stop_requested(context)
+                if stop_after_current_room and not room_inspected:
                     result["room_inspection"] = (
                         result.get("room_inspection")
                         or last_successful_room_result
@@ -1404,6 +1405,13 @@ class InspectInterfaceScenario:
 
                     if browser_session_lost:
                         result["room_inspection"] = completed_result
+                        break
+
+                    if stop_after_current_room:
+                        result["room_inspection"] = completed_result
+                        context.logger.info(
+                            "[STOP] Completed current room and honored operator stop request"
+                        )
                         break
 
                     if (
