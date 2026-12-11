@@ -945,27 +945,39 @@ class InspectInterfaceScenario:
                                             control.get("live_overlay_count", 0),
                                         )
                                     else:
-                                        skip_current_room = True
-                                        skip_reason = "video_missing_no_play_live_control"
-                                        context.logger.info(
-                                            "[ROOM FILTER] No video or explicit Play/Live control %.1fs after document readiness (%s; player_roots=%s live_overlays=%s); skipping room",
-                                            elapsed_in_room,
-                                            control.get("status") or "not_found",
-                                            control.get("player_root_count", 0),
-                                            control.get("live_overlay_count", 0),
-                                        )
-                                        break
+                                        if chat.get("chat_root_found") and chat.get("composer_enabled"):
+                                            context.logger.info(
+                                                "[VIDEO] No Play/Live control, but public chat composer is ready; "
+                                                "continuing with chat independently of video"
+                                            )
+                                        else:
+                                            skip_current_room = True
+                                            skip_reason = "video_missing_no_play_live_control"
+                                            context.logger.info(
+                                                "[ROOM FILTER] No video or explicit Play/Live control %.1fs after document readiness (%s; player_roots=%s live_overlays=%s); no usable public chat composer either, skipping room",
+                                                elapsed_in_room,
+                                                control.get("status") or "not_found",
+                                                control.get("player_root_count", 0),
+                                                control.get("live_overlay_count", 0),
+                                            )
+                                            break
                                 elif (
                                     video_control_attempted
                                     and video_control_deadline
                                     and now >= video_control_deadline
                                 ):
-                                    skip_current_room = True
-                                    skip_reason = "video_not_decoded_after_play_live"
-                                    context.logger.info(
-                                        "[ROOM FILTER] Video did not become playable after the player control; skipping room"
-                                    )
-                                    break
+                                    if chat.get("chat_root_found") and chat.get("composer_enabled"):
+                                        context.logger.info(
+                                            "[VIDEO] Video did not decode after Play/Live, but public chat composer is ready; "
+                                            "continuing with chat"
+                                        )
+                                    else:
+                                        skip_current_room = True
+                                        skip_reason = "video_not_decoded_after_play_live"
+                                        context.logger.info(
+                                            "[ROOM FILTER] Video did not become playable and no usable public chat composer was found; skipping room"
+                                        )
+                                        break
 
                             if not chat.get("chat_root_found") and now - last_chat_status_log >= 5.0:
                                 context.logger.info(
@@ -977,16 +989,18 @@ class InspectInterfaceScenario:
                                     chat.get("ready_state", "unknown"),
                                 )
                                 last_chat_status_log = now
-                            if chat.get("chat_root_found") and video.get("playable_video_found"):
-                                # Start the dwell clock only when both public chat
-                                # and a decoded public video frame are ready.
+                            if chat.get("chat_root_found") and chat.get("composer_enabled"):
+                                # Public chat is ready independently of the video stream.
+                                # A missing decoded frame must not block text entry.
                                 public_ready_at = time.monotonic()
                                 dwell_seconds = self._choose_room_dwell_seconds(inspection)
                                 self._print_chat_summary(chat)
                                 composer_ready = bool(chat.get("composer_enabled"))
                                 login_visible = bool(chat.get("login_control_visible"))
-                                if composer_ready:
+                                if composer_ready and video.get("playable_video_found"):
                                     status = "public_chat_and_video_ready"
+                                elif composer_ready:
+                                    status = "public_chat_ready_video_not_ready"
                                 elif login_visible:
                                     status = "public_chat_and_video_ready_login_required"
                                 else:
@@ -1019,7 +1033,11 @@ class InspectInterfaceScenario:
                                     message_send.get("sent"),
                                     message_send.get("status"),
                                 )
-                                if platform.name == "chaturbate":
+                                if (
+                                    platform.name == "chaturbate"
+                                    or message_send.get("attempted")
+                                    or message_send.get("status") == "run_send_limit_reached"
+                                ):
                                     dwell_result = {
                                         "status": "single_room_chat_action_completed",
                                         "elapsed_seconds": 0.0,
@@ -1202,11 +1220,15 @@ class InspectInterfaceScenario:
                     )
                     result["room_attempts"] = room_attempt_results
 
-                    if platform.name == "chaturbate":
+                    if (
+                        platform.name == "chaturbate"
+                        or message_send_result.get("attempted")
+                        or message_send_result.get("status") == "run_send_limit_reached"
+                    ):
                         result["room_inspection"] = completed_result
                         context.logger.info(
-                            "[CHAT MESSAGE] Chaturbate room action completed; stopping after this single "
-                            "selected public room for the current run"
+                            "[CHAT MESSAGE] Single public chat action completed; stopping this platform "
+                            "after its one allowed send attempt"
                         )
                         break
 
