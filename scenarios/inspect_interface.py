@@ -483,7 +483,7 @@ class InspectInterfaceScenario:
                 attempted_candidates.clear()
                 candidate_pool.clear()
                 context.logger.warning(
-                    "[DISCOVERY] Chaturbate pass %d exhausted its visible cards; "
+                    "[DISCOVERY] Public listing pass %d exhausted its visible cards; "
                     "the listing will be rescanned",
                     cycle,
                 )
@@ -768,7 +768,7 @@ class InspectInterfaceScenario:
             attempted_room_count = 1
             room_started = time.monotonic()
             result["room_navigation_url"] = selected["href"]
-            result["room_navigation_mode"] = "continuous_recovery_card_click"
+            result["room_navigation_mode"] = "continuous_public_room_recovery"
             result["random_room_candidates"] = len(candidate_pool)
 
         result["random_room_discovered_count"] = len(candidate_pool)
@@ -1371,10 +1371,10 @@ class InspectInterfaceScenario:
                         room_reload_attempted = False
                         room_started = time.monotonic()
                         result["room_navigation_url"] = selected["href"]
-                        result["room_navigation_mode"] = "continuous_recovery_card_click"
+                        result["room_navigation_mode"] = "continuous_public_room_recovery"
                         result["random_room_candidates"] = len(candidate_pool)
                         context.logger.info(
-                            "[NAVIGATION] Continuous Chaturbate loop opened next room "
+                            "[NAVIGATION] Continuous public-room loop opened next room "
                             "(attempt=%d): %s — %s",
                             attempted_room_count,
                             selected.get("label") or "Unnamed",
