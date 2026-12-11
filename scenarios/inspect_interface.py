@@ -56,6 +56,61 @@ class InspectInterfaceScenario:
         }
 
     @staticmethod
+    def _hold_ready_room(context, platform, deadline: float) -> dict:
+        """Keep a ready public room open until its dwell deadline or a safety stop."""
+        started = time.monotonic()
+        last_gate_check = started - 2.0
+        last_status_log = started
+        status = "duration_elapsed"
+
+        while True:
+            now = time.monotonic()
+            remaining = deadline - now
+            if remaining <= 0:
+                break
+
+            if now - last_gate_check >= 2.0:
+                try:
+                    current_url = context.driver.current_url
+                    if platform.classify_public_route(current_url) != "public_room":
+                        status = "public_room_route_changed"
+                        break
+                    if platform.has_manual_gate(context):
+                        status = "manual_protective_gate_detected"
+                        break
+                except (InvalidSessionIdException, NoSuchWindowException):
+                    status = "browser_session_lost"
+                    break
+                except WebDriverException as exc:
+                    context.logger.warning(
+                        "[ROOM DWELL] Stopping dwell after browser error: %s",
+                        type(exc).__name__,
+                    )
+                    status = "webdriver_error"
+                    break
+                last_gate_check = now
+
+            if now - last_status_log >= 5.0:
+                context.logger.info(
+                    "[ROOM DWELL] elapsed=%.1f/%.1fs after public chat and video became ready",
+                    now - started, max(0.0, deadline - started),
+                )
+                last_status_log = now
+
+            time.sleep(min(1.0, remaining))
+
+        elapsed = max(0.0, time.monotonic() - started)
+        context.logger.info(
+            "[ROOM DWELL] Finished: status=%s elapsed=%.1f/%.1fs",
+            status, elapsed, max(0.0, deadline - started),
+        )
+        return {
+            "status": status,
+            "elapsed_seconds": round(elapsed, 2),
+            "configured_seconds": round(max(0.0, deadline - started), 2),
+        }
+
+    @staticmethod
     def _print_chat_summary(chat: dict) -> None:
         context_available = chat.get("available", False)
         print("\n[CHAT UI INSPECTION]")
@@ -508,6 +563,13 @@ class InspectInterfaceScenario:
                                 )
                                 last_chat_status_log = now
                             if chat.get("chat_root_found") and video.get("playable_video_found"):
+                                # Start the dwell clock only when both public chat
+                                # and a decoded public video frame are ready.
+                                public_ready_at = time.monotonic()
+                                dwell_seconds = max(
+                                    0.0,
+                                    float(getattr(inspection, "room_dwell_seconds", 30.0)),
+                                )
                                 self._print_chat_summary(chat)
                                 composer_ready = bool(chat.get("composer_enabled"))
                                 login_visible = bool(chat.get("login_control_visible"))
@@ -537,6 +599,22 @@ class InspectInterfaceScenario:
                                     message_send.get("sent"),
                                     message_send.get("status"),
                                 )
+                                context.logger.info(
+                                    "[ROOM DWELL] Holding ready public room for %.1f seconds",
+                                    dwell_seconds,
+                                )
+                                dwell_result = self._hold_ready_room(
+                                    context, platform, public_ready_at + dwell_seconds
+                                )
+                                result["room_inspection"]["room_dwell"] = dwell_result
+                                if dwell_result.get("status") == "manual_protective_gate_detected":
+                                    result["room_inspection"]["status"] = "manual_protective_gate_detected"
+                                    result["room_inspection"]["manual_action_required"] = True
+                                elif dwell_result.get("status") == "browser_session_lost":
+                                    browser_session_lost = True
+                                    result["room_inspection"]["status"] = "browser_session_lost"
+                                elif dwell_result.get("status") == "public_room_route_changed":
+                                    result["room_inspection"]["status"] = "public_room_route_changed_during_dwell"
                                 context.logger.info(
                                     "[CHAT] root_found=true composer_enabled=%s login_control_visible=%s status=%s",
                                     composer_ready, login_visible, status,
