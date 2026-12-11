@@ -122,12 +122,45 @@ class ChaturbateAdapterTests(unittest.TestCase):
         self.assertTrue(report["detected"])
         self.assertEqual(report["marker"], "something went wrong")
 
-    def test_chaturbate_sends_only_to_the_public_composer(self):
-        adapter = ChaturbateAdapter(chat_message_text="hiiii)")
-        adapter.allowed_hosts = {"chaturbate.com"}
+    def test_detects_token_only_chat_notice(self):
+        adapter = ChaturbateAdapter()
+        context = SimpleNamespace(
+            driver=SimpleNamespace(
+                execute_script=Mock(return_value={"detected": True})
+            )
+        )
+
+        report = adapter.room_chat_restriction_report(context)
+
+        self.assertTrue(report["detected"])
+        self.assertEqual(report["reason"], "chat_restricted_tokens")
+        self.assertIn("only allows members to chat", report["marker"])
+
+    def test_token_restricted_room_is_not_typed_into(self):
+        adapter = ChaturbateAdapter()
+        context = SimpleNamespace(
+            driver=SimpleNamespace(current_url="https://chaturbate.com/some_model/"),
+            logger=Mock(),
+        )
+        adapter.room_chat_restriction_report = Mock(return_value={
+            "detected": True,
+            "reason": "chat_restricted_tokens",
+        })
+        adapter.inspect_chat_interface = Mock(
+            side_effect=AssertionError("restricted room must be skipped before composer inspection")
+        )
+
+        result = adapter.type_public_chat_draft(context)
+
+        self.assertEqual(result["status"], "chat_restricted_tokens")
+        adapter.inspect_chat_interface.assert_not_called()
+
+    def test_types_one_public_chat_draft_without_clicking_send(self):
+        adapter = ChaturbateAdapter()
         field = FakeChatElement()
+        send_click = Mock()
         button = FakeChatElement(
-            on_click=lambda: setattr(field, "text_content", ""),
+            on_click=send_click,
             class_name="Button SendButton SplitMode chat",
         )
         form = FakeChatElement(children={"field": [field], "send": [button]})
@@ -136,65 +169,59 @@ class ChaturbateAdapterTests(unittest.TestCase):
             find_elements=Mock(return_value=[form]),
         )
         context = SimpleNamespace(driver=driver, logger=Mock())
-        adapter.manual_gate_report = Mock(return_value={"detected": False})
+        adapter.room_chat_restriction_report = Mock(return_value={"detected": False})
         adapter.inspect_chat_interface = Mock(return_value={
             "chat_root_found": True,
             "composer_enabled": True,
         })
 
-        result = adapter.send_public_chat_message(context)
+        result = adapter.type_public_chat_draft(context)
 
         self.assertTrue(result["attempted"])
-        self.assertTrue(result["sent"])
-        self.assertEqual(result["status"], "sent_confirmed")
-        self.assertEqual(field.text_content, "")
-        self.assertEqual(driver.find_elements.call_args.args[1], "form.chat-input-form")
+        self.assertFalse(result["sent"])
+        self.assertEqual(result["status"], "draft_typed")
+        self.assertEqual(field.text_content, "hiiii)")
+        send_click.assert_not_called()
 
-        second = adapter.send_public_chat_message(context)
-        third = adapter.send_public_chat_message(context)
-        self.assertEqual(second["status"], "sent_confirmed")
-        self.assertEqual(third["status"], "room_send_limit_reached")
+        second = adapter.type_public_chat_draft(context)
+        self.assertEqual(second["status"], "draft_probe_already_completed")
 
-    def test_finds_public_composer_outside_form_using_logged_dom_classes(self):
-        adapter = ChaturbateAdapter(chat_message_text="hiiii)")
-        adapter.allowed_hosts = {"chaturbate.com"}
+    def test_finds_public_composer_outside_form_for_draft_probe(self):
+        adapter = ChaturbateAdapter()
         field = FakeChatElement()
-        button = FakeChatElement(
-            on_click=lambda: setattr(field, "text_content", ""),
-            class_name="Button SendButton SplitMode chat",
-        )
 
         def find_elements(_by, selector):
             if selector == "form.chat-input-form":
                 return []
             if "contenteditable" in selector:
                 return [field]
-            if "SendButton.chat" in selector:
-                return [button]
             return []
 
         driver = SimpleNamespace(
-            current_url="https://chaturbate.com/brazilians_doitbetter/",
+            current_url="https://chaturbate.com/some_model/",
             find_elements=Mock(side_effect=find_elements),
         )
         context = SimpleNamespace(driver=driver, logger=Mock())
-        adapter.manual_gate_report = Mock(return_value={"detected": False})
+        adapter.room_chat_restriction_report = Mock(return_value={"detected": False})
         adapter.inspect_chat_interface = Mock(return_value={
             "chat_root_found": True,
             "composer_enabled": True,
         })
 
+        result = adapter.type_public_chat_draft(context)
+
+        self.assertEqual(result["status"], "draft_typed")
+        self.assertEqual(field.text_content, "hiiii)")
+
+    def test_automated_chaturbate_sending_remains_disabled(self):
+        adapter = ChaturbateAdapter(chat_message_text="hiiii)")
+        context = SimpleNamespace(logger=Mock())
+
         result = adapter.send_public_chat_message(context)
 
-        self.assertEqual(result["status"], "sent_confirmed")
-        self.assertEqual(button.class_name, "Button SendButton SplitMode chat")
-
-    def test_chaturbate_respects_two_attempts_per_room(self):
-        adapter = ChaturbateAdapter(chat_message_text="hiiii)")
-        self.assertTrue(adapter._reserve_public_chat_send_attempt("/room-a"))
-        self.assertTrue(adapter._reserve_public_chat_send_attempt("/room-a"))
-        self.assertFalse(adapter._reserve_public_chat_send_attempt("/room-a"))
-        self.assertTrue(adapter._reserve_public_chat_send_attempt("/room-b"))
+        self.assertFalse(result["attempted"])
+        self.assertFalse(result["sent"])
+        self.assertEqual(result["status"], "manual_send_only")
 
     def test_failed_card_click_does_not_fall_back_to_direct_navigation(self):
         adapter = ChaturbateAdapter()
