@@ -1001,20 +1001,12 @@ class InspectInterfaceScenario:
                                     "messages_sent": 0,
                                 }
                                 if platform.name == "chaturbate":
-                                    message_send = platform.type_public_chat_draft(context)
-                                    if message_send.get("status") != "draft_typed":
-                                        skip_current_room = True
-                                        skip_reason = (
-                                            "chat_draft_probe_"
-                                            + str(message_send.get("status") or "failed")
-                                        )
-                                        context.logger.info(
-                                            "[ROOM FILTER] Chaturbate draft-input test did not succeed "
-                                            "(%s); returning to the public listing",
-                                            message_send.get("status"),
-                                        )
-                                        break
-                                    room_result["status"] = "public_chat_draft_ready_for_manual_review"
+                                    message_send = platform.send_public_chat_message(context)
+                                    room_result["status"] = (
+                                        "public_chat_message_sent"
+                                        if message_send.get("sent")
+                                        else "public_chat_send_" + str(message_send.get("status") or "failed")
+                                    )
                                 else:
                                     message_send = platform.send_public_chat_message(context)
                                 room_result["message_send"] = message_send
@@ -1027,12 +1019,9 @@ class InspectInterfaceScenario:
                                     message_send.get("sent"),
                                     message_send.get("status"),
                                 )
-                                if (
-                                    platform.name == "chaturbate"
-                                    and message_send.get("status") == "draft_typed"
-                                ):
+                                if platform.name == "chaturbate":
                                     dwell_result = {
-                                        "status": "draft_ready_for_manual_review",
+                                        "status": "single_room_chat_action_completed",
                                         "elapsed_seconds": 0.0,
                                         "configured_seconds": 0.0,
                                     }
@@ -1213,14 +1202,11 @@ class InspectInterfaceScenario:
                     )
                     result["room_attempts"] = room_attempt_results
 
-                    if (
-                        platform.name == "chaturbate"
-                        and message_send_result.get("status") == "draft_typed"
-                    ):
+                    if platform.name == "chaturbate":
                         result["room_inspection"] = completed_result
                         context.logger.info(
-                            "[CHAT DRAFT] Leaving the Chaturbate room open with the draft in the composer; "
-                            "no message was sent"
+                            "[CHAT MESSAGE] Chaturbate room action completed; stopping after this single "
+                            "selected public room for the current run"
                         )
                         break
 
