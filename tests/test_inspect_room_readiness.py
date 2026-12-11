@@ -141,7 +141,7 @@ class RoomDocumentReadinessTests(unittest.TestCase):
             has_manual_gate=Mock(side_effect=[True, False]),
         )
         with (
-            patch("scenarios.inspect_interface.time.monotonic", side_effect=[10.0, 10.0, 20.0]),
+            patch("scenarios.inspect_interface.time.monotonic", side_effect=[10.0, 10.0, 20.0, 20.0]),
             patch("scenarios.inspect_interface.time.sleep"),
             patch("builtins.input") as input_mock,
         ):
