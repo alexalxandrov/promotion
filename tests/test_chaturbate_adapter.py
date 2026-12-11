@@ -106,7 +106,21 @@ class ChaturbateAdapterTests(unittest.TestCase):
         )
         gate = adapter.manual_gate_report(context)
         self.assertTrue(gate["detected"])
-        self.assertEqual(gate["reason"], "verification_phrase")
+        self.assertEqual(gate["reason"], "cloudflare_challenge")
+
+    def test_detects_top_level_something_went_wrong_error(self):
+        adapter = ChaturbateAdapter()
+        context = SimpleNamespace(
+            driver=SimpleNamespace(
+                execute_script=Mock(return_value={
+                    "title": "Chaturbate",
+                    "texts": ["Something went wrong. Please refresh the page."],
+                })
+            )
+        )
+        report = adapter.transient_page_error_report(context)
+        self.assertTrue(report["detected"])
+        self.assertEqual(report["marker"], "something went wrong")
 
     def test_chaturbate_sends_only_to_the_public_composer(self):
         adapter = ChaturbateAdapter(chat_message_text="hiiii)")
