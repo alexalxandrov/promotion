@@ -7,24 +7,17 @@ from threading import Lock
 class PerformanceMetrics:
     """Collect elapsed-time samples without changing the measured operations."""
 
-    def __init__(self, logger, platform_name: str) -> None:
-        self.logger = logger
+    def __init__(self, platform_name: str) -> None:
         self.platform_name = str(platform_name or "unknown")
         self._lock = Lock()
         self._samples: dict[str, list[float]] = {}
 
     def record(self, stage: str, elapsed_seconds: float) -> None:
-        """Store and log one non-negative duration sample."""
+        """Store one non-negative duration sample without per-event logging."""
         name = str(stage or "unknown")
         elapsed = max(0.0, float(elapsed_seconds))
         with self._lock:
             self._samples.setdefault(name, []).append(elapsed)
-        self.logger.info(
-            "[PERF] platform=%s stage=%s elapsed_ms=%.1f",
-            self.platform_name,
-            name,
-            elapsed * 1000.0,
-        )
 
     def snapshot(self, total_seconds: float | None = None) -> dict:
         """Return stable per-stage aggregates, suitable for run-result JSON."""
