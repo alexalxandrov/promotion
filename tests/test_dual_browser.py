@@ -37,7 +37,7 @@ class DualBrowserManagerTests(unittest.TestCase):
         self.assertEqual(chaturbate.chat_message_templates, CHAT_MESSAGE_TEMPLATES)
         self.assertEqual(stripchat.chat_message_templates, CHAT_MESSAGE_TEMPLATES)
         self.assertEqual(len(set(chaturbate._chat_message_sequence)), 4)
-        self.assertEqual(len(set(stripchat._chat_message_sequence)), 3)
+        self.assertEqual(len(set(stripchat._chat_message_sequence)), 4)
         self.assertEqual(stripchat._max_chat_message_attempts_per_room, 2)
         self.assertEqual(chaturbate._max_chat_message_attempts_per_room, 2)
         self.assertEqual(stripchat._chat_message_attempts_by_room, {})
