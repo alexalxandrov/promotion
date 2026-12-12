@@ -33,9 +33,8 @@ CHAT_MESSAGE_TEMPLATES = (
 )
 STRIPCHAT_CHAT_SEND_ENABLED = True
 CHATURBATE_CHAT_SEND_ENABLED = True
-# Independent limit for each platform worker. The scenario continues room rotation
-# after this cap is reached, but does not send more messages during the same run.
-MAX_PUBLIC_MESSAGES_PER_PLATFORM_RUN = 2
+# Maximum public-chat send attempts in each individual room.
+MAX_PUBLIC_MESSAGES_PER_ROOM = 2
 
 
 def build_registry() -> Registry:
@@ -47,7 +46,7 @@ def build_registry() -> Registry:
             chat_message_templates=(
                 CHAT_MESSAGE_TEMPLATES if STRIPCHAT_CHAT_SEND_ENABLED else ()
             ),
-            max_public_messages_per_run=MAX_PUBLIC_MESSAGES_PER_PLATFORM_RUN,
+            max_public_messages_per_room=MAX_PUBLIC_MESSAGES_PER_ROOM,
         ),
     )
     registry.register_platform(
@@ -57,7 +56,7 @@ def build_registry() -> Registry:
             chat_message_templates=(
                 CHAT_MESSAGE_TEMPLATES if CHATURBATE_CHAT_SEND_ENABLED else ()
             ),
-            max_public_messages_per_run=MAX_PUBLIC_MESSAGES_PER_PLATFORM_RUN,
+            max_public_messages_per_room=MAX_PUBLIC_MESSAGES_PER_ROOM,
         ),
     )
     registry.register_scenario("inspect", InspectInterfaceScenario)
