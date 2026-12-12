@@ -8,10 +8,22 @@ import time
 from selenium.common.exceptions import InvalidSessionIdException, NoSuchWindowException, TimeoutException, WebDriverException
 
 from core.dual_gate import PlatformGateDetected
+from core.performance import PerformanceMetrics
 
 
 class InspectInterfaceScenario:
     name = "inspect"
+
+    @staticmethod
+    def _timed_call(context, stage: str, callback, *args, **kwargs):
+        """Measure one operation without altering its arguments, result, or timing policy."""
+        started = time.perf_counter()
+        try:
+            return callback(*args, **kwargs)
+        finally:
+            metrics = getattr(context, "performance_metrics", None)
+            if metrics is not None:
+                metrics.record(stage, time.perf_counter() - started)
 
     @staticmethod
     def _wait_for_document(context, phase: str, timeout: float | None = None) -> None:
@@ -104,7 +116,7 @@ class InspectInterfaceScenario:
             now = time.monotonic()
             if now - last_scan >= scan_interval:
                 try:
-                    discovered = platform.find_public_room_candidates(context)
+                    discovered = InspectInterfaceScenario._timed_call(context, "listing.scan", platform.find_public_room_candidates, context)
                 except (InvalidSessionIdException, NoSuchWindowException):
                     raise
                 except WebDriverException as exc:
@@ -141,7 +153,7 @@ class InspectInterfaceScenario:
             now = time.monotonic()
             if now - last_scroll >= scroll_interval:
                 try:
-                    scroll_state = platform.scroll_public_room_listing(context)
+                    scroll_state = InspectInterfaceScenario._timed_call(context, "listing.scroll", platform.scroll_public_room_listing, context)
                 except (InvalidSessionIdException, NoSuchWindowException):
                     raise
                 except WebDriverException as exc:
@@ -317,7 +329,7 @@ class InspectInterfaceScenario:
                         "control": control_result,
                     }
                 InspectInterfaceScenario._wait_if_manual_gate(context, platform)
-                video = platform.inspect_video_player(context) or {}
+                video = InspectInterfaceScenario._timed_call(context, "room.inspect_video", platform.inspect_video_player, context) or {}
                 if video.get("playable_video_found"):
                     elapsed = round(time.monotonic() - started, 2)
                     context.logger.info(
@@ -512,7 +524,7 @@ class InspectInterfaceScenario:
             try:
                 current_url = str(context.driver.current_url or "")
                 if not platform.is_allowed_public_landing_url(current_url):
-                    platform.open_public_landing(context)
+                    InspectInterfaceScenario._timed_call(context, "navigation.open_listing", platform.open_public_landing, context)
                     InspectInterfaceScenario._wait_for_document(
                         context,
                         "public listing recovery",
@@ -526,7 +538,7 @@ class InspectInterfaceScenario:
                     )
 
                 candidate_pool.clear()
-                discovered = platform.find_public_room_candidates(context)
+                discovered = InspectInterfaceScenario._timed_call(context, "listing.scan", platform.find_public_room_candidates, context)
                 for item in discovered:
                     href = str(item.get("href") or "")
                     if href:
@@ -571,7 +583,7 @@ class InspectInterfaceScenario:
                     href = str(selected.get("href") or "")
                     InspectInterfaceScenario._wait_if_manual_gate(context, platform)
                     try:
-                        platform.open_public_room_candidate(context, selected)
+                        InspectInterfaceScenario._timed_call(context, "navigation.open_room", platform.open_public_room_candidate, context, selected)
                     except (InvalidSessionIdException, NoSuchWindowException):
                         raise
                     except (WebDriverException, RuntimeError, PermissionError) as exc:
@@ -590,7 +602,7 @@ class InspectInterfaceScenario:
                         # Check the gate outside the retryable exception handler.
                         InspectInterfaceScenario._wait_if_manual_gate(context, platform)
                         try:
-                            platform.open_public_landing(context)
+                            InspectInterfaceScenario._timed_call(context, "navigation.open_listing", platform.open_public_landing, context)
                             InspectInterfaceScenario._wait_for_document(
                                 context,
                                 "public listing after failed room click",
@@ -622,7 +634,7 @@ class InspectInterfaceScenario:
                             "[NAVIGATION] Public room card click landed on an unexpected "
                             "public route; returning to the listing for another candidate",
                         )
-                        platform.open_public_landing(context)
+                        InspectInterfaceScenario._timed_call(context, "navigation.open_listing", platform.open_public_landing, context)
                         InspectInterfaceScenario._wait_for_document(
                             context,
                             "public listing after unexpected room route",
@@ -658,6 +670,9 @@ class InspectInterfaceScenario:
                 time.sleep(backoff)
 
     def execute(self, context, platform) -> dict:
+        performance_started = time.perf_counter()
+        platform_label = str(getattr(context, "platform_name", platform.name))
+        context.performance_metrics = PerformanceMetrics(context.logger, platform_label)
         inspection = context.config.inspection
         landing_timeout = int(inspection.landing_page_timeout)
         discovery_timeout = int(inspection.room_discovery_timeout)
@@ -721,7 +736,7 @@ class InspectInterfaceScenario:
 
         platform_label = str(getattr(context, "platform_name", platform.name))
         if context.diagnostics:
-            context.diagnostics.capture_screenshot(
+            InspectInterfaceScenario._timed_call(context, "diagnostics.screenshot", context.diagnostics.capture_screenshot, 
                 context,
                 f"{platform_label}_"
                 + ("rooms_listing_after_continue" if continue_clicked
@@ -783,7 +798,7 @@ class InspectInterfaceScenario:
                             "[NAVIGATION] Continue clicked; scanning the entered public site"
                         )
                         if context.diagnostics:
-                            context.diagnostics.capture_screenshot(
+                            InspectInterfaceScenario._timed_call(context, "diagnostics.screenshot", context.diagnostics.capture_screenshot, 
                                 context, f"{platform_label}_rooms_listing_after_continue"
                             )
 
@@ -791,7 +806,7 @@ class InspectInterfaceScenario:
                 elapsed = now - discovery_started
 
                 if now - last_scan_at >= scan_interval:
-                    candidates = platform.find_public_room_candidates(context)
+                    candidates = InspectInterfaceScenario._timed_call(context, "listing.scan", platform.find_public_room_candidates, context)
                     result["public_room_candidates"] = candidates
                     new_candidates = []
                     for item in candidates:
@@ -834,7 +849,7 @@ class InspectInterfaceScenario:
                         )
                     if selected is not None:
                         try:
-                            platform.open_selected_public_room(context, selected)
+                            InspectInterfaceScenario._timed_call(context, "navigation.open_room", platform.open_selected_public_room, context, selected)
                         except (WebDriverException, RuntimeError, PermissionError) as exc:
                             context.logger.warning(
                                 "[NAVIGATION] Random room card could not be opened; "
@@ -884,7 +899,7 @@ class InspectInterfaceScenario:
 
             if now - last_scroll_at >= scroll_interval:
                 try:
-                    scroll_state = platform.scroll_public_room_listing(context)
+                    scroll_state = InspectInterfaceScenario._timed_call(context, "listing.scroll", platform.scroll_public_room_listing, context)
                 except WebDriverException as exc:
                     scroll_state = {"moved": False, "error": type(exc).__name__}
 
@@ -1056,7 +1071,7 @@ class InspectInterfaceScenario:
                                     float(getattr(inspection, "video_probe_after_seconds", 5.0)),
                                 )
 
-                            access = platform.inspect_room_unlock(context)
+                            access = InspectInterfaceScenario._timed_call(context, "room.inspect_unlock", platform.inspect_room_unlock, context)
                             if access.get("unlock_visible"):
                                 skip_current_room = True
                                 skip_reason = "unlock_offer_visible"
@@ -1077,8 +1092,8 @@ class InspectInterfaceScenario:
                                     )
                                     break
 
-                            chat = platform.inspect_chat_interface(context)
-                            video = platform.inspect_video_player(context)
+                            chat = InspectInterfaceScenario._timed_call(context, "room.inspect_chat", platform.inspect_chat_interface, context)
+                            video = InspectInterfaceScenario._timed_call(context, "room.inspect_video", platform.inspect_video_player, context)
                             now = time.monotonic()
                             if not video.get("playable_video_found"):
                                 elapsed_in_room = now - (room_ready_at or now)
@@ -1090,7 +1105,7 @@ class InspectInterfaceScenario:
                                 ):
                                     player_diagnostics_captured = True
                                     if context.diagnostics and attempted_room_count <= 3:
-                                        context.diagnostics.capture_player_diagnostics(
+                                        InspectInterfaceScenario._timed_call(context, "diagnostics.player_snapshot", context.diagnostics.capture_player_diagnostics, 
                                             context,
                                             f"{platform_label}_room-{attempted_room_count:02d}",
                                         )
@@ -1144,6 +1159,11 @@ class InspectInterfaceScenario:
                                 # Public chat is ready independently of the video stream.
                                 # A missing decoded frame must not block text entry.
                                 public_ready_at = time.monotonic()
+                                if room_started is not None:
+                                    context.performance_metrics.record(
+                                        "navigation.room_to_chat_ready",
+                                        public_ready_at - room_started,
+                                    )
                                 dwell_seconds = self._choose_room_dwell_seconds(inspection)
                                 self._print_chat_summary(chat)
                                 composer_ready = bool(chat.get("composer_enabled"))
@@ -1243,7 +1263,7 @@ class InspectInterfaceScenario:
                                     video.get("video_element_count"),
                                 )
                                 if context.diagnostics:
-                                    context.diagnostics.capture_screenshot(
+                                    InspectInterfaceScenario._timed_call(context, "diagnostics.screenshot", context.diagnostics.capture_screenshot, 
                                         context, f"{platform_label}_selected_public_room_chat"
                                     )
                                 result["room_inspection"] = room_result
@@ -1344,8 +1364,8 @@ class InspectInterfaceScenario:
                     # Final readiness is based on the public chat composer only.
                     # Video playback is useful diagnostics, but is not a chat prerequisite.
                     try:
-                        timeout_chat = platform.inspect_chat_interface(context)
-                        timeout_video = platform.inspect_video_player(context)
+                        timeout_chat = InspectInterfaceScenario._timed_call(context, "room.inspect_chat", platform.inspect_chat_interface, context)
+                        timeout_video = InspectInterfaceScenario._timed_call(context, "room.inspect_video", platform.inspect_video_player, context)
                     except WebDriverException as exc:
                         timeout_chat = {"chat_root_found": False, "composer_enabled": False}
                         timeout_video = {"playable_video_found": False}
@@ -1539,7 +1559,7 @@ class InspectInterfaceScenario:
 
                 if continue_to_next_room:
                     try:
-                        platform.open_public_landing(context)
+                        InspectInterfaceScenario._timed_call(context, "navigation.open_listing", platform.open_public_landing, context)
                         self._wait_for_document(
                             context, "configured public listing after room inspection",
                             timeout=min(landing_timeout, 8),
@@ -1592,7 +1612,7 @@ class InspectInterfaceScenario:
                         # or be replaced after a room view; use only cards present in
                         # the newly loaded listing DOM.
                         candidate_pool.clear()
-                        live_candidates = platform.find_public_room_candidates(context)
+                        live_candidates = InspectInterfaceScenario._timed_call(context, "listing.scan", platform.find_public_room_candidates, context)
                         for item in live_candidates:
                             href = str(item.get("href") or "")
                             if href:
@@ -1626,7 +1646,7 @@ class InspectInterfaceScenario:
                     while remaining:
                         selected = random.choice(remaining)
                         try:
-                            open_mode = platform.open_public_room_candidate(context, selected)
+                            open_mode = InspectInterfaceScenario._timed_call(context, "navigation.open_room", platform.open_public_room_candidate, context, selected)
                             context.logger.info(
                                 "[NAVIGATION] Next candidate opened using %s",
                                 open_mode,
@@ -1745,7 +1765,7 @@ class InspectInterfaceScenario:
                     continue
 
                 try:
-                    final_chat = platform.inspect_chat_interface(context)
+                    final_chat = InspectInterfaceScenario._timed_call(context, "room.inspect_chat", platform.inspect_chat_interface, context)
                 except (InvalidSessionIdException, NoSuchWindowException):
                     browser_session_lost = True
                     final_url = last_known_url
@@ -1761,7 +1781,7 @@ class InspectInterfaceScenario:
                     context.logger.warning(
                         "[CHAT] Public chat UI was not detected on the configured official host"
                     )
-                final_video = platform.inspect_video_player(context)
+                final_video = InspectInterfaceScenario._timed_call(context, "room.inspect_video", platform.inspect_video_player, context)
                 if not final_video.get("playable_video_found") and status == "chat_ui_not_detected_on_configured_host":
                     status = "public_video_not_detected_on_configured_host"
                 result["room_inspection"] = {
@@ -1808,6 +1828,15 @@ class InspectInterfaceScenario:
             len(result.get("links", [])),
             len(result.get("controls", [])),
             len(candidates),
+        )
+        context.performance_metrics.record(
+            "scenario.total", time.perf_counter() - performance_started
+        )
+        result["performance_metrics"] = context.performance_metrics.snapshot()
+        context.logger.info(
+            "[PERF SUMMARY] platform=%s metrics=%s",
+            platform_label,
+            json.dumps(result["performance_metrics"], ensure_ascii=False, sort_keys=True),
         )
         context.logger.info(
             "Inspection result:\\n%s",
