@@ -34,33 +34,58 @@ const labelOf = (el) => normalize([
   el.innerText || '', el.getAttribute('aria-label') || '',
   el.getAttribute('title') || '', el.value || ''
 ].join(' '));
-const header = document.querySelector(
-  'header, [role="banner"], #header, .header, [class*="header"]'
-) || document.body;
-const controls = Array.from(header.querySelectorAll(
-  'a, button, [role="button"], input[type="button"], input[type="submit"], ' +
-  '[data-testid*="login" i], [aria-label*="login" i], [aria-label*="log in" i]'
-)).filter(visible);
-const exactLogin = /^(log ?in|sign ?in|login|signin)$/i;
+// Collect every plausible page-header root. querySelector() can otherwise
+// select an unrelated nested "header" component and miss the real account menu.
+const headerRoots = Array.from(document.querySelectorAll(
+  'header, [role="banner"], #header, .header, [class*="header" i]'
+)).filter(visible).slice(0, 30);
+const headerNodes = Array.from(new Set(headerRoots.flatMap(root => [
+  root, ...Array.from(root.querySelectorAll('*'))
+])));
+const controls = headerNodes.filter(el =>
+  el.matches && el.matches(
+    'a, button, [role="button"], input[type="button"], input[type="submit"], ' +
+    '[data-testid*="login" i], [aria-label*="login" i], [aria-label*="log in" i]'
+  ) && visible(el)
+);
+const exactLogin = /^(log ?in|sign ?in|login|signin|войти|авторизация)$/i;
 const loginVisible = controls.some(el => exactLogin.test(labelOf(el))) ||
-  (site === 'chaturbate' && visible(document.querySelector('#header_login')));
+  (site === 'chaturbate' && visible(document.querySelector('#header_login'))) ||
+  (site === 'chaturbate' && visible(document.querySelector('.HeaderTopRow__anon-buttons')));
 const passwordVisible = Array.from(document.querySelectorAll('input[type="password"]'))
   .some(visible);
-const positiveLabels = /^(log ?out|sign ?out|logout|my account|my profile|account settings|profile settings)$/i;
-const logoutVisible = controls.some(el => /^(log ?out|sign ?out|logout)$/i.test(labelOf(el)));
-const labelledAccountControl = controls.some(el => positiveLabels.test(labelOf(el)));
+const logoutVisible = controls.some(el => /^(log ?out|sign ?out|logout|выйти)$/i.test(labelOf(el)));
 const accountSelectors = [
+  // Chaturbate's authenticated header has a dedicated, documented UI test id;
+  // its anonymous header instead uses HeaderTopRow__anon-buttons / #header_login.
+  '[data-testid="user-header-menu"]',
+  // Shared semantic account controls.
   '[data-testid*="account" i]', '[data-testid*="profile" i]',
   '[data-testid*="user-menu" i]', '[aria-label*="account" i]',
   '[aria-label*="profile" i]', '[aria-label*="user menu" i]',
+  '[title*="profile" i]', '[title*="account" i]',
   '[id="header_user"]', '[id="header_user_info"]',
   '[class~="header_user"]', '[class*="user-menu" i]',
   '[id*="account-menu" i]', '[class*="account-menu" i]',
+  // Stripchat presents the signed-in account as a profile/avatar control in
+  // its site header. Scope these selectors to header roots, not model cards.
+  '[data-testid*="avatar" i]', '[class*="avatar" i]',
+  '[class*="profile-icon" i]', '[class*="user-icon" i]',
+  '[class*="account-icon" i]',
   'a[href*="/settings" i]', 'a[href*="/profile" i]', 'a[href*="/logout" i]'
 ].join(',');
-const accountControlVisible = Array.from(header.querySelectorAll(accountSelectors))
-  .some(visible) || labelledAccountControl;
-const headerText = normalize(header.innerText || '');
+const accountNodes = headerNodes.filter(el =>
+  el.matches && el.matches(accountSelectors) && visible(el)
+);
+const positiveLabels = /^(log ?out|sign ?out|logout|выйти|my account|my profile|account settings|profile settings)$/i;
+const labelledAccountControl = controls.some(el => positiveLabels.test(labelOf(el)));
+const accountControlVisible = accountNodes.length > 0 || labelledAccountControl;
+const accountSignal = logoutVisible ? 'visible_logout_control' :
+  (accountNodes.some(el => el.matches('[data-testid="user-header-menu"]'))
+    ? 'chaturbate_user_header_menu'
+    : (accountNodes.length > 0 ? 'header_account_or_avatar_control' :
+      (labelledAccountControl ? 'labelled_account_control' : null)));
+const headerText = normalize(headerRoots.map(el => el.innerText || '').join(' '));
 const bodyText = normalize(document.body ? document.body.innerText : '');
 const anonymous = /\bstatus\s*:\s*anonymous\b/i.test(headerText + ' ' + bodyText.slice(0, 5000));
 
@@ -110,6 +135,7 @@ return {
   password_visible: passwordVisible,
   anonymous,
   account_control_visible: accountControlVisible,
+  account_signal: accountSignal,
   logout_visible: logoutVisible,
   restriction_marker: restrictionMarker
 };
