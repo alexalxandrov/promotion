@@ -675,7 +675,7 @@ class InspectInterfaceScenario:
     def execute(self, context, platform) -> dict:
         performance_started = time.perf_counter()
         platform_label = str(getattr(context, "platform_name", platform.name))
-        context.performance_metrics = PerformanceMetrics(context.logger, platform_label)
+        context.performance_metrics = PerformanceMetrics(platform_label)
         inspection = context.config.inspection
         landing_timeout = int(inspection.landing_page_timeout)
         discovery_timeout = int(inspection.room_discovery_timeout)
