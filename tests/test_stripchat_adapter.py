@@ -283,10 +283,10 @@ class PublicChatDraftTests(unittest.TestCase):
         context.driver.execute_script.assert_not_called()
         self.assertEqual(field.sent, [])
 
-    def test_public_send_is_confirmed_and_run_limit_is_enforced(self):
+    def test_public_send_is_confirmed_and_room_limit_is_enforced(self):
         field = self.FakeField()
         adapter, context = self._context(field)
-        adapter._max_public_messages_per_run = 1
+        adapter._max_chat_message_attempts_per_room = 1
         adapter._find_public_chat_composer = Mock(return_value={
             "field": field,
             "send_button": None,
@@ -329,8 +329,21 @@ class PublicChatDraftTests(unittest.TestCase):
         self.assertEqual(button.clicked, 1)
 
         limited = adapter.send_public_chat_message(context)
-        self.assertEqual(limited["status"], "send_limit_reached")
+        self.assertEqual(limited["status"], "room_send_limit_reached")
         self.assertEqual(button.clicked, 1)
+
+        # A different public-room path has an independent allowance.
+        context.driver.current_url = "https://stripchat.com/another-room"
+        adapter._find_public_chat_composer.return_value["field"] = field
+        adapter.inspect_chat_interface = Mock(side_effect=[
+            {"chat_root_found": True, "composer_enabled": True, "message_node_count": 3},
+            {"chat_root_found": True, "composer_enabled": True, "message_node_count": 4},
+        ])
+        field.value = ""
+        second_room = adapter.send_public_chat_message(context)
+        self.assertTrue(second_room["sent"])
+        self.assertEqual(second_room["messages_sent_this_room"], 1)
+        self.assertEqual(button.clicked, 2)
 
 
 class PublicRoomAccessAndVideoControlTests(unittest.TestCase):
