@@ -24,6 +24,7 @@ class ChaturbateAdapter(StripchatAdapter):
         chat_message_text: str = "",
         max_public_messages_per_room: int = 2,
         chat_message_templates: tuple[str, ...] | list[str] | None = None,
+        message_intervals_seconds: tuple[float, ...] | list[float] | None = None,
     ) -> None:
         super().__init__(
             page_keywords=page_keywords,
@@ -31,6 +32,7 @@ class ChaturbateAdapter(StripchatAdapter):
             chat_message_text=chat_message_text,
             max_public_messages_per_room=max_public_messages_per_room,
             chat_message_templates=chat_message_templates,
+            message_intervals_seconds=message_intervals_seconds,
         )
         self._draft_probe_completed = False
         self._send_attempt_used = False

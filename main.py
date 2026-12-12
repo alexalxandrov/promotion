@@ -25,15 +25,19 @@ CONTINUE_BUTTON_TEXTS = (
     "Next",
 )
 
-# Three distinct public-chat templates. Two are selected in random order per run.
+# Message drafts are shown to the operator for individual approval before sending.
 CHAT_MESSAGE_TEMPLATES = (
     "Hi everyone! How's your day going? 😊",
     "Hello everyone! Hope you're having a great time here.",
     "Nice to see you all! What's everyone up to today?",
+    "Welcome everyone! Hope you're enjoying the room.",
 )
+# Delay between operator-approved messages within the same room visit.
+# When more gaps are needed, the last configured interval is reused.
+MESSAGE_INTERVALS_SECONDS = (5, 10)
 STRIPCHAT_CHAT_SEND_ENABLED = True
 CHATURBATE_CHAT_SEND_ENABLED = True
-# Maximum public-chat send attempts in each individual room.
+# Maximum public-chat send attempts per room; the adapter enforces the documented 2-4 range.
 MAX_PUBLIC_MESSAGES_PER_ROOM = 2
 
 
@@ -47,6 +51,7 @@ def build_registry() -> Registry:
                 CHAT_MESSAGE_TEMPLATES if STRIPCHAT_CHAT_SEND_ENABLED else ()
             ),
             max_public_messages_per_room=MAX_PUBLIC_MESSAGES_PER_ROOM,
+            message_intervals_seconds=MESSAGE_INTERVALS_SECONDS,
         ),
     )
     registry.register_platform(
@@ -57,6 +62,7 @@ def build_registry() -> Registry:
                 CHAT_MESSAGE_TEMPLATES if CHATURBATE_CHAT_SEND_ENABLED else ()
             ),
             max_public_messages_per_room=MAX_PUBLIC_MESSAGES_PER_ROOM,
+            message_intervals_seconds=MESSAGE_INTERVALS_SECONDS,
         ),
     )
     registry.register_scenario("inspect", InspectInterfaceScenario)
@@ -113,9 +119,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
-
-MESSAGE_INTERVALS_SECONDS = [
-    5,  # pause between message 1 and message 2
-   10,  # pause between message 2 and message 3
-]

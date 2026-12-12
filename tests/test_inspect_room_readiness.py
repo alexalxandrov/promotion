@@ -285,5 +285,122 @@ class RoomDocumentReadinessTests(unittest.TestCase):
         input_mock.assert_not_called()
 
 
+class OperatorApprovedPublicMessageTests(unittest.TestCase):
+    class TTY:
+        def isatty(self):
+            return True
+
+    def test_messages_are_sent_only_after_explicit_approval(self):
+        from unittest.mock import Mock, patch
+
+        from scenarios.inspect_interface import InspectInterfaceScenario
+
+        platform = Mock()
+        platform.name = "stripchat"
+        platform.max_public_messages_per_room = 2
+        platform.message_intervals_seconds = (0,)
+        platform.preview_next_public_chat_message.side_effect = ["first", "second"]
+        platform.send_public_chat_message.side_effect = [
+            {"attempted": True, "sent": True, "status": "sent_confirmed"},
+            {"attempted": True, "sent": True, "status": "sent_confirmed"},
+        ]
+        context = SimpleNamespace(
+            driver=SimpleNamespace(current_url="https://stripchat.com/sample"),
+            logger=Mock(),
+        )
+
+        with (
+            patch("scenarios.inspect_interface.sys.stdin", self.TTY()),
+            patch("builtins.input", side_effect=["SEND", "SEND"]),
+        ):
+            result = InspectInterfaceScenario._send_public_messages_with_operator_approval(
+                context, platform
+            )
+
+        self.assertEqual(result["messages_sent"], 2)
+        self.assertEqual(result["messages_attempted"], 2)
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(platform.send_public_chat_message.call_count, 2)
+
+    def test_declining_a_message_stops_the_sequence_without_sending(self):
+        from unittest.mock import Mock, patch
+
+        from scenarios.inspect_interface import InspectInterfaceScenario
+
+        platform = Mock()
+        platform.name = "chaturbate"
+        platform.max_public_messages_per_room = 4
+        platform.message_intervals_seconds = (0, 0, 0)
+        platform.preview_next_public_chat_message.return_value = "preview"
+        context = SimpleNamespace(
+            driver=SimpleNamespace(current_url="https://chaturbate.com/sample/"),
+            logger=Mock(),
+        )
+
+        with (
+            patch("scenarios.inspect_interface.sys.stdin", self.TTY()),
+            patch("builtins.input", return_value="n"),
+        ):
+            result = InspectInterfaceScenario._send_public_messages_with_operator_approval(
+                context, platform
+            )
+
+        self.assertEqual(result["status"], "operator_declined")
+        self.assertEqual(result["messages_sent"], 0)
+        platform.send_public_chat_message.assert_not_called()
+
+    def test_non_interactive_run_never_sends_automatically(self):
+        from unittest.mock import Mock, patch
+
+        from scenarios.inspect_interface import InspectInterfaceScenario
+
+        platform = Mock()
+        platform.name = "stripchat"
+        platform.max_public_messages_per_room = 2
+        platform.preview_next_public_chat_message.return_value = "preview"
+        context = SimpleNamespace(
+            driver=SimpleNamespace(current_url="https://stripchat.com/sample"),
+            logger=Mock(),
+        )
+
+        with patch("scenarios.inspect_interface.sys.stdin", SimpleNamespace(isatty=lambda: False)):
+            result = InspectInterfaceScenario._send_public_messages_with_operator_approval(
+                context, platform
+            )
+
+        self.assertEqual(result["status"], "operator_declined")
+        platform.send_public_chat_message.assert_not_called()
+
+    def test_sequence_stops_after_first_unconfirmed_send(self):
+        from unittest.mock import Mock, patch
+
+        from scenarios.inspect_interface import InspectInterfaceScenario
+
+        platform = Mock()
+        platform.name = "stripchat"
+        platform.max_public_messages_per_room = 4
+        platform.message_intervals_seconds = (0, 0, 0)
+        platform.preview_next_public_chat_message.return_value = "preview"
+        platform.send_public_chat_message.return_value = {
+            "attempted": True, "sent": False, "status": "send_not_confirmed"
+        }
+        context = SimpleNamespace(
+            driver=SimpleNamespace(current_url="https://stripchat.com/sample"),
+            logger=Mock(),
+        )
+
+        with (
+            patch("scenarios.inspect_interface.sys.stdin", self.TTY()),
+            patch("builtins.input", return_value="SEND"),
+        ):
+            result = InspectInterfaceScenario._send_public_messages_with_operator_approval(
+                context, platform
+            )
+
+        self.assertEqual(result["status"], "send_not_confirmed")
+        self.assertEqual(result["messages_sent"], 0)
+        self.assertEqual(platform.send_public_chat_message.call_count, 1)
+
+
 if __name__ == "__main__":
     unittest.main()

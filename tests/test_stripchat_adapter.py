@@ -595,5 +595,70 @@ class PublicRoomNavigationFallbackTests(unittest.TestCase):
         adapter.open_configured_public_room.assert_not_called()
 
 
+class PublicChatLimitValidationTests(unittest.TestCase):
+    def test_documented_limits_two_three_and_four_are_accepted(self):
+        for limit in (2, 3, 4):
+            with self.subTest(limit=limit):
+                adapter = StripchatAdapter(max_public_messages_per_room=limit)
+                self.assertEqual(
+                    adapter._max_chat_message_attempts_per_room, limit
+                )
+
+    def test_values_outside_documented_range_are_rejected(self):
+        for limit in (0, 1, 5, 10, -1, None, True, 2.5, "2.0"):
+            with self.subTest(limit=limit):
+                with self.assertRaisesRegex(
+                    ValueError, "must be an integer between 2 and 4"
+                ):
+                    StripchatAdapter(max_public_messages_per_room=limit)
+
+    def test_integer_string_is_accepted(self):
+        adapter = StripchatAdapter(max_public_messages_per_room="4")
+        self.assertEqual(adapter._max_chat_message_attempts_per_room, 4)
+
+
+class PublicRoomVisitCounterTests(unittest.TestCase):
+    def test_begin_new_visit_resets_attempt_count_for_same_room(self):
+        adapter = StripchatAdapter(max_public_messages_per_room=4)
+        adapter.allowed_hosts = {"stripchat.com"}
+        adapter._chat_message_attempts_by_room["/sample-room"] = 4
+        context = SimpleNamespace(
+            driver=SimpleNamespace(current_url="https://stripchat.com/sample-room"),
+            logger=Mock(),
+        )
+
+        room_key = adapter.begin_public_room_visit(context)
+
+        self.assertEqual(room_key, "/sample-room")
+        self.assertEqual(adapter._chat_message_attempts_by_room[room_key], 0)
+
+    def test_preview_does_not_consume_an_attempt_or_advance_template(self):
+        adapter = StripchatAdapter(
+            max_public_messages_per_room=4,
+            chat_message_templates=("one", "two", "three", "four"),
+        )
+
+        first = adapter.preview_next_public_chat_message()
+        second = adapter.preview_next_public_chat_message()
+
+        self.assertEqual(first, second)
+        self.assertEqual(adapter._send_attempt_count, 0)
+        self.assertEqual(adapter._chat_message_attempts_by_room, {})
+
+    def test_four_distinct_templates_are_available_for_four_approved_messages(self):
+        templates = ("one", "two", "three", "four")
+        adapter = StripchatAdapter(
+            max_public_messages_per_room=4,
+            chat_message_templates=templates,
+        )
+        selected = []
+        for _ in range(4):
+            selected.append(adapter.preview_next_public_chat_message())
+            adapter._send_attempt_count += 1
+
+        self.assertEqual(len(set(selected)), 4)
+        self.assertEqual(set(selected), set(templates))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -3,11 +3,16 @@ from __future__ import annotations
 
 import json
 import random
+import sys
+import threading
 import time
 
 from selenium.common.exceptions import InvalidSessionIdException, NoSuchWindowException, TimeoutException, WebDriverException
 
 from core.dual_gate import PlatformGateDetected
+
+
+_PUBLIC_CHAT_PROMPT_LOCK = threading.Lock()
 
 
 class InspectInterfaceScenario:
@@ -63,6 +68,131 @@ class InspectInterfaceScenario:
     def _operator_stop_requested(context) -> bool:
         event = getattr(context, "stop_event", None)
         return bool(event is not None and event.is_set())
+
+    @staticmethod
+    def _operator_approves_public_message(
+        context, platform, message: str, message_number: int, message_limit: int
+    ) -> bool:
+        """Require a deliberate operator confirmation for every public post."""
+        stdin = sys.stdin
+        if not callable(getattr(stdin, "isatty", None)) or not stdin.isatty():
+            context.logger.warning(
+                "[CHAT APPROVAL] No interactive terminal; public message was not sent"
+            )
+            return False
+
+        try:
+            room_url = str(context.driver.current_url or "").split("?", 1)[0].split("#", 1)[0]
+        except Exception:
+            room_url = "unavailable"
+
+        with _PUBLIC_CHAT_PROMPT_LOCK:
+            print("\n[PUBLIC CHAT SEND REVIEW]")
+            print(f"Platform: {platform.name}")
+            print(f"Room: {room_url}")
+            print(f"Message {message_number}/{message_limit}:")
+            print(message)
+            print("Type SEND to approve this single message. Any other input skips it.")
+            try:
+                answer = input("Approval: ").strip()
+            except EOFError:
+                answer = ""
+
+        approved = answer == "SEND"
+        context.logger.info(
+            "[CHAT APPROVAL] platform=%s room=%s message=%d/%d decision=%s",
+            platform.name,
+            room_url,
+            message_number,
+            message_limit,
+            "approved" if approved else "declined",
+        )
+        return approved
+
+    @staticmethod
+    def _send_public_messages_with_operator_approval(context, platform) -> dict:
+        """Offer up to the configured per-visit cap, with operator approval per send."""
+        limit = int(getattr(platform, "max_public_messages_per_room", 1))
+        raw_intervals = getattr(platform, "message_intervals_seconds", ())
+        intervals = (
+            tuple(raw_intervals)
+            if isinstance(raw_intervals, (tuple, list))
+            else ()
+        )
+        send_results: list[dict] = []
+        status = "completed"
+        operator_declined = False
+
+        preview = getattr(platform, "preview_next_public_chat_message", None)
+        sender = getattr(platform, "send_public_chat_message", None)
+        if not callable(preview) or not callable(sender):
+            return {
+                "status": "sender_unavailable",
+                "limit": limit,
+                "messages_sent": 0,
+                "messages_attempted": 0,
+                "message_sends": [],
+                "last_send": None,
+            }
+
+        for index in range(limit):
+            if InspectInterfaceScenario._operator_stop_requested(context):
+                status = "operator_stop"
+                break
+
+            message = str(preview() or "")
+            if not message:
+                status = "message_not_configured"
+                break
+
+            if not InspectInterfaceScenario._operator_approves_public_message(
+                context, platform, message, index + 1, limit
+            ):
+                status = "operator_declined"
+                operator_declined = True
+                break
+
+            send_result = sender(context) or {
+                "attempted": False,
+                "sent": False,
+                "status": "empty_send_result",
+            }
+            send_results.append(send_result)
+            if not send_result.get("sent"):
+                status = str(send_result.get("status") or "send_not_confirmed")
+                break
+
+            if index + 1 < limit:
+                delay = (
+                    intervals[min(index, len(intervals) - 1)]
+                    if intervals else 0.0
+                )
+                if delay > 0:
+                    context.logger.info(
+                        "[CHAT MESSAGE] Waiting %.1f seconds before the next operator review",
+                        delay,
+                    )
+                    stop_event = getattr(context, "stop_event", None)
+                    if stop_event is not None:
+                        if stop_event.wait(delay):
+                            status = "operator_stop"
+                            break
+                    else:
+                        time.sleep(delay)
+
+        sent_count = sum(1 for item in send_results if item.get("sent"))
+        attempted_count = sum(1 for item in send_results if item.get("attempted"))
+        last_send = send_results[-1] if send_results else None
+        return {
+            "status": status,
+            "limit": limit,
+            "messages_sent": sent_count,
+            "messages_attempted": attempted_count,
+            "message_sends": send_results,
+            "last_send": last_send,
+            "operator_declined": operator_declined,
+            "operator_confirmation_required": True,
+        }
 
     @staticmethod
     def _eligible_unattempted_candidates(
@@ -923,6 +1053,9 @@ class InspectInterfaceScenario:
                 discovery_timeout, len(candidate_pool),
             )
         elif selected is not None and not result.get("challenge_detected"):
+            begin_visit = getattr(platform, "begin_public_room_visit", None)
+            if callable(begin_visit):
+                begin_visit(context)
             context.logger.info(
                 "[STEP 4/5] Waiting for the public room and its chat interface"
             )
@@ -1133,17 +1266,28 @@ class InspectInterfaceScenario:
                                     "message_contents_read": False,
                                     "messages_sent": 0,
                                 }
-                                message_send = platform.send_public_chat_message(context)
-                                if message_send.get("sent"):
-                                    room_result["status"] = "public_chat_message_sent"
+                                message_batch = self._send_public_messages_with_operator_approval(
+                                    context, platform
+                                )
+                                message_send = message_batch.get("last_send") or {
+                                    "attempted": False,
+                                    "sent": False,
+                                    "status": message_batch.get("status"),
+                                }
+                                if message_batch.get("messages_sent"):
+                                    room_result["status"] = "public_chat_messages_sent"
                                     room_result["manual_action_required"] = False
-                                elif message_send.get("attempted"):
+                                elif message_batch.get("status") == "operator_declined":
+                                    room_result["status"] = "public_chat_send_declined_by_operator"
+                                    room_result["manual_action_required"] = True
+                                elif message_batch.get("status") not in {"completed", "message_not_configured"}:
                                     room_result["status"] = (
-                                        "public_chat_message_" + str(message_send.get("status") or "unconfirmed")
+                                        "public_chat_message_" + str(message_batch.get("status") or "unconfirmed")
                                     )
+                                room_result["message_batch"] = message_batch
                                 room_result["message_send"] = message_send
-                                room_result["messages_sent"] = (
-                                    1 if message_send.get("sent") else 0
+                                room_result["messages_sent"] = int(
+                                    message_batch.get("messages_sent") or 0
                                 )
                                 video_wait = {
                                     "status": "already_playable",
@@ -1317,21 +1461,31 @@ class InspectInterfaceScenario:
 
                     if timeout_chat.get("chat_root_found") and timeout_chat.get("composer_enabled"):
                         self._print_chat_summary(timeout_chat)
-                        timeout_send = platform.send_public_chat_message(context)
+                        timeout_batch = self._send_public_messages_with_operator_approval(
+                            context, platform
+                        )
+                        timeout_send = timeout_batch.get("last_send") or {
+                            "attempted": False,
+                            "sent": False,
+                            "status": timeout_batch.get("status"),
+                        }
                         timeout_url = context.driver.current_url
                         timeout_status = (
-                            "public_chat_message_sent"
-                            if timeout_send.get("sent")
-                            else "public_chat_message_" + str(timeout_send.get("status") or "unconfirmed")
+                            "public_chat_messages_sent"
+                            if timeout_batch.get("messages_sent")
+                            else "public_chat_send_declined_by_operator"
+                            if timeout_batch.get("status") == "operator_declined"
+                            else "public_chat_message_" + str(timeout_batch.get("status") or "unconfirmed")
                         )
                         result["room_inspection"] = {
                             "status": timeout_status,
                             "url": timeout_url,
                             "chat_ui": timeout_chat,
                             "video": timeout_video,
-                            "manual_action_required": False,
+                            "manual_action_required": timeout_batch.get("status") == "operator_declined",
                             "message_contents_read": False,
-                            "messages_sent": 1 if timeout_send.get("sent") else 0,
+                            "messages_sent": int(timeout_batch.get("messages_sent") or 0),
+                            "message_batch": timeout_batch,
                             "message_send": timeout_send,
                             "room_dwell": {
                                 "status": "duration_elapsed",
@@ -1380,6 +1534,7 @@ class InspectInterfaceScenario:
                     last_successful_room_result = completed_result
                     completed_room_count += 1
                     message_send_result = completed_result.get("message_send") or {}
+                    message_batch_result = completed_result.get("message_batch") or {}
                     dwell_result = completed_result.get("room_dwell") or {}
                     room_attempt_results.append({
                         "attempt": attempted_room_count,
@@ -1387,7 +1542,9 @@ class InspectInterfaceScenario:
                         "status": completed_result.get("status"),
                         "message_attempted": bool(message_send_result.get("attempted")),
                         "message_sent_confirmed": bool(message_send_result.get("sent")),
+                        "messages_sent": int(completed_result.get("messages_sent") or 0),
                         "message_status": message_send_result.get("status"),
+                        "message_sends": message_batch_result.get("message_sends", []),
                         "dwell_status": dwell_result.get("status"),
                         "dwell_seconds": dwell_result.get("elapsed_seconds"),
                     })
@@ -1617,6 +1774,9 @@ class InspectInterfaceScenario:
                         attempted_room_count += 1
                         room_reload_attempted = False
                         room_started = time.monotonic()
+                        begin_visit = getattr(platform, "begin_public_room_visit", None)
+                        if callable(begin_visit):
+                            begin_visit(context)
                         result["room_navigation_url"] = selected["href"]
                         result["room_navigation_mode"] = "continuous_public_room_recovery"
                         result["random_room_candidates"] = len(candidate_pool)
@@ -1653,6 +1813,9 @@ class InspectInterfaceScenario:
                     attempted_room_count += 1
                     room_reload_attempted = False
                     room_started = time.monotonic()
+                    begin_visit = getattr(platform, "begin_public_room_visit", None)
+                    if callable(begin_visit):
+                        begin_visit(context)
                     result["room_navigation_url"] = selected["href"]
                     result["random_room_candidates"] = len(candidate_pool)
                     context.logger.info(
@@ -1727,8 +1890,7 @@ class InspectInterfaceScenario:
         result["completed_room_count"] = completed_room_count
         result["room_attempts"] = room_attempt_results
         result["messages_sent"] = sum(
-            1 for item in room_attempt_results
-            if item.get("message_sent_confirmed")
+            int(item.get("messages_sent") or 0) for item in room_attempt_results
         )
         if "room_inspection" not in result and last_successful_room_result is not None:
             result["room_inspection"] = last_successful_room_result
