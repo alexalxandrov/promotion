@@ -25,7 +25,7 @@ class StripchatAdapter(PlatformAdapter):
         page_keywords: tuple[str, ...] | list[str] | None = None,
         continue_button_text: str | tuple[str, ...] | list[str] = "",
         chat_message_text: str = "",
-        max_public_messages_per_run: int = 2,
+        max_public_messages_per_room: int = 2,
         chat_message_templates: tuple[str, ...] | list[str] | None = None,
     ) -> None:
         self.base_url = ""
@@ -80,9 +80,10 @@ class StripchatAdapter(PlatformAdapter):
         random.shuffle(self._chat_message_sequence)
         # Bound public-composer attempts independently for each room.
         self._chat_message_attempts_by_room: dict[str, int] = {}
-        self._max_chat_message_attempts_per_room = 2
-        # Sending is bounded independently in each platform browser worker.
-        self._max_public_messages_per_run = max(0, int(max_public_messages_per_run))
+        self._max_chat_message_attempts_per_room = max(
+            0, int(max_public_messages_per_room)
+        )
+        # Run-wide count is used only for template rotation and diagnostics.
         self._send_attempt_count = 0
         self._messages_sent_count = 0
         self._send_attempt_used = False
@@ -1195,8 +1196,14 @@ class StripchatAdapter(PlatformAdapter):
             "videos": raw.get("videos", []),
         }
 
+    @staticmethod
+    def _room_key_for_url(room_url: str) -> str:
+        """Use the normalized public-room path as its stable per-platform key."""
+        parsed = urlparse(str(room_url or ""))
+        return (parsed.path.rstrip("/") or "/").casefold()
+
     def _reserve_public_chat_send_attempt(self, room_key: str) -> bool:
-        """Reserve one of at most two public-chat attempts for this room."""
+        """Reserve one public-chat attempt within this room's independent limit."""
         attempts = self._chat_message_attempts_by_room.get(room_key, 0)
         if attempts >= self._max_chat_message_attempts_per_room:
             return False
@@ -1513,18 +1520,21 @@ class StripchatAdapter(PlatformAdapter):
             return {"attempted": False, "sent": False, "status": "message_not_configured"}
         if len(message) > 500:
             return {"attempted": False, "sent": False, "status": "message_too_long"}
-        if self._send_attempt_count >= self._max_public_messages_per_run:
-            return {
-                "attempted": False,
-                "sent": False,
-                "status": "send_limit_reached",
-                "limit": self._max_public_messages_per_run,
-            }
-
         try:
             current_url = str(context.driver.current_url or "")
             if self.classify_public_route(current_url) != "public_room":
                 return {"attempted": False, "sent": False, "status": "not_a_public_room"}
+
+            room_key = self._room_key_for_url(current_url)
+            room_attempts = self._chat_message_attempts_by_room.get(room_key, 0)
+            if room_attempts >= self._max_chat_message_attempts_per_room:
+                return {
+                    "attempted": False,
+                    "sent": False,
+                    "status": "room_send_limit_reached",
+                    "room_send_attempts": room_attempts,
+                    "limit": self._max_chat_message_attempts_per_room,
+                }
 
             gate = self.manual_gate_report(context)
             if gate.get("detected"):
@@ -1647,8 +1657,17 @@ class StripchatAdapter(PlatformAdapter):
                     "status": "public_send_control_disabled",
                 }
 
-            # Consume a slot before clicking. A stale response after a successful
-            # click must never trigger a duplicate retry in another room.
+            # Reserve this room's slot before clicking. A stale response after a
+            # successful click must never trigger a duplicate retry in this room.
+            if not self._reserve_public_chat_send_attempt(room_key):
+                room_attempts = self._chat_message_attempts_by_room.get(room_key, 0)
+                return {
+                    "attempted": False,
+                    "sent": False,
+                    "status": "room_send_limit_reached",
+                    "room_send_attempts": room_attempts,
+                    "limit": self._max_chat_message_attempts_per_room,
+                }
             self._send_attempt_count += 1
             self._send_attempt_used = True
             try:
@@ -1677,11 +1696,13 @@ class StripchatAdapter(PlatformAdapter):
                     pass
                 if not composer_text and last_count > before_count:
                     self._messages_sent_count += 1
+                    room_attempts = self._chat_message_attempts_by_room.get(room_key, 0)
                     context.logger.info(
-                        "[CHAT MESSAGE] platform=%s public message delivery confirmed: count=%d/%d",
+                        "[CHAT MESSAGE] platform=%s public message delivery confirmed: room_count=%d/%d total_run_count=%d",
                         self.name,
+                        room_attempts,
+                        self._max_chat_message_attempts_per_room,
                         self._messages_sent_count,
-                        self._max_public_messages_per_run,
                     )
                     return {
                         "platform": self.name,
@@ -1690,7 +1711,9 @@ class StripchatAdapter(PlatformAdapter):
                         "status": "sent_confirmed",
                         "message_length": len(message),
                         "messages_sent_this_run": self._messages_sent_count,
-                        "limit": self._max_public_messages_per_run,
+                        "messages_sent_this_room": room_attempts,
+                        "room_key": room_key,
+                        "limit": self._max_chat_message_attempts_per_room,
                         "confirmation": "composer_cleared_and_message_node_added",
                     }
                 time.sleep(0.2)
@@ -1706,7 +1729,9 @@ class StripchatAdapter(PlatformAdapter):
                 "status": "send_not_confirmed",
                 "message_length": len(message),
                 "messages_sent_this_run": self._messages_sent_count,
-                "limit": self._max_public_messages_per_run,
+                "messages_attempted_this_room": self._chat_message_attempts_by_room.get(room_key, 0),
+                "room_key": room_key,
+                "limit": self._max_chat_message_attempts_per_room,
                 "composer_cleared": not bool(self._public_chat_field_text(field)),
                 "message_nodes_before": before_count,
                 "message_nodes_after": last_count,
