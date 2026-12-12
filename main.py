@@ -33,7 +33,7 @@ CHAT_MESSAGE_TEMPLATES = (
 )
 STRIPCHAT_CHAT_SEND_ENABLED = True
 CHATURBATE_CHAT_SEND_ENABLED = True
-# Maximum public-chat send attempts in each individual room.
+# Maximum public-chat send attempts per room; the adapter enforces the documented 2-4 range.
 MAX_PUBLIC_MESSAGES_PER_ROOM = 2
 
 
