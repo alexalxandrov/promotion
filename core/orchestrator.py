@@ -76,6 +76,30 @@ class Orchestrator:
                     found = True
                 except (TypeError, ValueError):
                     continue
+        if found:
+            return total
+
+        # Some scenario results expose confirmed counts as per-room records.
+        for result in platform_results.values():
+            if not isinstance(result, dict):
+                continue
+            room_records = result.get("room_attempts")
+            if not isinstance(room_records, list):
+                for key in ("room_inspection", "room_batch"):
+                    nested = result.get(key)
+                    if isinstance(nested, dict):
+                        room_records = nested.get("room_attempts")
+                        if isinstance(room_records, list):
+                            break
+            if isinstance(room_records, list):
+                for record in room_records:
+                    if not isinstance(record, dict):
+                        continue
+                    try:
+                        total += max(0, int(record.get("messages_sent_confirmed") or 0))
+                        found = True
+                    except (TypeError, ValueError, OverflowError):
+                        continue
         return total if found else None
 
     @staticmethod
@@ -243,10 +267,13 @@ class Orchestrator:
                     "[PREFLIGHT] No platform passed account verification; "
                     "room discovery and chat actions were not started."
                 )
-                self._monitor_update(
-                    status="FINISHED",
-                    message_total=self._monitor_message_total(platform_results),
-                )
+                final_message_total = self._monitor_message_total(platform_results)
+                if final_message_total is None:
+                    self._monitor_update(status="FINISHED")
+                else:
+                    self._monitor_update(
+                        status="FINISHED", message_total=final_message_total
+                    )
                 completed = True
                 return results
 
@@ -358,10 +385,13 @@ class Orchestrator:
             if secondary_platform is not None:
                 results["secondary"] = platform_results[runtime.secondary_platform]
 
-            self._monitor_update(
-                status="FINISHED",
-                message_total=self._monitor_message_total(platform_results),
-            )
+            final_message_total = self._monitor_message_total(platform_results)
+            if final_message_total is None:
+                self._monitor_update(status="FINISHED")
+            else:
+                self._monitor_update(
+                    status="FINISHED", message_total=final_message_total
+                )
             self.logger.info("[DONE] All admitted platform inspections completed")
             completed = True
             manual_review_needed = True
