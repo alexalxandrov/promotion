@@ -15,8 +15,8 @@ python -m pip install 'PySide6>=6.7,<7'
 Run the application normally with `python main.py`. On a visible Linux session
 with `DISPLAY` set, the compact 350 × 260 px monitor starts automatically.
 The window is frameless, stays above ordinary windows, and can be dragged with
-the left mouse button. Press `Esc` to close the monitor only; the main run
-continues.
+the left mouse button. Use the small `×` control or press `Esc` to close the
+monitor only; the main run continues.
 
 The three network indicators measure TCP connection setup time to port 443,
 not ICMP echo latency. `DRIVER OK` means the local WebDriver service process is
