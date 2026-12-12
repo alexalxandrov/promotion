@@ -13,6 +13,10 @@ from platforms.base import PlatformAdapter
 class StripchatAdapter(PlatformAdapter):
     name = "stripchat"
 
+    # Room cards are dynamic; cached hrefs can disappear after returning to the listing.
+    # Rebuild the candidate pool from the current DOM before choosing the next room.
+    fresh_room_candidates_only = True
+
     BLOCKED_PATH_SEGMENTS = {
         "login", "members", "join", "signup", "sign-up", "register",
         "private", "premium", "paid", "payment", "checkout", "purchase",
