@@ -55,7 +55,8 @@ const accountSelectors = [
   '[aria-label*="profile" i]', '[aria-label*="user menu" i]',
   '[id="header_user"]', '[id="header_user_info"]',
   '[class~="header_user"]', '[class*="user-menu" i]',
-  '[id*="account-menu" i]', '[class*="account-menu" i]'
+  '[id*="account-menu" i]', '[class*="account-menu" i]',
+  'a[href*="/settings" i]', 'a[href*="/profile" i]', 'a[href*="/logout" i]'
 ].join(',');
 const accountControlVisible = Array.from(header.querySelectorAll(accountSelectors))
   .some(visible) || labelledAccountControl;
@@ -69,7 +70,8 @@ const chatRelated = (el) => Boolean(el.closest(
 ));
 const noticeNodes = Array.from(document.querySelectorAll(
   'h1, h2, h3, [role="alert"], [role="status"], ' +
-  '[data-testid*="account" i], [id*="account" i], [class*="account" i]'
+  '[data-testid*="account" i], [data-testid*="restriction" i], ' +
+  '[id*="account" i], [class*="account" i], [role="dialog"], [class*="modal" i]'
 )).filter(el => visible(el) && !chatRelated(el)).slice(0, 60);
 const noticeText = normalize([
   document.title || '',
@@ -92,6 +94,11 @@ const restrictionMarkers = [
   'your account has been blocked',
   'account has been blocked',
   'account blocked',
+  'your account has been locked',
+  'account has been locked',
+  'account locked',
+  'your account is currently limited',
+  'account temporarily limited',
   'account deactivated',
   'account terminated'
 ];
