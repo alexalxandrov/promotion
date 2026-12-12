@@ -9,19 +9,23 @@ browser settings, or protective/access-gate handling.
 Each worker emits one `[PERF SUMMARY]` log record. Individual samples are aggregated
 in memory to keep diagnostic logging overhead low. The final result includes a
 `performance_metrics` object with sample count, total, average, minimum, and maximum
-duration per stage.
+duration per stage, plus total worker wall time.
 
 Important stages:
 
 - `page.readiness_probe`: elapsed time of an individual document-ready JavaScript probe.
-- `listing.scan`: scanning visible public-room cards in the current listing DOM.
-- `listing.scroll`: advancing the listing to expose additional cards.
-- `navigation.open_listing`: dispatching navigation back to the configured public listing.
-- `navigation.open_room`: opening a selected public-room candidate.
+  It deliberately excludes the existing protective-gate watchdog.
+- `listing.scan` and `listing.scroll`: visible public-room card scans and listing scrolls.
+- `navigation.open_listing`, `navigation.open_room`, and `navigation.refresh_page`:
+  public listing/room navigation and explicit page refreshes.
 - `navigation.room_to_chat_ready`: elapsed time from the room-open timestamp until the
   public chat composer is detected as ready.
-- `room.inspect_chat`, `room.inspect_video`, and `room.inspect_unlock`: time spent
-  inspecting those page structures.
+- `site.inspect_public_page`, `site.entry_control`, and `site.cookie_consent`: initial
+  public-page structure inspection and site-entry controls.
+- `room.inspect_chat`, `room.inspect_video`, `room.inspect_unlock`, and
+  `room.open_chat_panel`: time spent inspecting or opening those UI structures.
+- `chat.send_message_call`: duration of an existing message-send call. The configured
+  message count and inter-message delay are not changed by this instrumentation.
 - `diagnostics.screenshot` and `diagnostics.player_snapshot`: local diagnostic capture
   costs.
 
@@ -30,9 +34,9 @@ the workers can run concurrently. Compare the same stage and platform over equiv
 runs. The room-to-chat metric is an end-to-end wall-clock interval from the room-open
 timestamp to chat-composer readiness; it is not an isolated server-response measurement.
 
-Cloudflare and other protective/access gates are not given new checks or special-case
-timers by this patch. The existing gate coordinator, detection, and waits are unchanged.
-The overall `scenario.total` and room-to-chat wall-clock intervals can naturally include
-time spent in an existing gate wait if a challenge occurs. Exclude such challenge periods
-when comparing local page/navigation performance. No metric is used to shorten or bypass
-a gate.
+Cloudflare and other protective/access gates receive no new checks, no new timers, and
+no behavior changes in this patch. The existing gate coordinator, detection, and waits
+remain unchanged. The overall `scenario.total` and room-to-chat wall-clock intervals can
+naturally include time spent in an existing gate wait if a challenge occurs. Exclude
+runs with an active challenge when comparing local page/navigation performance. No
+metric is used to shorten or bypass a gate.
