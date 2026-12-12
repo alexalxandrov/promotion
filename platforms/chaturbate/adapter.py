@@ -20,15 +20,17 @@ class ChaturbateAdapter(StripchatAdapter):
     def __init__(
         self,
         page_keywords=None,
-        continue_button_text: str = "",
+        continue_button_text: str | tuple[str, ...] | list[str] = "",
         chat_message_text: str = "",
         max_public_messages_per_run: int = 2,
+        chat_message_templates: tuple[str, ...] | list[str] | None = None,
     ) -> None:
         super().__init__(
-            page_keywords,
-            continue_button_text,
-            chat_message_text,
+            page_keywords=page_keywords,
+            continue_button_text=continue_button_text,
+            chat_message_text=chat_message_text,
             max_public_messages_per_run=max_public_messages_per_run,
+            chat_message_templates=chat_message_templates,
         )
         self._draft_probe_completed = False
         self._send_attempt_used = False
