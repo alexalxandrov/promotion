@@ -108,12 +108,15 @@ def _stop_monitor(process) -> None:
     """Stop the overlay child process without affecting the promotion run."""
     if process is None or process.poll() is not None:
         return
-    process.terminate()
     try:
+        process.terminate()
         process.wait(timeout=1.5)
     except subprocess.TimeoutExpired:
         process.kill()
         process.wait(timeout=1.0)
+    except OSError:
+        # The child may have exited between poll() and terminate().
+        return
 
 
 def main() -> int:
