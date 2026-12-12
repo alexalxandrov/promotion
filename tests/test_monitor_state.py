@@ -15,7 +15,8 @@ class MonitorStateTests(unittest.TestCase):
             state = MonitorState(path)
             payload = json.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(payload["status"], "STARTING")
-            self.assertIsNone(payload["message_total"])
+            self.assertEqual(payload["message_total"], 0)
+            self.assertEqual(payload["message_counts"], {})
             self.assertIn("started_at", payload)
             self.assertEqual(state.snapshot()["status"], "STARTING")
 
@@ -28,6 +29,22 @@ class MonitorStateTests(unittest.TestCase):
             self.assertEqual(payload["status"], "RUNNING")
             self.assertEqual(payload["message_total"], 7)
             self.assertIn("accounts", payload)
+
+    def test_message_counts_are_cumulative_and_platform_scoped(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "monitor.json"
+            state = MonitorState(path)
+
+            state.update_message_count("stripchat", 1)
+            state.update_message_count("chaturbate", 2)
+            state.update_message_count("stripchat", 3)
+
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(
+                payload["message_counts"],
+                {"stripchat": 3, "chaturbate": 2},
+            )
+            self.assertEqual(payload["message_total"], 5)
 
     def test_browser_updates_are_platform_scoped(self):
         with tempfile.TemporaryDirectory() as directory:
