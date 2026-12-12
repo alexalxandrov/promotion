@@ -28,6 +28,25 @@ def tcp_probe(host: str, timeout: float = 3.0) -> dict:
         return {"status": "OFFLINE", "latency_ms": None}
 
 
+def read_fan_rpm() -> int | None:
+    """Return the first readable non-zero fan tachometer value from Linux hwmon."""
+    root = Path("/sys/class/hwmon")
+    try:
+        devices = sorted(root.glob("hwmon*"))
+    except OSError:
+        return None
+
+    for device in devices:
+        for sensor in sorted(device.glob("fan*_input")):
+            try:
+                rpm = int(sensor.read_text(encoding="ascii").strip())
+            except (OSError, ValueError):
+                continue
+            if rpm > 0:
+                return rpm
+    return None
+
+
 def format_duration(seconds: float | None) -> str:
     if seconds is None:
         return "--:--:--"
