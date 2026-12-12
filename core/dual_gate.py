@@ -27,8 +27,8 @@ class PlatformGateDetected(RuntimeError):
 class DualGateCoordinator:
     """Check browsers independently and isolate protective gates by platform.
 
-    A persistent Cloudflare page stops only its own worker after a bounded
-    number of ordinary refreshes and passive grace periods. No challenge is
+    A persistent Cloudflare page gets bounded ordinary refreshes, then its
+    worker waits passively until the normal public page returns. No challenge is
     solved, clicked, or hidden. Other platform workers continue.
     """
 
@@ -182,13 +182,12 @@ class DualGateCoordinator:
 
                 if not should_refresh:
                     self.logger.warning(
-                        "[CLOUDFLARE] Challenge remains after %d ordinary refresh(es); "
-                        "stopping only %s for this run. No challenge interaction will "
-                        "be attempted.",
+                        "[CLOUDFLARE] The %d ordinary refresh attempts for %s were "
+                        "already used; entering the indefinite passive recovery wait.",
                         maximum_attempts,
                         site,
                     )
-                    raise PlatformGateDetected(site, "cloudflare_challenge_persisted")
+                    break
 
                 self.logger.warning(
                     "[CLOUDFLARE] Interstitial detected on %s (marker=%r); "
