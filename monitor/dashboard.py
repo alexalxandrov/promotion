@@ -8,7 +8,7 @@ import time
 from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication, QGridLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
@@ -118,6 +118,10 @@ class DashboardWindow(QWidget):
         footer = self._label("DRAG TO MOVE  ·  ESC TO CLOSE", 7, False, "#555B64")
         outer.addWidget(footer, 0, Qt.AlignmentFlag.AlignRight)
 
+        for child in self.findChildren(QWidget):
+            if child is not self.close_button:
+                child.installEventFilter(self)
+
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.refresh)
         self.timer.start(1000)
@@ -224,6 +228,21 @@ class DashboardWindow(QWidget):
         self.messages_value.setText(f"{int(total):,}" if isinstance(total, (int, float)) else "—")
         self._collect_network_results()
         self._start_network_checks()
+
+    def eventFilter(self, watched, event):
+        if watched is not self.close_button:
+            event_type = event.type()
+            if event_type == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
+                self._drag_offset = event.globalPosition().toPoint() - self.frameGeometry().topLeft()
+                return True
+            if event_type == QEvent.Type.MouseMove and self._drag_offset is not None:
+                if event.buttons() & Qt.MouseButton.LeftButton:
+                    self.move(event.globalPosition().toPoint() - self._drag_offset)
+                    return True
+            if event_type == QEvent.Type.MouseButtonRelease:
+                self._drag_offset = None
+                return True
+        return super().eventFilter(watched, event)
 
     def mousePressEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.LeftButton:
