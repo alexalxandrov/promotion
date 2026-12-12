@@ -1,11 +1,16 @@
 """Unit tests for low-overhead performance metrics."""
 import unittest
+from unittest.mock import Mock, patch
+
 from core.performance import PerformanceMetrics
 
 
 class PerformanceMetricsTests(unittest.TestCase):
     def setUp(self):
-        self.metrics = PerformanceMetrics("stripchat")
+        self.logger = Mock()
+        self.metrics = PerformanceMetrics(
+            self.logger, "stripchat", report_interval_seconds=3600
+        )
 
     def test_snapshot_aggregates_stage_samples(self):
         self.metrics.record("listing.scan", 0.10)
@@ -42,6 +47,26 @@ class PerformanceMetricsTests(unittest.TestCase):
             self.metrics.snapshot(),
             {"platform": "stripchat", "stages": {}},
         )
+
+    def test_periodic_summary_is_emitted_after_interval(self):
+        with patch("core.performance.time.monotonic", side_effect=[100.0, 121.0]):
+            metrics = PerformanceMetrics(
+                self.logger, "chaturbate", report_interval_seconds=20
+            )
+            metrics.record("listing.scan", 0.25)
+
+        self.logger.info.assert_called_once()
+        self.assertIn("[PERF SUMMARY]", self.logger.info.call_args.args[0])
+        self.assertIn("periodic", self.logger.info.call_args.args[1])
+
+    def test_explicit_summary_returns_and_logs_snapshot(self):
+        self.metrics.record("listing.scan", 0.5)
+        snapshot = self.metrics.emit_summary(reason="worker_stopped_by_access_gate")
+
+        self.assertEqual(snapshot["stages"]["listing.scan"]["count"], 1)
+        self.logger.info.assert_called_once()
+        self.assertIn("worker_stopped_by_access_gate", self.logger.info.call_args.args[2])
+
 
 if __name__ == "__main__":
     unittest.main()
