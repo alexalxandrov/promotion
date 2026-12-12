@@ -115,9 +115,8 @@ def main() -> int:
 if __name__ == "__main__":
     raise SystemExit(main())
 
-# Optional pacing reference for a future one-room sequence (documentation only).
-# These intervals are not applied by the current room-inspection flow.
-# MESSAGE_INTERVALS_SECONDS = [
-#     45,  # pause between message 1 and message 2
-#     60,  # pause between message 2 and message 3
-# ]
+
+MESSAGE_INTERVALS_SECONDS = [
+    5,  # pause between message 1 and message 2
+   10,  # pause between message 2 and message 3
+]
