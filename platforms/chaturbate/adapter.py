@@ -64,6 +64,112 @@ class ChaturbateAdapter(StripchatAdapter):
         """
         return super().manual_gate_report(context)
 
+    CLOUDFLARE_REFRESH_ATTEMPTS = 3
+    CLOUDFLARE_REFRESH_READY_TIMEOUT = 10.0
+    CLOUDFLARE_REFRESH_SETTLE_SECONDS = 1.5
+    CLOUDFLARE_REFRESH_POLL_SECONDS = 0.25
+
+    @staticmethod
+    def _is_cloudflare_gate(gate: dict) -> bool:
+        """Return true only for a gate with explicit Cloudflare markers."""
+        marker = str(gate.get("marker") or "").strip().casefold()
+        return (
+            gate.get("reason") == "cloudflare_challenge"
+            or marker in {
+                "cloudflare",
+                "just a moment",
+                "checking your browser",
+                "verify you are human",
+            }
+        )
+
+    def _refresh_cloudflare_challenge(self, context, expected_room_url: str) -> bool:
+        """Use a few ordinary browser refreshes; never interact with challenge controls."""
+        for attempt in range(1, self.CLOUDFLARE_REFRESH_ATTEMPTS + 1):
+            context.logger.warning(
+                "[CLOUDFLARE] Challenge remains visible; issuing ordinary page refresh "
+                "%d/%d",
+                attempt,
+                self.CLOUDFLARE_REFRESH_ATTEMPTS,
+            )
+            try:
+                context.driver.refresh()
+            except TimeoutException:
+                context.logger.warning(
+                    "[CLOUDFLARE] Refresh reported a page-load timeout; checking the "
+                    "current document state"
+                )
+            except WebDriverException as exc:
+                context.logger.warning(
+                    "[CLOUDFLARE] Ordinary refresh failed (%s); stopping Chaturbate "
+                    "navigation",
+                    type(exc).__name__,
+                )
+                return False
+
+            deadline = time.monotonic() + self.CLOUDFLARE_REFRESH_READY_TIMEOUT
+            ready_state = ""
+            while time.monotonic() < deadline:
+                try:
+                    ready_state = str(
+                        context.driver.execute_script("return document.readyState") or ""
+                    ).casefold()
+                except WebDriverException:
+                    ready_state = ""
+                if ready_state in {"interactive", "complete"}:
+                    break
+                time.sleep(self.CLOUDFLARE_REFRESH_POLL_SECONDS)
+            else:
+                context.logger.warning(
+                    "[CLOUDFLARE] Document did not become ready after refresh %d/%d; "
+                    "stopping Chaturbate navigation",
+                    attempt,
+                    self.CLOUDFLARE_REFRESH_ATTEMPTS,
+                )
+                return False
+
+            # Allow client-rendered challenge markers to appear before re-inspection.
+            time.sleep(self.CLOUDFLARE_REFRESH_SETTLE_SECONDS)
+            gate = self.manual_gate_report(context)
+            if gate.get("detected"):
+                if self._is_cloudflare_gate(gate):
+                    context.logger.warning(
+                        "[CLOUDFLARE] Challenge is still visible after refresh %d/%d",
+                        attempt,
+                        self.CLOUDFLARE_REFRESH_ATTEMPTS,
+                    )
+                    continue
+
+                context.logger.warning(
+                    "[SAFETY] A non-Cloudflare access gate appeared after refresh "
+                    "(%s); stopping Chaturbate navigation without interaction",
+                    gate.get("reason"),
+                )
+                return False
+
+            current_url = context.driver.current_url
+            if self.matches_preferred_room_url(current_url, expected_room_url):
+                context.logger.info(
+                    "[CLOUDFLARE] Challenge cleared after ordinary refresh %d/%d; "
+                    "the selected public room URL is verified",
+                    attempt,
+                    self.CLOUDFLARE_REFRESH_ATTEMPTS,
+                )
+                return True
+
+            context.logger.warning(
+                "[SAFETY] No challenge is visible after refresh, but the selected "
+                "public room URL could not be verified; stopping Chaturbate navigation"
+            )
+            return False
+
+        context.logger.warning(
+            "[SAFETY] Cloudflare challenge remained visible after %d ordinary refreshes; "
+            "stopping Chaturbate navigation for manual review",
+            self.CLOUDFLARE_REFRESH_ATTEMPTS,
+        )
+        return False
+
     def room_chat_restriction_report(self, context) -> dict:
         """Detect the room's token-only chat notice without interacting with it."""
         script = r"""
@@ -234,9 +340,18 @@ class ChaturbateAdapter(StripchatAdapter):
             current_url = context.driver.current_url
             gate = self.manual_gate_report(context)
             if gate.get("detected"):
+                if self._is_cloudflare_gate(gate):
+                    if self._refresh_cloudflare_challenge(context, href):
+                        return
+                    context.logger.warning(
+                        "[SAFETY] Chaturbate challenge was not cleared by ordinary "
+                        "refreshes; stopping automated navigation on this page"
+                    )
+                    return
+
                 context.logger.warning(
-                    "[SAFETY] Chaturbate challenge/access gate appeared after room click; "
-                    "stopping automated navigation on this page (%s)",
+                    "[SAFETY] Chaturbate non-Cloudflare challenge/access gate appeared "
+                    "after room click; stopping automated navigation on this page (%s)",
                     gate.get("reason"),
                 )
                 return
