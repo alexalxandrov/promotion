@@ -6,10 +6,12 @@ browser settings, or protective/access-gate handling.
 
 ## Reading the measurements
 
-Each worker emits one `[PERF SUMMARY]` log record. Individual samples are aggregated
-in memory to keep diagnostic logging overhead low. The final result includes a
-`performance_metrics` object with sample count, total, average, minimum, and maximum
-duration per stage, plus total worker wall time.
+Each worker emits periodic `[PERF SUMMARY]` records (at most once every 20 seconds
+while measured operations are occurring), plus a final summary on normal completion
+or when the worker stops at an access gate. Individual samples are aggregated in memory
+to keep diagnostic logging overhead low. The final result includes a `performance_metrics`
+object with sample count, total, average, minimum, and maximum duration per stage,
+plus total worker wall time when the scenario completes normally.
 
 Important stages:
 
