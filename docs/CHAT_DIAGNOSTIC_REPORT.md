@@ -11,7 +11,7 @@ Read-only review of the public-chat path after the three-template configuration 
 
 - Three distinct message templates are configured in `main.py`.
 - Chat sending is enabled in configuration for both platform adapters.
-- The per-platform worker limit remains `MAX_PUBLIC_MESSAGES_PER_PLATFORM_RUN = 2`.
+- The per-room send limit is `MAX_PUBLIC_MESSAGES_PER_ROOM = 2`; each normalized public-room path has its own counter.
 - The Stripchat and Chaturbate adapters share the bounded sender implementation.
 - The scenario invokes the sender after the public-room inspection reports a usable chat composer, and records the returned status in the room result/log.
 
@@ -21,7 +21,7 @@ Read-only review of the public-chat path after the three-template configuration 
 
 The sender has several early-exit outcomes, including:
 - no configured message;
-- per-run send limit reached;
+- per-room send limit reached;
 - current page is not classified as a public room;
 - protective/access gate detected;
 - room-level chat restriction;
@@ -35,9 +35,9 @@ Therefore, the most useful evidence from a real run is the structured `message_s
 
 `platforms/chaturbate/adapter.py` retains `CHAT_DRAFT_PROBE_TEXT = "hiiii)"`. The active sender uses the configured template pool, but the separate draft-probe path can still use the legacy string. This can make a diagnostic draft differ from the message selected by the active sender. The scenario's active send path calls `send_public_chat_message`, not the draft-probe method.
 
-### 3. The two-message cap is per platform worker, not per room
+### 3. The two-message cap is per room
 
-The counter `_send_attempt_count` is held by the adapter instance and is not reset on room navigation. The configured value of 2 therefore caps attempts across the worker's run. It is not a promise that two messages will be sent: attempts may be blocked by room state or platform restrictions.
+The adapter derives a stable room key from the normalized public-room URL path and reserves at most two send attempts for that key. A different room path has an independent counter. The run-wide attempt counter is used only for template rotation and diagnostics; it no longer imposes a platform-wide send cap. A room may receive fewer than two messages when its composer is unavailable or a platform restriction is detected.
 
 ### 4. Template selection advances on reserved send attempts
 
@@ -69,9 +69,8 @@ The configuration and sender wiring are present, and the unit-test workflow pass
 The repository's `output.log` contains a real dual-window run beginning at 11:46:56.
 
 Observed delivery confirmations:
-- Stripchat: `sent_confirmed` twice, with counters `1/2` and `2/2`.
-- Chaturbate: `sent_confirmed` twice, with counters `1/2` and `2/2`.
-- After the Stripchat cap was reached, subsequent room visits correctly returned `send_limit_reached`.
+- The captured run predates this per-room correction and shows two confirmed sends per platform worker.
+- It does not demonstrate the new independent per-room behavior; that must be verified by the updated unit tests and a fresh run.
 - No `ERROR` or `Traceback` entries were found in the captured log.
 
 This is positive runtime evidence that both public-chat send paths worked during this run. The confirmation is stronger than a button-click event: the sender requires the composer to clear and the chat message-node count to increase (`composer_cleared_and_message_node_added`).
@@ -79,6 +78,11 @@ This is positive runtime evidence that both public-chat send paths worked during
 Limitations:
 - The log records message lengths and delivery status, not the actual text, so it cannot prove which of the three templates appeared or whether the two delivered texts were different.
 - The captured log ends at 11:50:01 without a final `Finished.` line. It is therefore a partial run capture, not evidence that the entire process shut down cleanly.
-- Continued room navigation after two sends is expected: the cap applies to chat sends per platform worker, not to room inspection/navigation.
+- Continued room navigation after two sends is expected: the cap applies to chat sends per room, not to room inspection/navigation.
 
 The `output.log` file is already present in the repository root on `main`: [output.log](../output.log).
+
+
+## Per-room limit correction
+
+The previous implementation accidentally retained a platform-wide two-send cap even though a per-room counter helper existed. The active sender now reserves an attempt against the current room path, allows up to two attempts in each distinct room, and does not stop sending in later rooms merely because two sends occurred earlier in the same platform worker. Protective/access checks, room-level chat restrictions, public-composer validation, and delivery confirmation remain unchanged. The historical `output.log` predates this correction and is not evidence of per-room behavior.
