@@ -156,6 +156,7 @@ class Orchestrator:
         primary_context = ExecutionContext(
             config=self.config, driver=primary_driver, logger=self.logger,
             diagnostics=diagnostics, stop_event=stop_event,
+            monitor=self.monitor,
         )
         primary_context.platform_name = runtime.platform
 
@@ -172,6 +173,7 @@ class Orchestrator:
             secondary_context = ExecutionContext(
                 config=self.config, driver=secondary_driver, logger=self.logger,
                 diagnostics=diagnostics, stop_event=stop_event,
+                monitor=self.monitor,
             )
             secondary_context.platform_name = runtime.secondary_platform
 
