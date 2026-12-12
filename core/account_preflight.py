@@ -29,7 +29,7 @@ const visible = (el) => {
     Number(style.opacity) !== 0;
 };
 const normalize = (value) => String(value || '')
-  .replace(/\\s+/g, ' ').trim().toLowerCase();
+  .replace(/\s+/g, ' ').trim().toLowerCase();
 const labelOf = (el) => normalize([
   el.innerText || '', el.getAttribute('aria-label') || '',
   el.getAttribute('title') || '', el.value || ''
@@ -61,7 +61,7 @@ const accountControlVisible = Array.from(header.querySelectorAll(accountSelector
   .some(visible) || labelledAccountControl;
 const headerText = normalize(header.innerText || '');
 const bodyText = normalize(document.body ? document.body.innerText : '');
-const anonymous = /\\bstatus\\s*:\\s*anonymous\\b/i.test(headerText + ' ' + bodyText.slice(0, 5000));
+const anonymous = /\bstatus\s*:\s*anonymous\b/i.test(headerText + ' ' + bodyText.slice(0, 5000));
 
 const chatRelated = (el) => Boolean(el.closest(
   '[id*="chat" i], [class*="chat" i], [data-testid*="chat" i], ' +
