@@ -683,7 +683,7 @@ class InspectInterfaceScenario:
     def execute(self, context, platform) -> dict:
         performance_started = time.perf_counter()
         platform_label = str(getattr(context, "platform_name", platform.name))
-        context.performance_metrics = PerformanceMetrics(platform_label)
+        context.performance_metrics = PerformanceMetrics(context.logger, platform_label)
         inspection = context.config.inspection
         landing_timeout = int(inspection.landing_page_timeout)
         discovery_timeout = int(inspection.room_discovery_timeout)
@@ -1076,7 +1076,10 @@ class InspectInterfaceScenario:
                                     continue
                                 last_gate_check = now
 
-                            document_state = self._room_document_state(context)
+                            document_state = self._timed_call(
+                                context, "page.room_document_probe",
+                                self._room_document_state, context
+                            )
                             if not (
                                 document_state.get("body_present")
                                 and document_state.get("ready_state") in {"interactive", "complete"}
@@ -1864,13 +1867,9 @@ class InspectInterfaceScenario:
         )
         total_elapsed = time.perf_counter() - performance_started
         context.performance_metrics.record("scenario.total", total_elapsed)
-        result["performance_metrics"] = context.performance_metrics.snapshot(
-            total_seconds=total_elapsed
-        )
-        context.logger.info(
-            "[PERF SUMMARY] platform=%s metrics=%s",
-            platform_label,
-            json.dumps(result["performance_metrics"], ensure_ascii=False, sort_keys=True),
+        result["performance_metrics"] = context.performance_metrics.emit_summary(
+            reason="scenario_completed",
+            total_seconds=total_elapsed,
         )
         context.logger.info(
             "Inspection result:\\n%s",
