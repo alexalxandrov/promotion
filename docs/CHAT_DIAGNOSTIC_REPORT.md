@@ -80,9 +80,9 @@ Limitations:
 - The captured log ends at 11:50:01 without a final `Finished.` line. It is therefore a partial run capture, not evidence that the entire process shut down cleanly.
 - Continued room navigation after two sends is expected: the cap applies to chat sends per room, not to room inspection/navigation.
 
-The `output.log` file is already present in the repository root on `main`: [output.log](../output.log).
+The legacy root-level `output.log` has been removed from the active branch and added to `.gitignore`. This PR does not rewrite Git history, so the previously committed copy remains accessible in earlier commits; do not add new runtime logs to the public repository.
 
 
 ## Per-room limit correction
 
-The previous implementation accidentally retained a platform-wide two-send cap even though a per-room counter helper existed. The active sender now reserves an attempt against the current room path, allows up to two attempts in each distinct room, and does not stop sending in later rooms merely because two sends occurred earlier in the same platform worker. Protective/access checks, room-level chat restrictions, public-composer validation, and delivery confirmation remain unchanged. The historical `output.log` predates this correction and is not evidence of per-room behavior.
+The active implementation validates a configured limit of 2–4 messages, resets the attempt counter at the start of every new room visit, and records sends per room visit rather than enforcing a platform-wide cap. Each public message is presented to the operator and requires an exact `SEND` confirmation; non-interactive runs cannot send. Configured intervals are applied between confirmed sends. A send that is clicked but not confirmed is never retried automatically. Protective/access checks, room-level chat restrictions, public-composer validation, and delivery confirmation remain unchanged. The historical `output.log` predates this workflow and does not demonstrate the current approval path.
