@@ -1534,6 +1534,7 @@ class InspectInterfaceScenario:
                     last_successful_room_result = completed_result
                     completed_room_count += 1
                     message_send_result = completed_result.get("message_send") or {}
+                    message_batch_result = completed_result.get("message_batch") or {}
                     dwell_result = completed_result.get("room_dwell") or {}
                     room_attempt_results.append({
                         "attempt": attempted_room_count,
@@ -1543,6 +1544,7 @@ class InspectInterfaceScenario:
                         "message_sent_confirmed": bool(message_send_result.get("sent")),
                         "messages_sent": int(completed_result.get("messages_sent") or 0),
                         "message_status": message_send_result.get("status"),
+                        "message_sends": message_batch_result.get("message_sends", []),
                         "dwell_status": dwell_result.get("status"),
                         "dwell_seconds": dwell_result.get("elapsed_seconds"),
                     })
