@@ -38,8 +38,10 @@ class DualBrowserManagerTests(unittest.TestCase):
         self.assertEqual(stripchat.chat_message_templates, CHAT_MESSAGE_TEMPLATES)
         self.assertEqual(len(set(chaturbate._chat_message_sequence)), 3)
         self.assertEqual(len(set(stripchat._chat_message_sequence)), 3)
-        self.assertEqual(stripchat._max_public_messages_per_run, 2)
-        self.assertEqual(chaturbate._max_public_messages_per_run, 2)
+        self.assertEqual(stripchat._max_chat_message_attempts_per_room, 2)
+        self.assertEqual(chaturbate._max_chat_message_attempts_per_room, 2)
+        self.assertEqual(stripchat._chat_message_attempts_by_room, {})
+        self.assertEqual(chaturbate._chat_message_attempts_by_room, {})
         self.assertEqual(chaturbate.CHAT_DRAFT_PROBE_TEXT, "hiiii)")
 
     @patch("core.dual_browser.detect_primary_screen")
