@@ -31,6 +31,7 @@ class StripchatAdapter(PlatformAdapter):
         chat_message_text: str = "",
         max_public_messages_per_room: int = 2,
         chat_message_templates: tuple[str, ...] | list[str] | None = None,
+        message_intervals_seconds: tuple[float, ...] | list[float] | None = None,
     ) -> None:
         self.base_url = ""
         self.primary_base_url = ""
@@ -105,6 +106,21 @@ class StripchatAdapter(PlatformAdapter):
                 f"{PUBLIC_MESSAGE_LIMIT_MIN} and {PUBLIC_MESSAGE_LIMIT_MAX}"
             )
         self._max_chat_message_attempts_per_room = message_limit
+        raw_intervals = tuple(message_intervals_seconds or ())
+        parsed_intervals = []
+        for interval in raw_intervals:
+            if isinstance(interval, bool):
+                raise ValueError("message intervals must be non-negative numbers")
+            try:
+                value = float(interval)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(
+                    "message intervals must be non-negative numbers"
+                ) from exc
+            if value < 0:
+                raise ValueError("message intervals must be non-negative numbers")
+            parsed_intervals.append(value)
+        self.message_intervals_seconds = tuple(parsed_intervals)
         # Run-wide count is used only for template rotation and diagnostics.
         self._send_attempt_count = 0
         self._messages_sent_count = 0
@@ -1223,6 +1239,30 @@ class StripchatAdapter(PlatformAdapter):
         """Use the normalized public-room path as its stable per-platform key."""
         parsed = urlparse(str(room_url or ""))
         return (parsed.path.rstrip("/") or "/").casefold()
+
+    @property
+    def max_public_messages_per_room(self) -> int:
+        return self._max_chat_message_attempts_per_room
+
+    def begin_public_room_visit(self, context) -> str:
+        """Reset the per-room attempt counter when a new visit starts."""
+        room_url = str(context.driver.current_url or "")
+        if self.classify_public_route(room_url) != "public_room":
+            raise ValueError("Cannot begin a public-room visit outside a public room")
+        room_key = self._room_key_for_url(room_url)
+        self._chat_message_attempts_by_room[room_key] = 0
+        self.current_room_path = room_key
+        context.logger.info(
+            "[CHAT MESSAGE] Started a new visit: platform=%s room=%s limit=%d",
+            self.name,
+            room_key,
+            self._max_chat_message_attempts_per_room,
+        )
+        return room_key
+
+    def preview_next_public_chat_message(self) -> str:
+        """Return the next configured message without consuming an attempt."""
+        return self._message_for_next_send()
 
     def _reserve_public_chat_send_attempt(self, room_key: str) -> bool:
         """Reserve one public-chat attempt within this room's independent limit."""
