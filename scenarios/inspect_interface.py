@@ -197,7 +197,9 @@ class InspectInterfaceScenario:
     @staticmethod
     def _send_public_chat_messages(context, platform) -> list[dict]:
         """Send a second public-chat message only after the first is confirmed."""
-        first = platform.send_public_chat_message(context)
+        first = InspectInterfaceScenario._timed_call(
+            context, "chat.send_message_call", platform.send_public_chat_message, context
+        )
         sends = [first]
         if not first.get("sent"):
             return sends
@@ -216,7 +218,9 @@ class InspectInterfaceScenario:
                 return sends
             time.sleep(min(0.2, deadline - time.monotonic()))
 
-        second = platform.send_public_chat_message(context)
+        second = InspectInterfaceScenario._timed_call(
+            context, "chat.send_message_call", platform.send_public_chat_message, context
+        )
         sends.append(second)
         context.logger.info(
             "[CHAT MESSAGE] Second public message attempted=%s sent_confirmed=%s status=%s",
@@ -467,7 +471,9 @@ class InspectInterfaceScenario:
             "refreshing the same room once before skipping it"
         )
         try:
-            context.driver.refresh()
+            InspectInterfaceScenario._timed_call(
+                        context, "navigation.refresh_page", context.driver.refresh
+                    )
         except TimeoutException:
             context.logger.warning(
                 "[ROOM RELOAD] Refresh reached its page-load timeout; checking the current DOM"
@@ -572,7 +578,9 @@ class InspectInterfaceScenario:
                         "refreshing the public listing and starting another pass",
                         cycle,
                     )
-                    context.driver.refresh()
+                    InspectInterfaceScenario._timed_call(
+                        context, "navigation.refresh_page", context.driver.refresh
+                    )
                     InspectInterfaceScenario._wait_for_document(
                         context,
                         "public listing after retry refresh",
@@ -687,14 +695,18 @@ class InspectInterfaceScenario:
             context, "landing page", timeout=landing_timeout
         )
         self._wait_if_manual_gate(context, platform)
-        if platform.handle_page_keyword_match(context):
+        if InspectInterfaceScenario._timed_call(
+                    context, "navigation.keyword_match", platform.handle_page_keyword_match, context
+                ):
             self._wait_for_document(
                 context, "page after keyword-triggered mirror switch",
                 timeout=landing_timeout,
             )
 
         context.logger.info("[STEP 2/5] Checking the site-entry Continue control")
-        continue_clicked = platform.click_continue_interstitial(context)
+        continue_clicked = InspectInterfaceScenario._timed_call(
+                context, "site.entry_control", platform.click_continue_interstitial, context
+            )
         if continue_clicked:
             context.logger.info(
                 "[NAVIGATION] Continue clicked; waiting for the public site content"
@@ -703,7 +715,9 @@ class InspectInterfaceScenario:
             context.logger.info(
                 "[NAVIGATION] Continue is not visible yet; discovery will keep checking"
             )
-        platform.accept_cookie_consent(context)
+        InspectInterfaceScenario._timed_call(
+            context, "site.cookie_consent", platform.accept_cookie_consent, context
+        )
         time.sleep(0.4)
 
         try:
@@ -723,7 +737,9 @@ class InspectInterfaceScenario:
                 type(exc).__name__,
             )
 
-        result = platform.inspect_public_page(context)
+        result = InspectInterfaceScenario._timed_call(
+            context, "site.inspect_public_page", platform.inspect_public_page, context
+        )
         candidates = []
         candidate_pool: dict[str, dict] = {}
         attempted_candidates: set[str] = set()
@@ -746,7 +762,9 @@ class InspectInterfaceScenario:
             )
         if continue_clicked:
             time.sleep(0.8)
-            result = platform.inspect_public_page(context)
+            result = InspectInterfaceScenario._timed_call(
+            context, "site.inspect_public_page", platform.inspect_public_page, context
+        )
 
         context.logger.info(
             "[STEP 3/5] Discovering a random public room: budget=%s s",
@@ -784,7 +802,9 @@ class InspectInterfaceScenario:
         ):
             try:
                 self._wait_if_manual_gate(context, platform)
-                if platform.handle_page_keyword_match(context):
+                if InspectInterfaceScenario._timed_call(
+                    context, "navigation.keyword_match", platform.handle_page_keyword_match, context
+                ):
                     self._wait_for_document(
                         context, "page after keyword-triggered mirror switch",
                         timeout=min(landing_timeout, 10),
@@ -792,10 +812,14 @@ class InspectInterfaceScenario:
                     continue
 
                 if not continue_clicked:
-                    continue_clicked = platform.click_continue_interstitial(context)
+                    continue_clicked = InspectInterfaceScenario._timed_call(
+                context, "site.entry_control", platform.click_continue_interstitial, context
+            )
                     if continue_clicked:
                         time.sleep(0.8)
-                        result = platform.inspect_public_page(context)
+                        result = InspectInterfaceScenario._timed_call(
+            context, "site.inspect_public_page", platform.inspect_public_page, context
+        )
                         context.logger.info(
                             "[NAVIGATION] Continue clicked; scanning the entered public site"
                         )
@@ -1005,7 +1029,9 @@ class InspectInterfaceScenario:
                     and not self._operator_stop_requested(context)
                 ):
                     try:
-                        if platform.handle_page_keyword_match(context):
+                        if InspectInterfaceScenario._timed_call(
+                    context, "navigation.keyword_match", platform.handle_page_keyword_match, context
+                ):
                             self._wait_for_document(
                                 context, "room page after keyword-triggered mirror switch",
                                 timeout=min(room_load_timeout, 10),
@@ -1300,7 +1326,10 @@ class InspectInterfaceScenario:
                             now = time.monotonic()
                             # Public chat may be behind a collapsed Chat tab.
                             if now - last_chat_toggle >= 8.0:
-                                if platform.open_public_chat_panel(context):
+                                if InspectInterfaceScenario._timed_call(
+                                    context, "room.open_chat_panel",
+                                    platform.open_public_chat_panel, context
+                                ):
                                     context.logger.info(
                                         "[CHAT] Public Chat panel opened; checking its structure again"
                                     )
@@ -1754,7 +1783,9 @@ class InspectInterfaceScenario:
 
                 if (
                     platform.is_allowed_public_room_url(final_url)
-                    and platform.switch_to_next_mirror_for_chat_retry(context)
+                    and InspectInterfaceScenario._timed_call(
+                    context, "navigation.mirror_retry", platform.switch_to_next_mirror_for_chat_retry, context
+                )
                 ):
                     context.logger.info(
                         "[MIRROR] Chat UI was not detected; retrying the same public room "
