@@ -9,8 +9,54 @@ from platforms.stripchat.adapter import StripchatAdapter
 
 
 class PublicRoomUrlTests(unittest.TestCase):
-    def test_candidate_pool_uses_only_cards_from_current_listing_dom(self) -> None:
-        self.assertTrue(StripchatAdapter.fresh_room_candidates_only)
+    def test_candidate_pool_is_rebuilt_from_each_current_listing_dom(self) -> None:
+        old_listing = [{
+            "href": "https://stripchat.com/old-room",
+            "label": "Old room",
+            "visible": True,
+            "in_navigation": False,
+            "has_media": True,
+            "unlock_present": False,
+            "image_count": 1,
+            "video_count": 0,
+            "width": 320,
+            "height": 240,
+            "card_class": "room-card",
+        }]
+        current_listing = [{
+            "href": "https://stripchat.com/current-room",
+            "label": "Current room",
+            "visible": True,
+            "in_navigation": False,
+            "has_media": True,
+            "unlock_present": False,
+            "image_count": 1,
+            "video_count": 0,
+            "width": 320,
+            "height": 240,
+            "card_class": "room-card",
+        }]
+        driver = SimpleNamespace(
+            execute_script=Mock(side_effect=[old_listing, current_listing])
+        )
+        context = SimpleNamespace(
+            driver=driver,
+            logger=Mock(),
+            config=SimpleNamespace(
+                inspection=SimpleNamespace(max_room_candidates=10)
+            ),
+        )
+
+        first = self.adapter.find_public_room_candidates(context)
+        second = self.adapter.find_public_room_candidates(context)
+
+        self.assertEqual([item["href"] for item in first], [
+            "https://stripchat.com/old-room"
+        ])
+        self.assertEqual([item["href"] for item in second], [
+            "https://stripchat.com/current-room"
+        ])
+        self.assertEqual(driver.execute_script.call_count, 2)
 
     def setUp(self) -> None:
         self.adapter = StripchatAdapter()
