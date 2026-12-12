@@ -9,11 +9,11 @@ Read-only review of the public-chat path after the three-template configuration 
 
 ## Current configuration
 
-- Three distinct message templates are configured in `main.py`.
+- Four distinct message templates are configured in `main.py`.
 - Chat sending is enabled in configuration for both platform adapters.
 - The per-room send limit is `MAX_PUBLIC_MESSAGES_PER_ROOM = 2`; each normalized public-room path has its own counter.
 - The Stripchat and Chaturbate adapters share the bounded sender implementation.
-- The scenario invokes the sender after the public-room inspection reports a usable chat composer, and records the returned status in the room result/log.
+- The scenario offers messages after the public-room inspection reports a usable chat composer. Each message requires a separate exact `SEND` confirmation in an interactive terminal; non-interactive runs do not send messages. The room result/log records each attempted send and its delivery confirmation.
 
 ## Findings
 
@@ -35,21 +35,21 @@ Therefore, the most useful evidence from a real run is the structured `message_s
 
 `platforms/chaturbate/adapter.py` retains `CHAT_DRAFT_PROBE_TEXT = "hiiii)"`. The active sender uses the configured template pool, but the separate draft-probe path can still use the legacy string. This can make a diagnostic draft differ from the message selected by the active sender. The scenario's active send path calls `send_public_chat_message`, not the draft-probe method.
 
-### 3. The two-message cap is per room
+### 3. The configured 2–4 cap is per room visit
 
-The adapter derives a stable room key from the normalized public-room URL path and reserves at most two send attempts for that key. A different room path has an independent counter. The run-wide attempt counter is used only for template rotation and diagnostics; it no longer imposes a platform-wide send cap. A room may receive fewer than two messages when its composer is unavailable or a platform restriction is detected.
+The adapter derives a stable room key from the normalized public-room URL path and reserves at most the configured number of attempts for the current visit. The counter is reset when a new room visit begins, including a later visit to the same path. A same-room page reload does not begin a new visit. The run-wide attempt counter is used only for template rotation and diagnostics; it does not impose a platform-wide send cap. A room may receive fewer messages when the operator declines, the composer is unavailable, or a platform restriction is detected.
 
 ### 4. Template selection advances on reserved send attempts
 
-The selected template index is based on `_send_attempt_count`. The counter is consumed immediately before the send-control interaction. If execution exits before that reservation point, a later attempt may select the same template again. This is distinct from successful-delivery counting.
+The selected template index is based on `_send_attempt_count`. Previewing a message does not consume an attempt; the counter advances immediately before the send-control interaction. The first four configured templates are distinct, so a room configured for up to four messages can present distinct drafts during that visit.
 
 ## Runtime diagnosis needed
 
 To establish why chat appears not to work, inspect one run's log/report and capture:
 1. platform name and room URL (redact account-identifying information);
 2. `chat_ui.chat_root_found` and `chat_ui.composer_enabled`;
-3. `message_send.status`, `attempted`, and `sent`;
-4. the matching `[CHAT MESSAGE]` log line;
+3. each entry in `message_batch.message_sends`, including `status`, `attempted`, and `sent`;
+4. the matching `[CHAT APPROVAL]` and `[CHAT MESSAGE]` log lines;
 5. whether the platform itself displays a room-level chat restriction or account-level limitation.
 
 Do not infer success from a click alone; the implementation requires delivery confirmation.
