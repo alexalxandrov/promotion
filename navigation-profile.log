@@ -1,0 +1,872 @@
+2026-12-12 23:10:33 | INFO     | promotion | Starting promotion
+2026-12-12 23:10:33 | INFO     | promotion | Dual-window mode enabled: stripchat left, chaturbate right
+2026-12-12 23:10:33 | INFO     | promotion | [BROWSER] Persistent Chrome profile: /home/oleg/.local/share/promotion/chrome-profile
+2026-12-12 23:10:33 | INFO     | promotion | [BROWSER] Preferred interface language: English (en-US)
+2026-12-12 23:10:33 | INFO     | promotion | Using browser binary: /usr/bin/chromium
+2026-12-12 23:10:33 | INFO     | promotion | Using ChromeDriver: /usr/bin/chromedriver
+2026-12-12 23:10:34 | WARNING  | promotion | [BROWSER] Desktop changed requested window geometry: requested={'x': 0, 'y': 0, 'width': 960, 'height': 1080} actual={'height': 1056, 'width': 960, 'x': 0, 'y': 34}
+2026-12-12 23:10:34 | INFO     | promotion | [BROWSER] Started: chrome (page_load_strategy=none, locale=en-US)
+2026-12-12 23:10:34 | INFO     | promotion | [BROWSER] Persistent Chrome profile: /home/oleg/.local/share/promotion/chaturbate-profile
+2026-12-12 23:10:34 | INFO     | promotion | [BROWSER] Preferred interface language: English (en-US)
+2026-12-12 23:10:34 | INFO     | promotion | Using browser binary: /usr/bin/chromium
+2026-12-12 23:10:34 | INFO     | promotion | Using ChromeDriver: /usr/bin/chromedriver
+2026-12-12 23:10:35 | WARNING  | promotion | [BROWSER] Desktop changed requested window geometry: requested={'x': 960, 'y': 0, 'width': 960, 'height': 1080} actual={'height': 1056, 'width': 960, 'x': 960, 'y': 34}
+2026-12-12 23:10:35 | INFO     | promotion | [BROWSER] Started: chrome (page_load_strategy=none, locale=en-US)
+2026-12-12 23:10:35 | INFO     | promotion | [BROWSER] Split layout: Stripchat left (960x1080), Chaturbate right (960x1080)
+2026-12-12 23:10:35 | INFO     | promotion | [BROWSER] Separate persistent profiles are active; sign in manually in each site window
+2026-12-12 23:10:35 | INFO     | promotion | [NAVIGATION] Opening configured official Stripchat page: https://stripchat.com/
+2026-12-12 23:10:35 | INFO     | promotion | [NAVIGATION] Landing-page request dispatched: https://stripchat.com/
+2026-12-12 23:10:35 | INFO     | promotion | [NAVIGATION] Opening configured official Chaturbate page: https://chaturbate.com/
+2026-12-12 23:10:35 | INFO     | promotion | [NAVIGATION] Chaturbate landing-page request dispatched: https://chaturbate.com/
+2026-12-12 23:10:38 | INFO     | promotion | [PREFLIGHT] stripchat status=AUTHENTICATED reason=header_account_or_avatar_control
+2026-12-12 23:10:39 | INFO     | promotion | [PREFLIGHT] chaturbate status=AUTHENTICATED reason=chaturbate_user_header_menu
+2026-12-12 23:10:39 | INFO     | promotion | [PREFLIGHT] Admission stripchat: allowed
+2026-12-12 23:10:39 | INFO     | promotion | [PREFLIGHT] Admission chaturbate: allowed
+2026-12-12 23:10:39 | INFO     | promotion | Diagnostics collection started: 20261212T201035Z-44eabf
+2026-12-12 23:10:39 | INFO     | promotion | Starting platform=stripchat scenario=inspect
+2026-12-12 23:10:39 | INFO     | promotion | [DUAL] Account preflight admitted chaturbate, stripchat; running only verified platform workers
+2026-12-12 23:10:39 | INFO     | promotion | [DUAL] Running the same inspection scenario concurrently on stripchat and chaturbate
+2026-12-12 23:10:39 | INFO     | promotion | [STEP 1/5] Waiting for the selected landing page
+2026-12-12 23:10:39 | INFO     | promotion | [WAIT] Waiting up to 20.0 seconds for page readiness (landing page)
+2026-12-12 23:10:39 | INFO     | promotion | [STEP 1/5] Waiting for the selected landing page
+2026-12-12 23:10:39 | INFO     | promotion | [WAIT] Waiting up to 20.0 seconds for page readiness (landing page)
+2026-12-12 23:10:39 | INFO     | promotion | [PAGE] Ready: state=interactive phase=landing page
+2026-12-12 23:10:39 | INFO     | promotion | [PAGE] Ready: state=complete phase=landing page
+2026-12-12 23:10:39 | INFO     | promotion | [STEP 2/5] Checking the site-entry Continue control
+2026-12-12 23:10:39 | INFO     | promotion | [STEP 2/5] Checking the site-entry Continue control
+2026-12-12 23:10:41 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXTS=('Continue', 'Continue to site', 'Next')
+2026-12-12 23:10:41 | INFO     | promotion | [NAVIGATION] Continue is not visible yet; discovery will keep checking
+2026-12-12 23:10:41 | INFO     | promotion | No unambiguous cookie-consent Accept control found; no generic Accept button was clicked
+2026-12-12 23:10:41 | INFO     | promotion | [LOCALE] Browser language=en-US page language=en
+2026-12-12 23:10:46 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/stripchat_page_before_continue_or_room_detection.png
+2026-12-12 23:10:46 | INFO     | promotion | [STEP 3/5] Discovering a random public room: budget=15 s
+2026-12-12 23:10:46 | INFO     | promotion | [DEBUG] Room-load budget after room click: 18 s
+2026-12-12 23:10:48 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXTS=('Continue', 'Continue to site', 'Next')
+2026-12-12 23:10:48 | INFO     | promotion | [DISCOVERY] Added 36 new public room(s); unique_pool=36
+2026-12-12 23:10:48 | INFO     | promotion | [DISCOVERY] Still scanning: visible=36 unique_pool=36 elapsed=1.6/15 s url=https://stripchat.com/
+2026-12-12 23:10:48 | INFO     | promotion | [SCROLL] Advanced public room listing: container=div#.SidebarScroll#rj position=669/1707 at_bottom=False
+2026-12-12 23:10:49 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXTS=('Continue', 'Continue to site', 'Next')
+2026-12-12 23:10:49 | INFO     | promotion | [NAVIGATION] Continue is not visible yet; discovery will keep checking
+2026-12-12 23:10:49 | INFO     | promotion | No unambiguous cookie-consent Accept control found; no generic Accept button was clicked
+2026-12-12 23:10:50 | INFO     | promotion | [LOCALE] Browser language=en-US page language=en
+2026-12-12 23:10:50 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXTS=('Continue', 'Continue to site', 'Next')
+2026-12-12 23:10:50 | INFO     | promotion | [SELECTION] Random public room selected from 36 eligible candidate(s): FrediaPfeiff — https://stripchat.com/FrediaPfeiff
+2026-12-12 23:10:50 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/FrediaPfeiff
+2026-12-12 23:10:50 | INFO     | promotion | [NAVIGATION] Public room link clicked from fresh DOM: https://stripchat.com/FrediaPfeiff label='unnamed'
+2026-12-12 23:10:50 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/selected_room_card_after_click.png
+2026-12-12 23:10:50 | INFO     | promotion | [NAVIGATION] Random public room card clicked; starting 18-second room-load and chat-detection timer
+2026-12-12 23:10:50 | INFO     | promotion | [STEP 4/5] Waiting for the public room and its chat interface
+2026-12-12 23:10:50 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:10:50 | INFO     | promotion | [CHAT] root_found=false candidates=1 containers=0 composers=0 ready_state=complete; continuing structural detection
+2026-12-12 23:10:50 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:10:53 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=1/2 total_run_count=1
+2026-12-12 23:10:53 | INFO     | promotion | [CHAT MESSAGE] First public message confirmed; waiting 5.0 seconds before the second
+2026-12-12 23:10:55 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/chaturbate_page_before_continue_or_room_detection.png
+2026-12-12 23:10:55 | INFO     | promotion | [STEP 3/5] Discovering a random public room: budget=15 s
+2026-12-12 23:10:55 | INFO     | promotion | [DEBUG] Room-load budget after room click: 18 s
+2026-12-12 23:10:59 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=2/2 total_run_count=2
+2026-12-12 23:10:59 | INFO     | promotion | [PERF SUMMARY] platform=stripchat reason=periodic metrics={"platform": "stripchat", "stages": {"chat.send_message_call": {"average_seconds": 1.428, "count": 2, "max_seconds": 1.585, "min_seconds": 1.27, "total_seconds": 2.856}, "diagnostics.post_click_screenshot": {"average_seconds": 0.07, "count": 1, "max_seconds": 0.07, "min_seconds": 0.07, "total_seconds": 0.07}, "diagnostics.screenshot": {"average_seconds": 0.2, "count": 1, "max_seconds": 0.2, "min_seconds": 0.2, "total_seconds": 0.2}, "listing.dom_candidate_query": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.021, "total_seconds": 0.043}, "listing.scan": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.022, "total_seconds": 0.044}, "listing.scroll": {"average_seconds": 0.006, "count": 1, "max_seconds": 0.006, "min_seconds": 0.006, "total_seconds": 0.006}, "navigation.card_dom_lookup_click": {"average_seconds": 0.084, "count": 1, "max_seconds": 0.084, "min_seconds": 0.084, "total_seconds": 0.084}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 7, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.0}, "navigation.open_room": {"average_seconds": 0.154, "count": 1, "max_seconds": 0.154, "min_seconds": 0.154, "total_seconds": 0.154}, "navigation.room_to_chat_ready": {"average_seconds": 1.284, "count": 1, "max_seconds": 1.284, "min_seconds": 1.284, "total_seconds": 1.284}, "page.readiness_probe": {"average_seconds": 0.017, "count": 1, "max_seconds": 0.017, "min_seconds": 0.017, "total_seconds": 0.017}, "page.room_document_probe": {"average_seconds": 0.008, "count": 4, "max_seconds": 0.025, "min_seconds": 0.002, "total_seconds": 0.031}, "room.inspect_chat": {"average_seconds": 0.006, "count": 4, "max_seconds": 0.01, "min_seconds": 0.003, "total_seconds": 0.022}, "room.inspect_unlock": {"average_seconds": 0.005, "count": 4, "max_seconds": 0.011, "min_seconds": 0.002, "total_seconds": 0.02}, "room.inspect_video": {"average_seconds": 0.006, "count": 4, "max_seconds": 0.01, "min_seconds": 0.002, "total_seconds": 0.023}, "room.open_chat_panel": {"average_seconds": 0.005, "count": 1, "max_seconds": 0.005, "min_seconds": 0.005, "total_seconds": 0.005}, "site.cookie_consent": {"average_seconds": 0.003, "count": 1, "max_seconds": 0.003, "min_seconds": 0.003, "total_seconds": 0.003}, "site.entry_control": {"average_seconds": 1.538, "count": 3, "max_seconds": 1.587, "min_seconds": 1.484, "total_seconds": 4.615}, "site.inspect_public_page": {"average_seconds": 5.276, "count": 1, "max_seconds": 5.276, "min_seconds": 5.276, "total_seconds": 5.276}}}
+2026-12-12 23:10:59 | INFO     | promotion | [CHAT MESSAGE] Second public message attempted=True sent_confirmed=True status=sent_confirmed
+2026-12-12 23:10:59 | INFO     | promotion | [VIDEO] Public player decoded a frame after 0.0s
+2026-12-12 23:10:59 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat attempted=True sent_confirmed=True status=sent_confirmed field=- class=-
+2026-12-12 23:10:59 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 13.2 seconds
+2026-12-12 23:11:04 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/5.4s after public chat and video became ready
+2026-12-12 23:11:05 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=5.4/5.4s
+2026-12-12 23:11:05 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_ready_video_not_ready
+2026-12-12 23:11:05 | INFO     | promotion | [VIDEO] playable_video_found=True visible=1 ready=1 elements=1
+2026-12-12 23:11:05 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/stripchat_selected_public_room_chat.png
+2026-12-12 23:11:05 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=1 skipped=0 attempted=1
+2026-12-12 23:11:05 | INFO     | promotion | [CHAT MESSAGE] Message attempt finished for this room; continuing public-room rotation (sent_confirmed=True)
+2026-12-12 23:11:05 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
+2026-12-12 23:11:05 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-12 23:11:06 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-12 23:11:06 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Hahaha_ha2
+2026-12-12 23:11:06 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-12 23:11:06 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/Hahaha_ha2
+2026-12-12 23:11:07 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/Hahaha_ha2 current=https://stripchat.com/Hahaha_ha2
+2026-12-12 23:11:07 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-12 23:11:07 | INFO     | promotion | [NAVIGATION] Opened next public room (2/∞): Hahaha_ha2 — https://stripchat.com/Hahaha_ha2
+2026-12-12 23:11:07 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
+2026-12-12 23:11:08 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:11:08 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
+2026-12-12 23:11:08 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:11:08 | INFO     | promotion | [NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXTS=('Continue', 'Continue to site', 'Next')
+2026-12-12 23:11:08 | INFO     | promotion | [PERF SUMMARY] platform=chaturbate reason=periodic metrics={"platform": "chaturbate", "stages": {"diagnostics.screenshot": {"average_seconds": 0.115, "count": 1, "max_seconds": 0.115, "min_seconds": 0.115, "total_seconds": 0.115}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 2, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.0}, "page.readiness_probe": {"average_seconds": 0.002, "count": 1, "max_seconds": 0.002, "min_seconds": 0.002, "total_seconds": 0.002}, "site.cookie_consent": {"average_seconds": 0.005, "count": 1, "max_seconds": 0.005, "min_seconds": 0.005, "total_seconds": 0.005}, "site.entry_control": {"average_seconds": 11.648, "count": 2, "max_seconds": 12.965, "min_seconds": 10.331, "total_seconds": 23.295}, "site.inspect_public_page": {"average_seconds": 5.463, "count": 1, "max_seconds": 5.463, "min_seconds": 5.463, "total_seconds": 5.463}}}
+2026-12-12 23:11:08 | INFO     | promotion | [DISCOVERY] Added 60 new public room(s); unique_pool=60
+2026-12-12 23:11:08 | INFO     | promotion | [SELECTION] Random public room selected from 60 eligible candidate(s): maddiebryggs — https://chaturbate.com/maddiebryggs/
+2026-12-12 23:11:08 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://chaturbate.com/maddiebryggs/
+2026-12-12 23:11:09 | INFO     | promotion | [NAVIGATION] Public room link clicked from fresh DOM: https://chaturbate.com/maddiebryggs/ label='unnamed'
+2026-12-12 23:11:09 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/selected_room_card_after_click.png
+2026-12-12 23:11:09 | INFO     | promotion | [NAVIGATION] Chaturbate room URL verified after card click: https://chaturbate.com/maddiebryggs/
+2026-12-12 23:11:09 | INFO     | promotion | [NAVIGATION] Random public room card clicked; starting 18-second room-load and chat-detection timer
+2026-12-12 23:11:09 | INFO     | promotion | [STEP 4/5] Waiting for the public room and its chat interface
+2026-12-12 23:11:09 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:11:09 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:11:14 | INFO     | promotion | [VIDEO] Play/Live control check: clicked=False status=player_container_not_found kind=-
+2026-12-12 23:11:14 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=1/2 total_run_count=3
+2026-12-12 23:11:14 | INFO     | promotion | [CHAT MESSAGE] First public message confirmed; waiting 5.0 seconds before the second
+2026-12-12 23:11:20 | INFO     | promotion | [VIDEO] Player did not decode a frame before the wait deadline (9.9s)
+2026-12-12 23:11:20 | INFO     | promotion | [CHAT MESSAGE] platform=chaturbate attempted=False sent_confirmed=False status=public_composer_element_not_found field=- class=-
+2026-12-12 23:11:20 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 12.2 seconds
+2026-12-12 23:11:22 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=2.1/2.1s
+2026-12-12 23:11:22 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_ready_video_not_ready
+2026-12-12 23:11:22 | INFO     | promotion | [VIDEO] playable_video_found=False visible=0 ready=0 elements=0
+2026-12-12 23:11:22 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/chaturbate_selected_public_room_chat.png
+2026-12-12 23:11:22 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=1 skipped=0 attempted=1
+2026-12-12 23:11:22 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://chaturbate.com/
+2026-12-12 23:11:22 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-12 23:11:23 | WARNING  | promotion | [CHAT MESSAGE] platform=stripchat Send was clicked but delivery could not be confirmed; no duplicate retry will be attempted
+2026-12-12 23:11:23 | INFO     | promotion | [PERF SUMMARY] platform=stripchat reason=periodic metrics={"platform": "stripchat", "stages": {"chat.send_message_call": {"average_seconds": 2.105, "count": 4, "max_seconds": 3.676, "min_seconds": 1.27, "total_seconds": 8.42}, "diagnostics.post_click_screenshot": {"average_seconds": 0.07, "count": 1, "max_seconds": 0.07, "min_seconds": 0.07, "total_seconds": 0.07}, "diagnostics.screenshot": {"average_seconds": 0.237, "count": 2, "max_seconds": 0.274, "min_seconds": 0.2, "total_seconds": 0.474}, "listing.dom_candidate_query": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.021, "total_seconds": 0.043}, "listing.scan": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.022, "total_seconds": 0.044}, "listing.scroll": {"average_seconds": 0.006, "count": 1, "max_seconds": 0.006, "min_seconds": 0.006, "total_seconds": 0.006}, "navigation.card_dom_lookup_click": {"average_seconds": 0.043, "count": 2, "max_seconds": 0.084, "min_seconds": 0.002, "total_seconds": 0.086}, "navigation.direct_fallback_request_excluded": {"average_seconds": 0.001, "count": 1, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.001}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 21, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.0}, "navigation.open_listing": {"average_seconds": 0.001, "count": 1, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.001}, "navigation.open_room": {"average_seconds": 0.54, "count": 2, "max_seconds": 0.926, "min_seconds": 0.154, "total_seconds": 1.08}, "navigation.room_to_chat_ready": {"average_seconds": 3.193, "count": 2, "max_seconds": 5.103, "min_seconds": 1.284, "total_seconds": 6.387}, "page.readiness_probe": {"average_seconds": 0.005, "count": 4, "max_seconds": 0.017, "min_seconds": 0.001, "total_seconds": 0.021}, "page.room_document_probe": {"average_seconds": 0.006, "count": 18, "max_seconds": 0.03, "min_seconds": 0.001, "total_seconds": 0.11}, "room.inspect_chat": {"average_seconds": 0.006, "count": 16, "max_seconds": 0.018, "min_seconds": 0.002, "total_seconds": 0.1}, "room.inspect_unlock": {"average_seconds": 0.005, "count": 16, "max_seconds": 0.017, "min_seconds": 0.002, "total_seconds": 0.085}, "room.inspect_video": {"average_seconds": 0.003, "count": 17, "max_seconds": 0.01, "min_seconds": 0.001, "total_seconds": 0.059}, "room.open_chat_panel": {"average_seconds": 0.003, "count": 2, "max_seconds": 0.005, "min_seconds": 0.002, "total_seconds": 0.006}, "site.cookie_consent": {"average_seconds": 0.003, "count": 1, "max_seconds": 0.003, "min_seconds": 0.003, "total_seconds": 0.003}, "site.entry_control": {"average_seconds": 1.538, "count": 3, "max_seconds": 1.587, "min_seconds": 1.484, "total_seconds": 4.615}, "site.inspect_public_page": {"average_seconds": 5.276, "count": 1, "max_seconds": 5.276, "min_seconds": 5.276, "total_seconds": 5.276}}}
+2026-12-12 23:11:23 | INFO     | promotion | [CHAT MESSAGE] Second public message attempted=True sent_confirmed=False status=send_not_confirmed
+2026-12-12 23:11:23 | INFO     | promotion | [VIDEO] Public player decoded a frame after 0.0s
+2026-12-12 23:11:23 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat attempted=True sent_confirmed=True status=sent_confirmed field=- class=-
+2026-12-12 23:11:23 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 14.2 seconds
+2026-12-12 23:11:23 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-12 23:11:23 | INFO     | promotion | [DISCOVERY] Rebuilt Chaturbate candidate pool from the current listing DOM: 0 card(s)
+2026-12-12 23:11:23 | INFO     | promotion | [DISCOVERY] Current listing has no unused eligible cards; rescanning and scrolling for live candidates
+2026-12-12 23:11:23 | INFO     | promotion | [SCROLL] Looking for additional rooms after a skipped candidate: position=669/5542
+2026-12-12 23:11:24 | INFO     | promotion | [DISCOVERY] Refreshed listing yielded 59 eligible public room(s)
+2026-12-12 23:11:24 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://chaturbate.com/sonya_kelsey/
+2026-12-12 23:11:24 | INFO     | promotion | [NAVIGATION] Public room link clicked from fresh DOM: https://chaturbate.com/sonya_kelsey/ label='unnamed'
+2026-12-12 23:11:25 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/selected_room_card_after_click.png
+2026-12-12 23:11:25 | INFO     | promotion | [NAVIGATION] Chaturbate room URL verified after card click: https://chaturbate.com/sonya_kelsey/
+2026-12-12 23:11:25 | INFO     | promotion | [NAVIGATION] Next candidate opened using card_click
+2026-12-12 23:11:25 | INFO     | promotion | [NAVIGATION] Opened next public room (2/∞): sonya_kelsey — https://chaturbate.com/sonya_kelsey/
+2026-12-12 23:11:25 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:11:25 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:11:26 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=3.6/3.6s
+2026-12-12 23:11:26 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_ready_video_not_ready
+2026-12-12 23:11:26 | INFO     | promotion | [VIDEO] playable_video_found=True visible=1 ready=1 elements=1
+2026-12-12 23:11:26 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/stripchat_selected_public_room_chat.png
+2026-12-12 23:11:26 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=2 skipped=0 attempted=2
+2026-12-12 23:11:26 | INFO     | promotion | [CHAT MESSAGE] Message attempt finished for this room; continuing public-room rotation (sent_confirmed=True)
+2026-12-12 23:11:26 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
+2026-12-12 23:11:26 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-12 23:11:27 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-12 23:11:27 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/JulioPetre
+2026-12-12 23:11:27 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-12 23:11:27 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/JulioPetre
+2026-12-12 23:11:28 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/JulioPetre current=https://stripchat.com/JulioPetre
+2026-12-12 23:11:28 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-12 23:11:28 | INFO     | promotion | [NAVIGATION] Opened next public room (3/∞): FrediaPfeiff — https://stripchat.com/JulioPetre
+2026-12-12 23:11:28 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
+2026-12-12 23:11:28 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:11:28 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
+2026-12-12 23:11:28 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:11:29 | INFO     | promotion | [PERF SUMMARY] platform=chaturbate reason=periodic metrics={"platform": "chaturbate", "stages": {"chat.send_message_call": {"average_seconds": 0.164, "count": 1, "max_seconds": 0.164, "min_seconds": 0.164, "total_seconds": 0.164}, "diagnostics.post_click_screenshot": {"average_seconds": 0.239, "count": 2, "max_seconds": 0.38, "min_seconds": 0.099, "total_seconds": 0.479}, "diagnostics.screenshot": {"average_seconds": 0.11, "count": 2, "max_seconds": 0.115, "min_seconds": 0.106, "total_seconds": 0.221}, "listing.dom_candidate_query": {"average_seconds": 0.124, "count": 4, "max_seconds": 0.234, "min_seconds": 0.019, "total_seconds": 0.495}, "listing.scan": {"average_seconds": 0.124, "count": 4, "max_seconds": 0.235, "min_seconds": 0.019, "total_seconds": 0.496}, "listing.scroll": {"average_seconds": 0.021, "count": 1, "max_seconds": 0.021, "min_seconds": 0.021, "total_seconds": 0.021}, "navigation.card_dom_lookup_click": {"average_seconds": 0.046, "count": 2, "max_seconds": 0.052, "min_seconds": 0.041, "total_seconds": 0.093}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 16, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.0}, "navigation.open_listing": {"average_seconds": 0.001, "count": 1, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.001}, "navigation.open_room": {"average_seconds": 0.305, "count": 2, "max_seconds": 0.451, "min_seconds": 0.159, "total_seconds": 0.609}, "navigation.room_to_chat_ready": {"average_seconds": 0.896, "count": 1, "max_seconds": 0.896, "min_seconds": 0.896, "total_seconds": 0.896}, "page.readiness_probe": {"average_seconds": 0.004, "count": 4, "max_seconds": 0.013, "min_seconds": 0.001, "total_seconds": 0.017}, "page.room_document_probe": {"average_seconds": 0.005, "count": 13, "max_seconds": 0.007, "min_seconds": 0.001, "total_seconds": 0.062}, "room.inspect_chat": {"average_seconds": 0.009, "count": 13, "max_seconds": 0.015, "min_seconds": 0.004, "total_seconds": 0.116}, "room.inspect_unlock": {"average_seconds": 0.009, "count": 13, "max_seconds": 0.026, "min_seconds": 0.002, "total_seconds": 0.115}, "room.inspect_video": {"average_seconds": 0.002, "count": 40, "max_seconds": 0.007, "min_seconds": 0.001, "total_seconds": 0.095}, "room.open_chat_panel": {"average_seconds": 0.002, "count": 2, "max_seconds": 0.003, "min_seconds": 0.002, "total_seconds": 0.005}, "site.cookie_consent": {"average_seconds": 0.005, "count": 1, "max_seconds": 0.005, "min_seconds": 0.005, "total_seconds": 0.005}, "site.entry_control": {"average_seconds": 11.648, "count": 2, "max_seconds": 12.965, "min_seconds": 10.331, "total_seconds": 23.295}, "site.inspect_public_page": {"average_seconds": 5.463, "count": 1, "max_seconds": 5.463, "min_seconds": 5.463, "total_seconds": 5.463}}}
+2026-12-12 23:11:30 | INFO     | promotion | [DIAGNOSTICS] Player structure captured: stage=chaturbate_room-02 candidates=0 screenshot=False
+2026-12-12 23:11:30 | INFO     | promotion | [VIDEO] No Play/Live control (player_container_not_found); not skipping yet because chat has its own load budget
+2026-12-12 23:11:30 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:11:33 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=1/2 total_run_count=4
+2026-12-12 23:11:33 | INFO     | promotion | [CHAT MESSAGE] First public message confirmed; waiting 5.0 seconds before the second
+2026-12-12 23:11:35 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:11:40 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=2/2 total_run_count=5
+2026-12-12 23:11:40 | INFO     | promotion | [CHAT MESSAGE] Second public message attempted=True sent_confirmed=True status=sent_confirmed
+2026-12-12 23:11:40 | INFO     | promotion | [VIDEO] Public player decoded a frame after 0.0s
+2026-12-12 23:11:40 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat attempted=True sent_confirmed=True status=sent_confirmed field=- class=-
+2026-12-12 23:11:40 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 8.8 seconds
+2026-12-12 23:11:40 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=0.2/0.2s
+2026-12-12 23:11:40 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_ready_video_not_ready
+2026-12-12 23:11:40 | INFO     | promotion | [VIDEO] playable_video_found=True visible=1 ready=1 elements=1
+2026-12-12 23:11:40 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:11:40 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/stripchat_selected_public_room_chat.png
+2026-12-12 23:11:40 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=3 skipped=0 attempted=3
+2026-12-12 23:11:40 | INFO     | promotion | [CHAT MESSAGE] Message attempt finished for this room; continuing public-room rotation (sent_confirmed=True)
+2026-12-12 23:11:40 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
+2026-12-12 23:11:40 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-12 23:11:41 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-12 23:11:41 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/TeneshaSelden
+2026-12-12 23:11:41 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-12 23:11:41 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/TeneshaSelden
+2026-12-12 23:11:42 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/TeneshaSelden current=https://stripchat.com/TeneshaSelden
+2026-12-12 23:11:42 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-12 23:11:42 | INFO     | promotion | [NAVIGATION] Opened next public room (4/∞): TeneshaSelden — https://stripchat.com/TeneshaSelden
+2026-12-12 23:11:42 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
+2026-12-12 23:11:42 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:11:42 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
+2026-12-12 23:11:42 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:11:43 | INFO     | promotion | [PERF SUMMARY] platform=stripchat reason=periodic metrics={"platform": "stripchat", "stages": {"chat.send_message_call": {"average_seconds": 1.999, "count": 6, "max_seconds": 3.676, "min_seconds": 1.27, "total_seconds": 11.993}, "diagnostics.post_click_screenshot": {"average_seconds": 0.07, "count": 1, "max_seconds": 0.07, "min_seconds": 0.07, "total_seconds": 0.07}, "diagnostics.screenshot": {"average_seconds": 0.201, "count": 4, "max_seconds": 0.274, "min_seconds": 0.153, "total_seconds": 0.806}, "listing.dom_candidate_query": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.021, "total_seconds": 0.043}, "listing.scan": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.022, "total_seconds": 0.044}, "listing.scroll": {"average_seconds": 0.006, "count": 1, "max_seconds": 0.006, "min_seconds": 0.006, "total_seconds": 0.006}, "navigation.card_dom_lookup_click": {"average_seconds": 0.027, "count": 4, "max_seconds": 0.084, "min_seconds": 0.002, "total_seconds": 0.109}, "navigation.direct_fallback_request_excluded": {"average_seconds": 0.001, "count": 3, "max_seconds": 0.002, "min_seconds": 0.001, "total_seconds": 0.003}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 34, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.0}, "navigation.open_listing": {"average_seconds": 0.001, "count": 3, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.002}, "navigation.open_room": {"average_seconds": 0.599, "count": 4, "max_seconds": 0.926, "min_seconds": 0.154, "total_seconds": 2.395}, "navigation.room_to_chat_ready": {"average_seconds": 3.262, "count": 3, "max_seconds": 5.103, "min_seconds": 1.284, "total_seconds": 9.787}, "page.readiness_probe": {"average_seconds": 0.006, "count": 7, "max_seconds": 0.017, "min_seconds": 0.001, "total_seconds": 0.04}, "page.room_document_probe": {"average_seconds": 0.007, "count": 30, "max_seconds": 0.03, "min_seconds": 0.001, "total_seconds": 0.218}, "room.inspect_chat": {"average_seconds": 0.007, "count": 26, "max_seconds": 0.018, "min_seconds": 0.002, "total_seconds": 0.172}, "room.inspect_unlock": {"average_seconds": 0.005, "count": 26, "max_seconds": 0.017, "min_seconds": 0.001, "total_seconds": 0.143}, "room.inspect_video": {"average_seconds": 0.004, "count": 29, "max_seconds": 0.013, "min_seconds": 0.001, "total_seconds": 0.12}, "room.open_chat_panel": {"average_seconds": 0.004, "count": 4, "max_seconds": 0.007, "min_seconds": 0.001, "total_seconds": 0.014}, "site.cookie_consent": {"average_seconds": 0.003, "count": 1, "max_seconds": 0.003, "min_seconds": 0.003, "total_seconds": 0.003}, "site.entry_control": {"average_seconds": 1.538, "count": 3, "max_seconds": 1.587, "min_seconds": 1.484, "total_seconds": 4.615}, "site.inspect_public_page": {"average_seconds": 5.276, "count": 1, "max_seconds": 5.276, "min_seconds": 5.276, "total_seconds": 5.276}}}
+2026-12-12 23:11:43 | WARNING  | promotion | [ROOM FILTER] Public chat composer did not become ready within the room-load budget; video readiness was not used to decide chat availability
+2026-12-12 23:11:43 | INFO     | promotion | [ROOM RELOAD] Evaluating same-room reload: reason=chat_composer_not_ready_after_timeout already_reloaded=False
+2026-12-12 23:11:43 | WARNING  | promotion | [ROOM RELOAD] Public-room UI was not ready; refreshing the same room once before skipping it
+2026-12-12 23:11:43 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room after one reload)
+2026-12-12 23:11:43 | WARNING  | promotion | [CLOUDFLARE] Interstitial detected on chaturbate (marker='just a moment'); performing ordinary page refresh 1/3 without interacting with the challenge
+2026-12-12 23:11:43 | INFO     | promotion | [CLOUDFLARE] Waiting up to 15.0 seconds after refresh 1/3; no challenge interaction will be attempted
+2026-12-12 23:11:47 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=1/2 total_run_count=6
+2026-12-12 23:11:47 | INFO     | promotion | [CHAT MESSAGE] First public message confirmed; waiting 5.0 seconds before the second
+2026-12-12 23:11:53 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=2/2 total_run_count=7
+2026-12-12 23:11:53 | INFO     | promotion | [CHAT MESSAGE] Second public message attempted=True sent_confirmed=True status=sent_confirmed
+2026-12-12 23:11:53 | INFO     | promotion | [VIDEO] Public player decoded a frame after 0.0s
+2026-12-12 23:11:53 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat attempted=True sent_confirmed=True status=sent_confirmed field=- class=-
+2026-12-12 23:11:53 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 4.2 seconds
+2026-12-12 23:11:53 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=0.0/0.0s
+2026-12-12 23:11:53 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_ready_video_not_ready
+2026-12-12 23:11:53 | INFO     | promotion | [VIDEO] playable_video_found=True visible=1 ready=1 elements=1
+2026-12-12 23:11:54 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/stripchat_selected_public_room_chat.png
+2026-12-12 23:11:54 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=4 skipped=0 attempted=4
+2026-12-12 23:11:54 | INFO     | promotion | [CHAT MESSAGE] Message attempt finished for this room; continuing public-room rotation (sent_confirmed=True)
+2026-12-12 23:11:54 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
+2026-12-12 23:11:54 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-12 23:11:54 | INFO     | promotion | [PAGE] Ready: state=complete phase=configured public listing after room inspection
+2026-12-12 23:11:54 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/Your_Future_Ex_GF
+2026-12-12 23:11:54 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-12 23:11:54 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/Your_Future_Ex_GF
+2026-12-12 23:11:55 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/Your_Future_Ex_GF current=https://stripchat.com/Your_Future_Ex_GF
+2026-12-12 23:11:55 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-12 23:11:55 | INFO     | promotion | [NAVIGATION] Opened next public room (5/∞): Your_Future_Ex_GF — https://stripchat.com/Your_Future_Ex_GF
+2026-12-12 23:11:55 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
+2026-12-12 23:11:55 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:11:55 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=complete; continuing structural detection
+2026-12-12 23:11:55 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:11:58 | WARNING  | promotion | [CLOUDFLARE] Challenge remains after ordinary refresh 1/3; trying the next bounded refresh
+2026-12-12 23:11:58 | WARNING  | promotion | [CLOUDFLARE] Interstitial detected on chaturbate (marker='cloudflare'); performing ordinary page refresh 2/3 without interacting with the challenge
+2026-12-12 23:11:58 | INFO     | promotion | [CLOUDFLARE] Waiting up to 15.0 seconds after refresh 2/3; no challenge interaction will be attempted
+2026-12-12 23:12:00 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=1/2 total_run_count=8
+2026-12-12 23:12:00 | INFO     | promotion | [CHAT MESSAGE] First public message confirmed; waiting 5.0 seconds before the second
+2026-12-12 23:12:07 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=2/2 total_run_count=9
+2026-12-12 23:12:07 | INFO     | promotion | [PERF SUMMARY] platform=stripchat reason=periodic metrics={"platform": "stripchat", "stages": {"chat.send_message_call": {"average_seconds": 1.932, "count": 10, "max_seconds": 3.676, "min_seconds": 1.27, "total_seconds": 19.315}, "diagnostics.post_click_screenshot": {"average_seconds": 0.07, "count": 1, "max_seconds": 0.07, "min_seconds": 0.07, "total_seconds": 0.07}, "diagnostics.screenshot": {"average_seconds": 0.186, "count": 5, "max_seconds": 0.274, "min_seconds": 0.125, "total_seconds": 0.931}, "listing.dom_candidate_query": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.021, "total_seconds": 0.043}, "listing.scan": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.022, "total_seconds": 0.044}, "listing.scroll": {"average_seconds": 0.006, "count": 1, "max_seconds": 0.006, "min_seconds": 0.006, "total_seconds": 0.006}, "navigation.card_dom_lookup_click": {"average_seconds": 0.022, "count": 5, "max_seconds": 0.084, "min_seconds": 0.002, "total_seconds": 0.112}, "navigation.direct_fallback_request_excluded": {"average_seconds": 0.002, "count": 4, "max_seconds": 0.003, "min_seconds": 0.001, "total_seconds": 0.006}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 47, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.0}, "navigation.open_listing": {"average_seconds": 0.001, "count": 4, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.003}, "navigation.open_room": {"average_seconds": 0.573, "count": 5, "max_seconds": 0.926, "min_seconds": 0.154, "total_seconds": 2.865}, "navigation.room_to_chat_ready": {"average_seconds": 3.212, "count": 5, "max_seconds": 5.103, "min_seconds": 1.284, "total_seconds": 16.06}, "page.readiness_probe": {"average_seconds": 0.005, "count": 9, "max_seconds": 0.017, "min_seconds": 0.001, "total_seconds": 0.043}, "page.room_document_probe": {"average_seconds": 0.009, "count": 44, "max_seconds": 0.093, "min_seconds": 0.001, "total_seconds": 0.399}, "room.inspect_chat": {"average_seconds": 0.007, "count": 39, "max_seconds": 0.031, "min_seconds": 0.002, "total_seconds": 0.285}, "room.inspect_unlock": {"average_seconds": 0.006, "count": 39, "max_seconds": 0.024, "min_seconds": 0.001, "total_seconds": 0.225}, "room.inspect_video": {"average_seconds": 0.007, "count": 43, "max_seconds": 0.155, "min_seconds": 0.001, "total_seconds": 0.321}, "room.open_chat_panel": {"average_seconds": 0.004, "count": 5, "max_seconds": 0.007, "min_seconds": 0.001, "total_seconds": 0.019}, "site.cookie_consent": {"average_seconds": 0.003, "count": 1, "max_seconds": 0.003, "min_seconds": 0.003, "total_seconds": 0.003}, "site.entry_control": {"average_seconds": 1.538, "count": 3, "max_seconds": 1.587, "min_seconds": 1.484, "total_seconds": 4.615}, "site.inspect_public_page": {"average_seconds": 5.276, "count": 1, "max_seconds": 5.276, "min_seconds": 5.276, "total_seconds": 5.276}}}
+2026-12-12 23:12:07 | INFO     | promotion | [CHAT MESSAGE] Second public message attempted=True sent_confirmed=True status=sent_confirmed
+2026-12-12 23:12:07 | INFO     | promotion | [VIDEO] Public player decoded a frame after 0.0s
+2026-12-12 23:12:07 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat attempted=True sent_confirmed=True status=sent_confirmed field=- class=-
+2026-12-12 23:12:07 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 13.2 seconds
+2026-12-12 23:12:11 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=4.7/4.6s
+2026-12-12 23:12:11 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_ready_video_not_ready
+2026-12-12 23:12:11 | INFO     | promotion | [VIDEO] playable_video_found=True visible=1 ready=1 elements=1
+2026-12-12 23:12:12 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/stripchat_selected_public_room_chat.png
+2026-12-12 23:12:12 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=5 skipped=0 attempted=5
+2026-12-12 23:12:12 | INFO     | promotion | [CHAT MESSAGE] Message attempt finished for this room; continuing public-room rotation (sent_confirmed=True)
+2026-12-12 23:12:12 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
+2026-12-12 23:12:12 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-12 23:12:12 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-12 23:12:12 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/VictoriaSecretXXX
+2026-12-12 23:12:12 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-12 23:12:12 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/VictoriaSecretXXX
+2026-12-12 23:12:13 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/VictoriaSecretXXX current=https://stripchat.com/VictoriaSecretXXX
+2026-12-12 23:12:13 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-12 23:12:13 | INFO     | promotion | [NAVIGATION] Opened next public room (6/∞): VictoriaSecretXXX — https://stripchat.com/VictoriaSecretXXX
+2026-12-12 23:12:13 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
+2026-12-12 23:12:14 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:12:14 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
+2026-12-12 23:12:14 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:12:14 | WARNING  | promotion | [CLOUDFLARE] Challenge remains after ordinary refresh 2/3; trying the next bounded refresh
+2026-12-12 23:12:14 | WARNING  | promotion | [CLOUDFLARE] Interstitial detected on chaturbate (marker='cloudflare'); performing ordinary page refresh 3/3 without interacting with the challenge
+2026-12-12 23:12:14 | INFO     | promotion | [CLOUDFLARE] Waiting up to 15.0 seconds after refresh 3/3; no challenge interaction will be attempted
+2026-12-12 23:12:15 | INFO     | promotion | [CLOUDFLARE] Interstitial cleared after ordinary refresh 3/3; continuing normal page checks
+2026-12-12 23:12:15 | INFO     | promotion | [PERF SUMMARY] platform=chaturbate reason=periodic metrics={"platform": "chaturbate", "stages": {"chat.send_message_call": {"average_seconds": 0.164, "count": 1, "max_seconds": 0.164, "min_seconds": 0.164, "total_seconds": 0.164}, "diagnostics.player_snapshot": {"average_seconds": 0.006, "count": 1, "max_seconds": 0.006, "min_seconds": 0.006, "total_seconds": 0.006}, "diagnostics.post_click_screenshot": {"average_seconds": 0.239, "count": 2, "max_seconds": 0.38, "min_seconds": 0.099, "total_seconds": 0.479}, "diagnostics.screenshot": {"average_seconds": 0.11, "count": 2, "max_seconds": 0.115, "min_seconds": 0.106, "total_seconds": 0.221}, "listing.dom_candidate_query": {"average_seconds": 0.124, "count": 4, "max_seconds": 0.234, "min_seconds": 0.019, "total_seconds": 0.495}, "listing.scan": {"average_seconds": 0.124, "count": 4, "max_seconds": 0.235, "min_seconds": 0.019, "total_seconds": 0.496}, "listing.scroll": {"average_seconds": 0.021, "count": 1, "max_seconds": 0.021, "min_seconds": 0.021, "total_seconds": 0.021}, "navigation.card_dom_lookup_click": {"average_seconds": 0.046, "count": 2, "max_seconds": 0.052, "min_seconds": 0.041, "total_seconds": 0.093}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 52, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.0}, "navigation.open_listing": {"average_seconds": 0.001, "count": 1, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.001}, "navigation.open_room": {"average_seconds": 0.305, "count": 2, "max_seconds": 0.451, "min_seconds": 0.159, "total_seconds": 0.609}, "navigation.refresh_page": {"average_seconds": 0.002, "count": 1, "max_seconds": 0.002, "min_seconds": 0.002, "total_seconds": 0.002}, "navigation.room_to_chat_ready": {"average_seconds": 0.896, "count": 1, "max_seconds": 0.896, "min_seconds": 0.896, "total_seconds": 0.896}, "page.readiness_probe": {"average_seconds": 0.022, "count": 5, "max_seconds": 0.095, "min_seconds": 0.001, "total_seconds": 0.112}, "page.room_document_probe": {"average_seconds": 0.004, "count": 50, "max_seconds": 0.009, "min_seconds": 0.001, "total_seconds": 0.214}, "room.inspect_chat": {"average_seconds": 0.008, "count": 51, "max_seconds": 0.018, "min_seconds": 0.003, "total_seconds": 0.42}, "room.inspect_unlock": {"average_seconds": 0.006, "count": 50, "max_seconds": 0.026, "min_seconds": 0.002, "total_seconds": 0.316}, "room.inspect_video": {"average_seconds": 0.003, "count": 78, "max_seconds": 0.014, "min_seconds": 0.001, "total_seconds": 0.225}, "room.open_chat_panel": {"average_seconds": 0.002, "count": 4, "max_seconds": 0.003, "min_seconds": 0.002, "total_seconds": 0.009}, "site.cookie_consent": {"average_seconds": 0.005, "count": 1, "max_seconds": 0.005, "min_seconds": 0.005, "total_seconds": 0.005}, "site.entry_control": {"average_seconds": 11.648, "count": 2, "max_seconds": 12.965, "min_seconds": 10.331, "total_seconds": 23.295}, "site.inspect_public_page": {"average_seconds": 5.463, "count": 1, "max_seconds": 5.463, "min_seconds": 5.463, "total_seconds": 5.463}}}
+2026-12-12 23:12:15 | WARNING  | promotion | [PAGE] Readiness timeout (public room after one reload); inspecting the DOM currently available
+2026-12-12 23:12:15 | INFO     | promotion | [ROOM RELOAD] Refreshed the same public room; room inspection continues
+2026-12-12 23:12:15 | INFO     | promotion | [ROOM RELOAD] Continuing the same room after its one allowed reload
+2026-12-12 23:12:15 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:12:17 | INFO     | promotion | [CHAT MESSAGE] platform=chaturbate public message delivery confirmed: room_count=1/2 total_run_count=1
+2026-12-12 23:12:17 | INFO     | promotion | [CHAT MESSAGE] First public message confirmed; waiting 5.0 seconds before the second
+2026-12-12 23:12:18 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=1/2 total_run_count=10
+2026-12-12 23:12:18 | INFO     | promotion | [CHAT MESSAGE] First public message confirmed; waiting 5.0 seconds before the second
+2026-12-12 23:12:22 | INFO     | promotion | [CHAT MESSAGE] Second public message attempted=False sent_confirmed=False status=chat_restricted_tokens
+2026-12-12 23:12:22 | INFO     | promotion | [VIDEO] Play/Live control check: clicked=False status=play_or_live_control_not_found kind=-
+2026-12-12 23:12:23 | INFO     | promotion | [VIDEO] Public player decoded a frame after 1.1s
+2026-12-12 23:12:23 | INFO     | promotion | [CHAT MESSAGE] platform=chaturbate attempted=True sent_confirmed=True status=sent_confirmed field=- class=-
+2026-12-12 23:12:23 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 4.3 seconds
+2026-12-12 23:12:23 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=0.0/0.0s
+2026-12-12 23:12:23 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_ready_video_not_ready
+2026-12-12 23:12:23 | INFO     | promotion | [VIDEO] playable_video_found=True visible=1 ready=1 elements=1
+2026-12-12 23:12:23 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/chaturbate_selected_public_room_chat.png
+2026-12-12 23:12:23 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=2 skipped=0 attempted=2
+2026-12-12 23:12:23 | INFO     | promotion | [CHAT MESSAGE] Message attempt finished for this room; continuing public-room rotation (sent_confirmed=True)
+2026-12-12 23:12:23 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://chaturbate.com/
+2026-12-12 23:12:23 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-12 23:12:24 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-12 23:12:24 | INFO     | promotion | [DISCOVERY] Rebuilt Chaturbate candidate pool from the current listing DOM: 0 card(s)
+2026-12-12 23:12:24 | INFO     | promotion | [DISCOVERY] Current listing has no unused eligible cards; rescanning and scrolling for live candidates
+2026-12-12 23:12:24 | INFO     | promotion | [SCROLL] Looking for additional rooms after a skipped candidate: position=669/5542
+2026-12-12 23:12:24 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=2/2 total_run_count=11
+2026-12-12 23:12:24 | INFO     | promotion | [CHAT MESSAGE] Second public message attempted=True sent_confirmed=True status=sent_confirmed
+2026-12-12 23:12:24 | INFO     | promotion | [VIDEO] Public player decoded a frame after 0.0s
+2026-12-12 23:12:24 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat attempted=True sent_confirmed=True status=sent_confirmed field=- class=-
+2026-12-12 23:12:24 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 4.1 seconds
+2026-12-12 23:12:24 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=0.0/0.0s
+2026-12-12 23:12:24 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_ready_video_not_ready
+2026-12-12 23:12:24 | INFO     | promotion | [VIDEO] playable_video_found=True visible=1 ready=1 elements=1
+2026-12-12 23:12:24 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/stripchat_selected_public_room_chat.png
+2026-12-12 23:12:24 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=6 skipped=0 attempted=6
+2026-12-12 23:12:24 | INFO     | promotion | [CHAT MESSAGE] Message attempt finished for this room; continuing public-room rotation (sent_confirmed=True)
+2026-12-12 23:12:24 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
+2026-12-12 23:12:24 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-12 23:12:25 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-12 23:12:25 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/lucylia_
+2026-12-12 23:12:25 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-12 23:12:25 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/lucylia_
+2026-12-12 23:12:26 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/lucylia_ current=https://stripchat.com/lucylia_
+2026-12-12 23:12:26 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-12 23:12:26 | INFO     | promotion | [NAVIGATION] Opened next public room (7/∞): FrediaPfeiff — https://stripchat.com/lucylia_
+2026-12-12 23:12:26 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
+2026-12-12 23:12:26 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:12:26 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
+2026-12-12 23:12:26 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:12:27 | INFO     | promotion | [PERF SUMMARY] platform=stripchat reason=periodic metrics={"platform": "stripchat", "stages": {"chat.send_message_call": {"average_seconds": 1.883, "count": 12, "max_seconds": 3.676, "min_seconds": 1.27, "total_seconds": 22.59}, "diagnostics.post_click_screenshot": {"average_seconds": 0.07, "count": 1, "max_seconds": 0.07, "min_seconds": 0.07, "total_seconds": 0.07}, "diagnostics.screenshot": {"average_seconds": 0.174, "count": 7, "max_seconds": 0.274, "min_seconds": 0.125, "total_seconds": 1.221}, "listing.dom_candidate_query": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.021, "total_seconds": 0.043}, "listing.scan": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.022, "total_seconds": 0.044}, "listing.scroll": {"average_seconds": 0.006, "count": 1, "max_seconds": 0.006, "min_seconds": 0.006, "total_seconds": 0.006}, "navigation.card_dom_lookup_click": {"average_seconds": 0.018, "count": 7, "max_seconds": 0.084, "min_seconds": 0.002, "total_seconds": 0.124}, "navigation.direct_fallback_request_excluded": {"average_seconds": 0.001, "count": 6, "max_seconds": 0.003, "min_seconds": 0.0, "total_seconds": 0.009}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 60, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.0}, "navigation.open_listing": {"average_seconds": 0.001, "count": 6, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.004}, "navigation.open_room": {"average_seconds": 0.543, "count": 7, "max_seconds": 0.926, "min_seconds": 0.154, "total_seconds": 3.799}, "navigation.room_to_chat_ready": {"average_seconds": 3.202, "count": 6, "max_seconds": 5.103, "min_seconds": 1.284, "total_seconds": 19.214}, "page.readiness_probe": {"average_seconds": 0.006, "count": 13, "max_seconds": 0.029, "min_seconds": 0.001, "total_seconds": 0.081}, "page.room_document_probe": {"average_seconds": 0.008, "count": 56, "max_seconds": 0.093, "min_seconds": 0.001, "total_seconds": 0.442}, "room.inspect_chat": {"average_seconds": 0.008, "count": 48, "max_seconds": 0.05, "min_seconds": 0.002, "total_seconds": 0.374}, "room.inspect_unlock": {"average_seconds": 0.006, "count": 48, "max_seconds": 0.024, "min_seconds": 0.001, "total_seconds": 0.281}, "room.inspect_video": {"average_seconds": 0.007, "count": 54, "max_seconds": 0.155, "min_seconds": 0.001, "total_seconds": 0.366}, "room.open_chat_panel": {"average_seconds": 0.003, "count": 7, "max_seconds": 0.007, "min_seconds": 0.001, "total_seconds": 0.023}, "site.cookie_consent": {"average_seconds": 0.003, "count": 1, "max_seconds": 0.003, "min_seconds": 0.003, "total_seconds": 0.003}, "site.entry_control": {"average_seconds": 1.538, "count": 3, "max_seconds": 1.587, "min_seconds": 1.484, "total_seconds": 4.615}, "site.inspect_public_page": {"average_seconds": 5.276, "count": 1, "max_seconds": 5.276, "min_seconds": 5.276, "total_seconds": 5.276}}}
+2026-12-12 23:12:33 | WARNING  | promotion | [CHAT MESSAGE] platform=stripchat Send was clicked but delivery could not be confirmed; no duplicate retry will be attempted
+2026-12-12 23:12:33 | INFO     | promotion | [VIDEO] Public player decoded a frame after 0.0s
+2026-12-12 23:12:33 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat attempted=True sent_confirmed=False status=send_not_confirmed field=- class=-
+2026-12-12 23:12:33 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 10.0 seconds
+2026-12-12 23:12:35 | INFO     | promotion | [PERF SUMMARY] platform=chaturbate reason=periodic metrics={"platform": "chaturbate", "stages": {"chat.send_message_call": {"average_seconds": 0.54, "count": 3, "max_seconds": 1.377, "min_seconds": 0.081, "total_seconds": 1.621}, "diagnostics.player_snapshot": {"average_seconds": 0.006, "count": 1, "max_seconds": 0.006, "min_seconds": 0.006, "total_seconds": 0.006}, "diagnostics.post_click_screenshot": {"average_seconds": 0.239, "count": 2, "max_seconds": 0.38, "min_seconds": 0.099, "total_seconds": 0.479}, "diagnostics.screenshot": {"average_seconds": 0.127, "count": 3, "max_seconds": 0.162, "min_seconds": 0.106, "total_seconds": 0.382}, "listing.dom_candidate_query": {"average_seconds": 0.043, "count": 21, "max_seconds": 0.234, "min_seconds": 0.013, "total_seconds": 0.902}, "listing.scan": {"average_seconds": 0.044, "count": 20, "max_seconds": 0.235, "min_seconds": 0.013, "total_seconds": 0.883}, "listing.scroll": {"average_seconds": 0.013, "count": 7, "max_seconds": 0.021, "min_seconds": 0.004, "total_seconds": 0.092}, "navigation.card_dom_lookup_click": {"average_seconds": 0.046, "count": 2, "max_seconds": 0.052, "min_seconds": 0.041, "total_seconds": 0.093}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 53, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.0}, "navigation.open_listing": {"average_seconds": 0.001, "count": 2, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.002}, "navigation.open_room": {"average_seconds": 0.305, "count": 2, "max_seconds": 0.451, "min_seconds": 0.159, "total_seconds": 0.609}, "navigation.refresh_page": {"average_seconds": 0.002, "count": 1, "max_seconds": 0.002, "min_seconds": 0.002, "total_seconds": 0.002}, "navigation.room_to_chat_ready": {"average_seconds": 0.525, "count": 2, "max_seconds": 0.896, "min_seconds": 0.155, "total_seconds": 1.051}, "page.readiness_probe": {"average_seconds": 0.017, "count": 7, "max_seconds": 0.095, "min_seconds": 0.001, "total_seconds": 0.118}, "page.room_document_probe": {"average_seconds": 0.004, "count": 51, "max_seconds": 0.009, "min_seconds": 0.001, "total_seconds": 0.22}, "room.inspect_chat": {"average_seconds": 0.008, "count": 52, "max_seconds": 0.018, "min_seconds": 0.003, "total_seconds": 0.435}, "room.inspect_unlock": {"average_seconds": 0.006, "count": 51, "max_seconds": 0.026, "min_seconds": 0.002, "total_seconds": 0.328}, "room.inspect_video": {"average_seconds": 0.003, "count": 83, "max_seconds": 0.014, "min_seconds": 0.001, "total_seconds": 0.237}, "room.open_chat_panel": {"average_seconds": 0.002, "count": 4, "max_seconds": 0.003, "min_seconds": 0.002, "total_seconds": 0.009}, "site.cookie_consent": {"average_seconds": 0.005, "count": 1, "max_seconds": 0.005, "min_seconds": 0.005, "total_seconds": 0.005}, "site.entry_control": {"average_seconds": 11.648, "count": 2, "max_seconds": 12.965, "min_seconds": 10.331, "total_seconds": 23.295}, "site.inspect_public_page": {"average_seconds": 5.463, "count": 1, "max_seconds": 5.463, "min_seconds": 5.463, "total_seconds": 5.463}}}
+2026-12-12 23:12:38 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/5.6s after public chat and video became ready
+2026-12-12 23:12:39 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=5.6/5.6s
+2026-12-12 23:12:39 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_ready_video_not_ready
+2026-12-12 23:12:39 | INFO     | promotion | [VIDEO] playable_video_found=True visible=1 ready=1 elements=1
+2026-12-12 23:12:39 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/stripchat_selected_public_room_chat.png
+2026-12-12 23:12:39 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=7 skipped=0 attempted=7
+2026-12-12 23:12:39 | INFO     | promotion | [CHAT MESSAGE] Message attempt finished for this room; continuing public-room rotation (sent_confirmed=False)
+2026-12-12 23:12:39 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
+2026-12-12 23:12:39 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-12 23:12:40 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-12 23:12:40 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/MaraMillis
+2026-12-12 23:12:40 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-12 23:12:40 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/MaraMillis
+2026-12-12 23:12:40 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/MaraMillis current=https://stripchat.com/MaraMillis
+2026-12-12 23:12:40 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-12 23:12:40 | INFO     | promotion | [NAVIGATION] Opened next public room (8/∞): MaraMillis — https://stripchat.com/MaraMillis
+2026-12-12 23:12:40 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
+2026-12-12 23:12:40 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:12:40 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
+2026-12-12 23:12:40 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:12:48 | WARNING  | promotion | [CHAT MESSAGE] platform=stripchat Send was clicked but delivery could not be confirmed; no duplicate retry will be attempted
+2026-12-12 23:12:48 | INFO     | promotion | [PERF SUMMARY] platform=stripchat reason=periodic metrics={"platform": "stripchat", "stages": {"chat.send_message_call": {"average_seconds": 2.229, "count": 14, "max_seconds": 4.372, "min_seconds": 1.27, "total_seconds": 31.204}, "diagnostics.post_click_screenshot": {"average_seconds": 0.07, "count": 1, "max_seconds": 0.07, "min_seconds": 0.07, "total_seconds": 0.07}, "diagnostics.screenshot": {"average_seconds": 0.166, "count": 8, "max_seconds": 0.274, "min_seconds": 0.11, "total_seconds": 1.331}, "listing.dom_candidate_query": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.021, "total_seconds": 0.043}, "listing.scan": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.022, "total_seconds": 0.044}, "listing.scroll": {"average_seconds": 0.006, "count": 1, "max_seconds": 0.006, "min_seconds": 0.006, "total_seconds": 0.006}, "navigation.card_dom_lookup_click": {"average_seconds": 0.017, "count": 8, "max_seconds": 0.084, "min_seconds": 0.002, "total_seconds": 0.133}, "navigation.direct_fallback_request_excluded": {"average_seconds": 0.002, "count": 7, "max_seconds": 0.003, "min_seconds": 0.0, "total_seconds": 0.012}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 75, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.0}, "navigation.open_listing": {"average_seconds": 0.001, "count": 7, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.005}, "navigation.open_room": {"average_seconds": 0.532, "count": 8, "max_seconds": 0.926, "min_seconds": 0.154, "total_seconds": 4.255}, "navigation.room_to_chat_ready": {"average_seconds": 3.231, "count": 8, "max_seconds": 5.103, "min_seconds": 1.284, "total_seconds": 25.851}, "page.readiness_probe": {"average_seconds": 0.008, "count": 15, "max_seconds": 0.04, "min_seconds": 0.001, "total_seconds": 0.127}, "page.room_document_probe": {"average_seconds": 0.007, "count": 72, "max_seconds": 0.093, "min_seconds": 0.001, "total_seconds": 0.514}, "room.inspect_chat": {"average_seconds": 0.008, "count": 63, "max_seconds": 0.05, "min_seconds": 0.002, "total_seconds": 0.483}, "room.inspect_unlock": {"average_seconds": 0.006, "count": 63, "max_seconds": 0.045, "min_seconds": 0.001, "total_seconds": 0.399}, "room.inspect_video": {"average_seconds": 0.006, "count": 70, "max_seconds": 0.155, "min_seconds": 0.001, "total_seconds": 0.451}, "room.open_chat_panel": {"average_seconds": 0.003, "count": 8, "max_seconds": 0.007, "min_seconds": 0.001, "total_seconds": 0.028}, "site.cookie_consent": {"average_seconds": 0.003, "count": 1, "max_seconds": 0.003, "min_seconds": 0.003, "total_seconds": 0.003}, "site.entry_control": {"average_seconds": 1.538, "count": 3, "max_seconds": 1.587, "min_seconds": 1.484, "total_seconds": 4.615}, "site.inspect_public_page": {"average_seconds": 5.276, "count": 1, "max_seconds": 5.276, "min_seconds": 5.276, "total_seconds": 5.276}}}
+2026-12-12 23:12:48 | INFO     | promotion | [VIDEO] Public player decoded a frame after 0.0s
+2026-12-12 23:12:48 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat attempted=True sent_confirmed=False status=send_not_confirmed field=- class=-
+2026-12-12 23:12:48 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 8.5 seconds
+2026-12-12 23:12:52 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=4.3/4.3s
+2026-12-12 23:12:52 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_ready_video_not_ready
+2026-12-12 23:12:52 | INFO     | promotion | [VIDEO] playable_video_found=True visible=1 ready=1 elements=1
+2026-12-12 23:12:53 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/stripchat_selected_public_room_chat.png
+2026-12-12 23:12:53 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=8 skipped=0 attempted=8
+2026-12-12 23:12:53 | INFO     | promotion | [CHAT MESSAGE] Message attempt finished for this room; continuing public-room rotation (sent_confirmed=False)
+2026-12-12 23:12:53 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
+2026-12-12 23:12:53 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-12 23:12:53 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-12 23:12:53 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/ALittleSurprise
+2026-12-12 23:12:53 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-12 23:12:53 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/ALittleSurprise
+2026-12-12 23:12:54 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/ALittleSurprise current=https://stripchat.com/ALittleSurprise
+2026-12-12 23:12:54 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-12 23:12:54 | INFO     | promotion | [NAVIGATION] Opened next public room (9/∞): ALittleSurprise — https://stripchat.com/ALittleSurprise
+2026-12-12 23:12:54 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:12:54 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
+2026-12-12 23:12:54 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:12:54 | WARNING  | promotion | [DISCOVERY] public listing pass 1 found no unused room; refreshing the public listing and starting another pass
+2026-12-12 23:12:54 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public listing after retry refresh)
+2026-12-12 23:12:55 | INFO     | promotion | [PERF SUMMARY] platform=chaturbate reason=periodic metrics={"platform": "chaturbate", "stages": {"chat.send_message_call": {"average_seconds": 0.54, "count": 3, "max_seconds": 1.377, "min_seconds": 0.081, "total_seconds": 1.621}, "diagnostics.player_snapshot": {"average_seconds": 0.006, "count": 1, "max_seconds": 0.006, "min_seconds": 0.006, "total_seconds": 0.006}, "diagnostics.post_click_screenshot": {"average_seconds": 0.239, "count": 2, "max_seconds": 0.38, "min_seconds": 0.099, "total_seconds": 0.479}, "diagnostics.screenshot": {"average_seconds": 0.127, "count": 3, "max_seconds": 0.162, "min_seconds": 0.106, "total_seconds": 0.382}, "listing.dom_candidate_query": {"average_seconds": 0.033, "count": 48, "max_seconds": 0.234, "min_seconds": 0.013, "total_seconds": 1.575}, "listing.scan": {"average_seconds": 0.033, "count": 48, "max_seconds": 0.235, "min_seconds": 0.013, "total_seconds": 1.577}, "listing.scroll": {"average_seconds": 0.009, "count": 19, "max_seconds": 0.021, "min_seconds": 0.004, "total_seconds": 0.17}, "navigation.card_dom_lookup_click": {"average_seconds": 0.046, "count": 2, "max_seconds": 0.052, "min_seconds": 0.041, "total_seconds": 0.093}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 53, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.0}, "navigation.open_listing": {"average_seconds": 0.001, "count": 2, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.002}, "navigation.open_room": {"average_seconds": 0.305, "count": 2, "max_seconds": 0.451, "min_seconds": 0.159, "total_seconds": 0.609}, "navigation.refresh_page": {"average_seconds": 0.003, "count": 2, "max_seconds": 0.003, "min_seconds": 0.002, "total_seconds": 0.005}, "navigation.room_to_chat_ready": {"average_seconds": 0.525, "count": 2, "max_seconds": 0.896, "min_seconds": 0.155, "total_seconds": 1.051}, "page.readiness_probe": {"average_seconds": 0.032, "count": 9, "max_seconds": 0.168, "min_seconds": 0.001, "total_seconds": 0.288}, "page.room_document_probe": {"average_seconds": 0.004, "count": 51, "max_seconds": 0.009, "min_seconds": 0.001, "total_seconds": 0.22}, "room.inspect_chat": {"average_seconds": 0.008, "count": 52, "max_seconds": 0.018, "min_seconds": 0.003, "total_seconds": 0.435}, "room.inspect_unlock": {"average_seconds": 0.006, "count": 51, "max_seconds": 0.026, "min_seconds": 0.002, "total_seconds": 0.328}, "room.inspect_video": {"average_seconds": 0.003, "count": 83, "max_seconds": 0.014, "min_seconds": 0.001, "total_seconds": 0.237}, "room.open_chat_panel": {"average_seconds": 0.002, "count": 4, "max_seconds": 0.003, "min_seconds": 0.002, "total_seconds": 0.009}, "site.cookie_consent": {"average_seconds": 0.005, "count": 1, "max_seconds": 0.005, "min_seconds": 0.005, "total_seconds": 0.005}, "site.entry_control": {"average_seconds": 11.648, "count": 2, "max_seconds": 12.965, "min_seconds": 10.331, "total_seconds": 23.295}, "site.inspect_public_page": {"average_seconds": 5.463, "count": 1, "max_seconds": 5.463, "min_seconds": 5.463, "total_seconds": 5.463}}}
+2026-12-12 23:12:55 | INFO     | promotion | [PAGE] Ready: state=interactive phase=public listing after retry refresh
+2026-12-12 23:12:57 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://chaturbate.com/libbyshepard/
+2026-12-12 23:12:57 | INFO     | promotion | [NAVIGATION] Public room link clicked from fresh DOM: https://chaturbate.com/libbyshepard/ label='unnamed'
+2026-12-12 23:12:57 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/selected_room_card_after_click.png
+2026-12-12 23:12:57 | INFO     | promotion | [NAVIGATION] Chaturbate room URL verified after card click: https://chaturbate.com/libbyshepard/
+2026-12-12 23:12:57 | INFO     | promotion | [NAVIGATION] Public room opened in continuous recovery loop: https://chaturbate.com/libbyshepard/
+2026-12-12 23:12:57 | INFO     | promotion | [NAVIGATION] Continuous public-room loop opened next room (attempt=3): libbyshepard — https://chaturbate.com/libbyshepard/
+2026-12-12 23:12:57 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:12:57 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:12:59 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=1/2 total_run_count=12
+2026-12-12 23:12:59 | INFO     | promotion | [CHAT MESSAGE] First public message confirmed; waiting 5.0 seconds before the second
+2026-12-12 23:13:02 | INFO     | promotion | [DIAGNOSTICS] Player structure captured: stage=chaturbate_room-03 candidates=0 screenshot=False
+2026-12-12 23:13:02 | INFO     | promotion | [VIDEO] No Play/Live control (player_container_not_found); not skipping yet because chat has its own load budget
+2026-12-12 23:13:02 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:13:06 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=2/2 total_run_count=13
+2026-12-12 23:13:06 | INFO     | promotion | [CHAT MESSAGE] Second public message attempted=True sent_confirmed=True status=sent_confirmed
+2026-12-12 23:13:06 | INFO     | promotion | [VIDEO] Public player decoded a frame after 0.0s
+2026-12-12 23:13:06 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat attempted=True sent_confirmed=True status=sent_confirmed field=- class=-
+2026-12-12 23:13:06 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 5.5 seconds
+2026-12-12 23:13:06 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=0.0/0.0s
+2026-12-12 23:13:06 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_ready_video_not_ready
+2026-12-12 23:13:06 | INFO     | promotion | [VIDEO] playable_video_found=True visible=1 ready=1 elements=1
+2026-12-12 23:13:06 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/stripchat_selected_public_room_chat.png
+2026-12-12 23:13:06 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=9 skipped=0 attempted=9
+2026-12-12 23:13:06 | INFO     | promotion | [CHAT MESSAGE] Message attempt finished for this room; continuing public-room rotation (sent_confirmed=True)
+2026-12-12 23:13:06 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
+2026-12-12 23:13:06 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-12 23:13:07 | INFO     | promotion | [PAGE] Ready: state=complete phase=configured public listing after room inspection
+2026-12-12 23:13:07 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/jennybeen
+2026-12-12 23:13:07 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-12 23:13:07 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/jennybeen
+2026-12-12 23:13:07 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/jennybeen current=https://stripchat.com/jennybeen
+2026-12-12 23:13:07 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-12 23:13:07 | INFO     | promotion | [NAVIGATION] Opened next public room (10/∞): jennybeen — https://stripchat.com/jennybeen
+2026-12-12 23:13:08 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:13:08 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=complete; continuing structural detection
+2026-12-12 23:13:08 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:13:08 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:13:08 | INFO     | promotion | [PERF SUMMARY] platform=stripchat reason=periodic metrics={"platform": "stripchat", "stages": {"chat.send_message_call": {"average_seconds": 2.197, "count": 16, "max_seconds": 4.372, "min_seconds": 1.27, "total_seconds": 35.147}, "diagnostics.post_click_screenshot": {"average_seconds": 0.07, "count": 1, "max_seconds": 0.07, "min_seconds": 0.07, "total_seconds": 0.07}, "diagnostics.screenshot": {"average_seconds": 0.164, "count": 10, "max_seconds": 0.274, "min_seconds": 0.11, "total_seconds": 1.641}, "listing.dom_candidate_query": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.021, "total_seconds": 0.043}, "listing.scan": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.022, "total_seconds": 0.044}, "listing.scroll": {"average_seconds": 0.006, "count": 1, "max_seconds": 0.006, "min_seconds": 0.006, "total_seconds": 0.006}, "navigation.card_dom_lookup_click": {"average_seconds": 0.014, "count": 10, "max_seconds": 0.084, "min_seconds": 0.002, "total_seconds": 0.137}, "navigation.direct_fallback_request_excluded": {"average_seconds": 0.001, "count": 9, "max_seconds": 0.003, "min_seconds": 0.0, "total_seconds": 0.013}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 86, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.0}, "navigation.open_listing": {"average_seconds": 0.001, "count": 9, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.007}, "navigation.open_room": {"average_seconds": 0.552, "count": 10, "max_seconds": 0.926, "min_seconds": 0.154, "total_seconds": 5.522}, "navigation.room_to_chat_ready": {"average_seconds": 3.173, "count": 9, "max_seconds": 5.103, "min_seconds": 1.284, "total_seconds": 28.559}, "page.readiness_probe": {"average_seconds": 0.009, "count": 19, "max_seconds": 0.04, "min_seconds": 0.001, "total_seconds": 0.164}, "page.room_document_probe": {"average_seconds": 0.007, "count": 82, "max_seconds": 0.093, "min_seconds": 0.001, "total_seconds": 0.551}, "room.inspect_chat": {"average_seconds": 0.007, "count": 73, "max_seconds": 0.05, "min_seconds": 0.001, "total_seconds": 0.514}, "room.inspect_unlock": {"average_seconds": 0.006, "count": 73, "max_seconds": 0.045, "min_seconds": 0.001, "total_seconds": 0.426}, "room.inspect_video": {"average_seconds": 0.006, "count": 82, "max_seconds": 0.155, "min_seconds": 0.001, "total_seconds": 0.483}, "room.open_chat_panel": {"average_seconds": 0.003, "count": 10, "max_seconds": 0.007, "min_seconds": 0.001, "total_seconds": 0.03}, "site.cookie_consent": {"average_seconds": 0.003, "count": 1, "max_seconds": 0.003, "min_seconds": 0.003, "total_seconds": 0.003}, "site.entry_control": {"average_seconds": 1.538, "count": 3, "max_seconds": 1.587, "min_seconds": 1.484, "total_seconds": 4.615}, "site.inspect_public_page": {"average_seconds": 5.276, "count": 1, "max_seconds": 5.276, "min_seconds": 5.276, "total_seconds": 5.276}}}
+2026-12-12 23:13:11 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=1/2 total_run_count=14
+2026-12-12 23:13:11 | INFO     | promotion | [CHAT MESSAGE] First public message confirmed; waiting 5.0 seconds before the second
+2026-12-12 23:13:13 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:13:16 | INFO     | promotion | [PERF SUMMARY] platform=chaturbate reason=periodic metrics={"platform": "chaturbate", "stages": {"chat.send_message_call": {"average_seconds": 0.54, "count": 3, "max_seconds": 1.377, "min_seconds": 0.081, "total_seconds": 1.621}, "diagnostics.player_snapshot": {"average_seconds": 0.005, "count": 2, "max_seconds": 0.006, "min_seconds": 0.005, "total_seconds": 0.011}, "diagnostics.post_click_screenshot": {"average_seconds": 0.192, "count": 3, "max_seconds": 0.38, "min_seconds": 0.097, "total_seconds": 0.576}, "diagnostics.screenshot": {"average_seconds": 0.127, "count": 3, "max_seconds": 0.162, "min_seconds": 0.106, "total_seconds": 0.382}, "listing.dom_candidate_query": {"average_seconds": 0.037, "count": 49, "max_seconds": 0.234, "min_seconds": 0.013, "total_seconds": 1.804}, "listing.scan": {"average_seconds": 0.037, "count": 49, "max_seconds": 0.235, "min_seconds": 0.013, "total_seconds": 1.808}, "listing.scroll": {"average_seconds": 0.009, "count": 19, "max_seconds": 0.021, "min_seconds": 0.004, "total_seconds": 0.17}, "navigation.card_dom_lookup_click": {"average_seconds": 0.043, "count": 3, "max_seconds": 0.052, "min_seconds": 0.037, "total_seconds": 0.13}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 101, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.001}, "navigation.open_listing": {"average_seconds": 0.001, "count": 2, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.002}, "navigation.open_room": {"average_seconds": 0.251, "count": 3, "max_seconds": 0.451, "min_seconds": 0.143, "total_seconds": 0.753}, "navigation.refresh_page": {"average_seconds": 0.003, "count": 2, "max_seconds": 0.003, "min_seconds": 0.002, "total_seconds": 0.005}, "navigation.room_to_chat_ready": {"average_seconds": 0.525, "count": 2, "max_seconds": 0.896, "min_seconds": 0.155, "total_seconds": 1.051}, "page.readiness_probe": {"average_seconds": 0.032, "count": 9, "max_seconds": 0.168, "min_seconds": 0.001, "total_seconds": 0.288}, "page.room_document_probe": {"average_seconds": 0.004, "count": 99, "max_seconds": 0.015, "min_seconds": 0.001, "total_seconds": 0.411}, "room.inspect_chat": {"average_seconds": 0.008, "count": 101, "max_seconds": 0.024, "min_seconds": 0.003, "total_seconds": 0.802}, "room.inspect_unlock": {"average_seconds": 0.006, "count": 99, "max_seconds": 0.026, "min_seconds": 0.002, "total_seconds": 0.597}, "room.inspect_video": {"average_seconds": 0.003, "count": 131, "max_seconds": 0.014, "min_seconds": 0.001, "total_seconds": 0.359}, "room.open_chat_panel": {"average_seconds": 0.003, "count": 7, "max_seconds": 0.004, "min_seconds": 0.002, "total_seconds": 0.018}, "site.cookie_consent": {"average_seconds": 0.005, "count": 1, "max_seconds": 0.005, "min_seconds": 0.005, "total_seconds": 0.005}, "site.entry_control": {"average_seconds": 11.648, "count": 2, "max_seconds": 12.965, "min_seconds": 10.331, "total_seconds": 23.295}, "site.inspect_public_page": {"average_seconds": 5.463, "count": 1, "max_seconds": 5.463, "min_seconds": 5.463, "total_seconds": 5.463}}}
+2026-12-12 23:13:16 | WARNING  | promotion | [ROOM FILTER] Public chat composer did not become ready within the room-load budget; video readiness was not used to decide chat availability
+2026-12-12 23:13:16 | INFO     | promotion | [ROOM RELOAD] Evaluating same-room reload: reason=chat_composer_not_ready_after_timeout already_reloaded=False
+2026-12-12 23:13:16 | WARNING  | promotion | [ROOM RELOAD] Public-room UI was not ready; refreshing the same room once before skipping it
+2026-12-12 23:13:16 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room after one reload)
+2026-12-12 23:13:17 | INFO     | promotion | [PAGE] Ready: state=interactive phase=public room after one reload
+2026-12-12 23:13:17 | INFO     | promotion | [ROOM RELOAD] Refreshed the same public room; room inspection continues
+2026-12-12 23:13:17 | INFO     | promotion | [ROOM RELOAD] Continuing the same room after its one allowed reload
+2026-12-12 23:13:17 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:13:18 | INFO     | promotion | [CHAT MESSAGE] platform=chaturbate public message delivery confirmed: room_count=1/2 total_run_count=2
+2026-12-12 23:13:18 | INFO     | promotion | [CHAT MESSAGE] First public message confirmed; waiting 5.0 seconds before the second
+2026-12-12 23:13:20 | WARNING  | promotion | [CHAT MESSAGE] platform=stripchat Send was clicked but delivery could not be confirmed; no duplicate retry will be attempted
+2026-12-12 23:13:20 | INFO     | promotion | [CHAT MESSAGE] Second public message attempted=True sent_confirmed=False status=send_not_confirmed
+2026-12-12 23:13:20 | INFO     | promotion | [VIDEO] Public player decoded a frame after 0.0s
+2026-12-12 23:13:20 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat attempted=True sent_confirmed=True status=sent_confirmed field=- class=-
+2026-12-12 23:13:20 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 3.9 seconds
+2026-12-12 23:13:20 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=0.0/0.0s
+2026-12-12 23:13:20 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_ready_video_not_ready
+2026-12-12 23:13:20 | INFO     | promotion | [VIDEO] playable_video_found=True visible=1 ready=1 elements=1
+2026-12-12 23:13:20 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/stripchat_selected_public_room_chat.png
+2026-12-12 23:13:20 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=10 skipped=0 attempted=10
+2026-12-12 23:13:20 | INFO     | promotion | [CHAT MESSAGE] Message attempt finished for this room; continuing public-room rotation (sent_confirmed=True)
+2026-12-12 23:13:20 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
+2026-12-12 23:13:20 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-12 23:13:21 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-12 23:13:21 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/lisa_schiele
+2026-12-12 23:13:21 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-12 23:13:21 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/lisa_schiele
+2026-12-12 23:13:21 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/lisa_schiele current=https://stripchat.com/lisa_schiele
+2026-12-12 23:13:21 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-12 23:13:21 | INFO     | promotion | [NAVIGATION] Opened next public room (11/∞): lisa_schiele — https://stripchat.com/lisa_schiele
+2026-12-12 23:13:22 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:13:22 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
+2026-12-12 23:13:22 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:13:23 | INFO     | promotion | [CHAT MESSAGE] Second public message attempted=False sent_confirmed=False status=composer_not_empty
+2026-12-12 23:13:23 | INFO     | promotion | [VIDEO] Public player decoded a frame after 0.0s
+2026-12-12 23:13:23 | INFO     | promotion | [CHAT MESSAGE] platform=chaturbate attempted=True sent_confirmed=True status=sent_confirmed field=- class=-
+2026-12-12 23:13:23 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 4.8 seconds
+2026-12-12 23:13:23 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=0.0/0.0s
+2026-12-12 23:13:23 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_ready_video_not_ready
+2026-12-12 23:13:23 | INFO     | promotion | [VIDEO] playable_video_found=True visible=1 ready=1 elements=1
+2026-12-12 23:13:23 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/chaturbate_selected_public_room_chat.png
+2026-12-12 23:13:23 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=3 skipped=0 attempted=3
+2026-12-12 23:13:23 | INFO     | promotion | [CHAT MESSAGE] Message attempt finished for this room; continuing public-room rotation (sent_confirmed=True)
+2026-12-12 23:13:23 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://chaturbate.com/
+2026-12-12 23:13:23 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-12 23:13:24 | WARNING  | promotion | [CLOUDFLARE] Interstitial detected on chaturbate (marker='just a moment'); performing ordinary page refresh 1/3 without interacting with the challenge
+2026-12-12 23:13:24 | INFO     | promotion | [CLOUDFLARE] Waiting up to 15.0 seconds after refresh 1/3; no challenge interaction will be attempted
+2026-12-12 23:13:27 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=1/2 total_run_count=15
+2026-12-12 23:13:27 | INFO     | promotion | [CHAT MESSAGE] First public message confirmed; waiting 5.0 seconds before the second
+2026-12-12 23:13:33 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=2/2 total_run_count=16
+2026-12-12 23:13:33 | INFO     | promotion | [PERF SUMMARY] platform=stripchat reason=periodic metrics={"platform": "stripchat", "stages": {"chat.send_message_call": {"average_seconds": 2.112, "count": 20, "max_seconds": 4.372, "min_seconds": 0.667, "total_seconds": 42.24}, "diagnostics.post_click_screenshot": {"average_seconds": 0.07, "count": 1, "max_seconds": 0.07, "min_seconds": 0.07, "total_seconds": 0.07}, "diagnostics.screenshot": {"average_seconds": 0.161, "count": 11, "max_seconds": 0.274, "min_seconds": 0.11, "total_seconds": 1.767}, "listing.dom_candidate_query": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.021, "total_seconds": 0.043}, "listing.scan": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.022, "total_seconds": 0.044}, "listing.scroll": {"average_seconds": 0.006, "count": 1, "max_seconds": 0.006, "min_seconds": 0.006, "total_seconds": 0.006}, "navigation.card_dom_lookup_click": {"average_seconds": 0.013, "count": 11, "max_seconds": 0.084, "min_seconds": 0.002, "total_seconds": 0.139}, "navigation.direct_fallback_request_excluded": {"average_seconds": 0.001, "count": 10, "max_seconds": 0.003, "min_seconds": 0.0, "total_seconds": 0.013}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 101, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.0}, "navigation.open_listing": {"average_seconds": 0.001, "count": 10, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.007}, "navigation.open_room": {"average_seconds": 0.556, "count": 11, "max_seconds": 0.926, "min_seconds": 0.154, "total_seconds": 6.116}, "navigation.room_to_chat_ready": {"average_seconds": 3.235, "count": 11, "max_seconds": 5.103, "min_seconds": 1.284, "total_seconds": 35.581}, "page.readiness_probe": {"average_seconds": 0.008, "count": 20, "max_seconds": 0.04, "min_seconds": 0.001, "total_seconds": 0.166}, "page.room_document_probe": {"average_seconds": 0.006, "count": 98, "max_seconds": 0.093, "min_seconds": 0.001, "total_seconds": 0.632}, "room.inspect_chat": {"average_seconds": 0.008, "count": 89, "max_seconds": 0.06, "min_seconds": 0.001, "total_seconds": 0.735}, "room.inspect_unlock": {"average_seconds": 0.006, "count": 89, "max_seconds": 0.045, "min_seconds": 0.001, "total_seconds": 0.515}, "room.inspect_video": {"average_seconds": 0.009, "count": 99, "max_seconds": 0.172, "min_seconds": 0.001, "total_seconds": 0.857}, "room.open_chat_panel": {"average_seconds": 0.003, "count": 11, "max_seconds": 0.007, "min_seconds": 0.001, "total_seconds": 0.031}, "site.cookie_consent": {"average_seconds": 0.003, "count": 1, "max_seconds": 0.003, "min_seconds": 0.003, "total_seconds": 0.003}, "site.entry_control": {"average_seconds": 1.538, "count": 3, "max_seconds": 1.587, "min_seconds": 1.484, "total_seconds": 4.615}, "site.inspect_public_page": {"average_seconds": 5.276, "count": 1, "max_seconds": 5.276, "min_seconds": 5.276, "total_seconds": 5.276}}}
+2026-12-12 23:13:33 | INFO     | promotion | [CHAT MESSAGE] Second public message attempted=True sent_confirmed=True status=sent_confirmed
+2026-12-12 23:13:33 | INFO     | promotion | [VIDEO] Public player decoded a frame after 0.0s
+2026-12-12 23:13:33 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat attempted=True sent_confirmed=True status=sent_confirmed field=- class=-
+2026-12-12 23:13:33 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 11.0 seconds
+2026-12-12 23:13:36 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=3.3/3.3s
+2026-12-12 23:13:36 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_ready_video_not_ready
+2026-12-12 23:13:36 | INFO     | promotion | [VIDEO] playable_video_found=True visible=1 ready=1 elements=1
+2026-12-12 23:13:37 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/stripchat_selected_public_room_chat.png
+2026-12-12 23:13:37 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=11 skipped=0 attempted=11
+2026-12-12 23:13:37 | INFO     | promotion | [CHAT MESSAGE] Message attempt finished for this room; continuing public-room rotation (sent_confirmed=True)
+2026-12-12 23:13:37 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
+2026-12-12 23:13:37 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-12 23:13:37 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-12 23:13:37 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/FayeLivingston
+2026-12-12 23:13:37 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-12 23:13:37 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/FayeLivingston
+2026-12-12 23:13:38 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/FayeLivingston current=https://stripchat.com/FayeLivingston
+2026-12-12 23:13:38 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-12 23:13:38 | INFO     | promotion | [NAVIGATION] Opened next public room (12/∞): LindaNocket — https://stripchat.com/FayeLivingston
+2026-12-12 23:13:38 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
+2026-12-12 23:13:38 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:13:38 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
+2026-12-12 23:13:38 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:13:39 | WARNING  | promotion | [CLOUDFLARE] Challenge remains after ordinary refresh 1/3; trying the next bounded refresh
+2026-12-12 23:13:39 | WARNING  | promotion | [CLOUDFLARE] Interstitial detected on chaturbate (marker='cloudflare'); performing ordinary page refresh 2/3 without interacting with the challenge
+2026-12-12 23:13:39 | INFO     | promotion | [CLOUDFLARE] Waiting up to 15.0 seconds after refresh 2/3; no challenge interaction will be attempted
+2026-12-12 23:13:40 | INFO     | promotion | [CLOUDFLARE] Interstitial cleared after ordinary refresh 2/3; continuing normal page checks
+2026-12-12 23:13:40 | INFO     | promotion | [PERF SUMMARY] platform=chaturbate reason=periodic metrics={"platform": "chaturbate", "stages": {"chat.send_message_call": {"average_seconds": 0.552, "count": 5, "max_seconds": 1.377, "min_seconds": 0.081, "total_seconds": 2.759}, "diagnostics.player_snapshot": {"average_seconds": 0.005, "count": 2, "max_seconds": 0.006, "min_seconds": 0.005, "total_seconds": 0.011}, "diagnostics.post_click_screenshot": {"average_seconds": 0.192, "count": 3, "max_seconds": 0.38, "min_seconds": 0.097, "total_seconds": 0.576}, "diagnostics.screenshot": {"average_seconds": 0.138, "count": 4, "max_seconds": 0.171, "min_seconds": 0.106, "total_seconds": 0.553}, "listing.dom_candidate_query": {"average_seconds": 0.037, "count": 49, "max_seconds": 0.234, "min_seconds": 0.013, "total_seconds": 1.804}, "listing.scan": {"average_seconds": 0.037, "count": 49, "max_seconds": 0.235, "min_seconds": 0.013, "total_seconds": 1.808}, "listing.scroll": {"average_seconds": 0.009, "count": 19, "max_seconds": 0.021, "min_seconds": 0.004, "total_seconds": 0.17}, "navigation.card_dom_lookup_click": {"average_seconds": 0.043, "count": 3, "max_seconds": 0.052, "min_seconds": 0.037, "total_seconds": 0.13}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 102, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.001}, "navigation.open_listing": {"average_seconds": 0.001, "count": 3, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.003}, "navigation.open_room": {"average_seconds": 0.251, "count": 3, "max_seconds": 0.451, "min_seconds": 0.143, "total_seconds": 0.753}, "navigation.refresh_page": {"average_seconds": 0.003, "count": 3, "max_seconds": 0.003, "min_seconds": 0.002, "total_seconds": 0.008}, "navigation.room_to_chat_ready": {"average_seconds": 0.415, "count": 3, "max_seconds": 0.896, "min_seconds": 0.155, "total_seconds": 1.244}, "page.readiness_probe": {"average_seconds": 0.027, "count": 11, "max_seconds": 0.168, "min_seconds": 0.001, "total_seconds": 0.299}, "page.room_document_probe": {"average_seconds": 0.004, "count": 100, "max_seconds": 0.015, "min_seconds": 0.001, "total_seconds": 0.416}, "room.inspect_chat": {"average_seconds": 0.008, "count": 102, "max_seconds": 0.037, "min_seconds": 0.003, "total_seconds": 0.838}, "room.inspect_unlock": {"average_seconds": 0.006, "count": 100, "max_seconds": 0.026, "min_seconds": 0.002, "total_seconds": 0.606}, "room.inspect_video": {"average_seconds": 0.003, "count": 134, "max_seconds": 0.063, "min_seconds": 0.001, "total_seconds": 0.426}, "room.open_chat_panel": {"average_seconds": 0.003, "count": 7, "max_seconds": 0.004, "min_seconds": 0.002, "total_seconds": 0.018}, "site.cookie_consent": {"average_seconds": 0.005, "count": 1, "max_seconds": 0.005, "min_seconds": 0.005, "total_seconds": 0.005}, "site.entry_control": {"average_seconds": 11.648, "count": 2, "max_seconds": 12.965, "min_seconds": 10.331, "total_seconds": 23.295}, "site.inspect_public_page": {"average_seconds": 5.463, "count": 1, "max_seconds": 5.463, "min_seconds": 5.463, "total_seconds": 5.463}}}
+2026-12-12 23:13:40 | WARNING  | promotion | [PAGE] Readiness timeout (configured public listing after room inspection); inspecting the DOM currently available
+2026-12-12 23:13:40 | INFO     | promotion | [DISCOVERY] Rebuilt Chaturbate candidate pool from the current listing DOM: 0 card(s)
+2026-12-12 23:13:40 | INFO     | promotion | [DISCOVERY] Current listing has no unused eligible cards; rescanning and scrolling for live candidates
+2026-12-12 23:13:41 | INFO     | promotion | [SCROLL] Looking for additional rooms after a skipped candidate: position=669/5542
+2026-12-12 23:13:42 | INFO     | promotion | [DISCOVERY] Refreshed listing yielded 59 eligible public room(s)
+2026-12-12 23:13:42 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://chaturbate.com/bbycris03/
+2026-12-12 23:13:42 | INFO     | promotion | [NAVIGATION] Public room link clicked from fresh DOM: https://chaturbate.com/bbycris03/ label='unnamed'
+2026-12-12 23:13:42 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/selected_room_card_after_click.png
+2026-12-12 23:13:42 | INFO     | promotion | [NAVIGATION] Chaturbate room URL verified after card click: https://chaturbate.com/bbycris03/
+2026-12-12 23:13:42 | INFO     | promotion | [NAVIGATION] Next candidate opened using card_click
+2026-12-12 23:13:42 | INFO     | promotion | [NAVIGATION] Opened next public room (4/∞): bbycris03 — https://chaturbate.com/bbycris03/
+2026-12-12 23:13:42 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:13:42 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:13:44 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=1/2 total_run_count=17
+2026-12-12 23:13:44 | INFO     | promotion | [CHAT MESSAGE] First public message confirmed; waiting 5.0 seconds before the second
+2026-12-12 23:13:47 | INFO     | promotion | [VIDEO] No Play/Live control (player_container_not_found); not skipping yet because chat has its own load budget
+2026-12-12 23:13:47 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:13:50 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=2/2 total_run_count=18
+2026-12-12 23:13:50 | INFO     | promotion | [CHAT MESSAGE] Second public message attempted=True sent_confirmed=True status=sent_confirmed
+2026-12-12 23:13:50 | INFO     | promotion | [VIDEO] Public player decoded a frame after 0.0s
+2026-12-12 23:13:50 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat attempted=True sent_confirmed=True status=sent_confirmed field=- class=-
+2026-12-12 23:13:50 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 8.8 seconds
+2026-12-12 23:13:50 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=0.5/0.4s
+2026-12-12 23:13:50 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_ready_video_not_ready
+2026-12-12 23:13:50 | INFO     | promotion | [VIDEO] playable_video_found=True visible=1 ready=1 elements=1
+2026-12-12 23:13:51 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/stripchat_selected_public_room_chat.png
+2026-12-12 23:13:51 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=12 skipped=0 attempted=12
+2026-12-12 23:13:51 | INFO     | promotion | [CHAT MESSAGE] Message attempt finished for this room; continuing public-room rotation (sent_confirmed=True)
+2026-12-12 23:13:51 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
+2026-12-12 23:13:51 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-12 23:13:52 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-12 23:13:52 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/LanelleFreemyer
+2026-12-12 23:13:52 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-12 23:13:52 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/LanelleFreemyer
+2026-12-12 23:13:52 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:13:52 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/LanelleFreemyer current=https://stripchat.com/LanelleFreemyer
+2026-12-12 23:13:52 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-12 23:13:52 | INFO     | promotion | [NAVIGATION] Opened next public room (13/∞): LanelleFreemyer — https://stripchat.com/LanelleFreemyer
+2026-12-12 23:13:52 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
+2026-12-12 23:13:53 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:13:53 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
+2026-12-12 23:13:53 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:13:53 | INFO     | promotion | [PERF SUMMARY] platform=stripchat reason=periodic metrics={"platform": "stripchat", "stages": {"chat.send_message_call": {"average_seconds": 2.071, "count": 22, "max_seconds": 4.372, "min_seconds": 0.667, "total_seconds": 45.557}, "diagnostics.post_click_screenshot": {"average_seconds": 0.07, "count": 1, "max_seconds": 0.07, "min_seconds": 0.07, "total_seconds": 0.07}, "diagnostics.screenshot": {"average_seconds": 0.169, "count": 13, "max_seconds": 0.318, "min_seconds": 0.11, "total_seconds": 2.203}, "listing.dom_candidate_query": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.021, "total_seconds": 0.043}, "listing.scan": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.022, "total_seconds": 0.044}, "listing.scroll": {"average_seconds": 0.006, "count": 1, "max_seconds": 0.006, "min_seconds": 0.006, "total_seconds": 0.006}, "navigation.card_dom_lookup_click": {"average_seconds": 0.011, "count": 13, "max_seconds": 0.084, "min_seconds": 0.002, "total_seconds": 0.145}, "navigation.direct_fallback_request_excluded": {"average_seconds": 0.001, "count": 12, "max_seconds": 0.003, "min_seconds": 0.0, "total_seconds": 0.014}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 115, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.0}, "navigation.open_listing": {"average_seconds": 0.001, "count": 12, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.009}, "navigation.open_room": {"average_seconds": 0.558, "count": 13, "max_seconds": 0.926, "min_seconds": 0.154, "total_seconds": 7.249}, "navigation.room_to_chat_ready": {"average_seconds": 3.274, "count": 12, "max_seconds": 5.103, "min_seconds": 1.284, "total_seconds": 39.291}, "page.readiness_probe": {"average_seconds": 0.008, "count": 23, "max_seconds": 0.04, "min_seconds": 0.001, "total_seconds": 0.174}, "page.room_document_probe": {"average_seconds": 0.006, "count": 111, "max_seconds": 0.093, "min_seconds": 0.001, "total_seconds": 0.689}, "room.inspect_chat": {"average_seconds": 0.008, "count": 100, "max_seconds": 0.06, "min_seconds": 0.001, "total_seconds": 0.796}, "room.inspect_unlock": {"average_seconds": 0.006, "count": 100, "max_seconds": 0.045, "min_seconds": 0.001, "total_seconds": 0.564}, "room.inspect_video": {"average_seconds": 0.008, "count": 112, "max_seconds": 0.172, "min_seconds": 0.001, "total_seconds": 0.907}, "room.open_chat_panel": {"average_seconds": 0.003, "count": 13, "max_seconds": 0.007, "min_seconds": 0.001, "total_seconds": 0.035}, "site.cookie_consent": {"average_seconds": 0.003, "count": 1, "max_seconds": 0.003, "min_seconds": 0.003, "total_seconds": 0.003}, "site.entry_control": {"average_seconds": 1.538, "count": 3, "max_seconds": 1.587, "min_seconds": 1.484, "total_seconds": 4.615}, "site.inspect_public_page": {"average_seconds": 5.276, "count": 1, "max_seconds": 5.276, "min_seconds": 5.276, "total_seconds": 5.276}}}
+2026-12-12 23:13:57 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=1/2 total_run_count=19
+2026-12-12 23:13:57 | INFO     | promotion | [CHAT MESSAGE] First public message confirmed; waiting 5.0 seconds before the second
+2026-12-12 23:13:58 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:14:00 | INFO     | promotion | [PERF SUMMARY] platform=chaturbate reason=periodic metrics={"platform": "chaturbate", "stages": {"chat.send_message_call": {"average_seconds": 0.552, "count": 5, "max_seconds": 1.377, "min_seconds": 0.081, "total_seconds": 2.759}, "diagnostics.player_snapshot": {"average_seconds": 0.005, "count": 2, "max_seconds": 0.006, "min_seconds": 0.005, "total_seconds": 0.011}, "diagnostics.post_click_screenshot": {"average_seconds": 0.16, "count": 4, "max_seconds": 0.38, "min_seconds": 0.063, "total_seconds": 0.639}, "diagnostics.screenshot": {"average_seconds": 0.138, "count": 4, "max_seconds": 0.171, "min_seconds": 0.106, "total_seconds": 0.553}, "listing.dom_candidate_query": {"average_seconds": 0.045, "count": 52, "max_seconds": 0.241, "min_seconds": 0.013, "total_seconds": 2.344}, "listing.scan": {"average_seconds": 0.045, "count": 52, "max_seconds": 0.241, "min_seconds": 0.013, "total_seconds": 2.349}, "listing.scroll": {"average_seconds": 0.015, "count": 20, "max_seconds": 0.129, "min_seconds": 0.004, "total_seconds": 0.299}, "navigation.card_dom_lookup_click": {"average_seconds": 0.054, "count": 4, "max_seconds": 0.086, "min_seconds": 0.037, "total_seconds": 0.215}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 150, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.001}, "navigation.open_listing": {"average_seconds": 0.001, "count": 3, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.003}, "navigation.open_room": {"average_seconds": 0.227, "count": 4, "max_seconds": 0.451, "min_seconds": 0.143, "total_seconds": 0.91}, "navigation.refresh_page": {"average_seconds": 0.003, "count": 3, "max_seconds": 0.003, "min_seconds": 0.002, "total_seconds": 0.008}, "navigation.room_to_chat_ready": {"average_seconds": 0.415, "count": 3, "max_seconds": 0.896, "min_seconds": 0.155, "total_seconds": 1.244}, "page.readiness_probe": {"average_seconds": 0.027, "count": 11, "max_seconds": 0.168, "min_seconds": 0.001, "total_seconds": 0.299}, "page.room_document_probe": {"average_seconds": 0.004, "count": 148, "max_seconds": 0.015, "min_seconds": 0.001, "total_seconds": 0.588}, "room.inspect_chat": {"average_seconds": 0.008, "count": 151, "max_seconds": 0.037, "min_seconds": 0.003, "total_seconds": 1.228}, "room.inspect_unlock": {"average_seconds": 0.006, "count": 148, "max_seconds": 0.026, "min_seconds": 0.002, "total_seconds": 0.842}, "room.inspect_video": {"average_seconds": 0.003, "count": 182, "max_seconds": 0.063, "min_seconds": 0.001, "total_seconds": 0.547}, "room.open_chat_panel": {"average_seconds": 0.003, "count": 10, "max_seconds": 0.009, "min_seconds": 0.002, "total_seconds": 0.033}, "site.cookie_consent": {"average_seconds": 0.005, "count": 1, "max_seconds": 0.005, "min_seconds": 0.005, "total_seconds": 0.005}, "site.entry_control": {"average_seconds": 11.648, "count": 2, "max_seconds": 12.965, "min_seconds": 10.331, "total_seconds": 23.295}, "site.inspect_public_page": {"average_seconds": 5.463, "count": 1, "max_seconds": 5.463, "min_seconds": 5.463, "total_seconds": 5.463}}}
+2026-12-12 23:14:00 | WARNING  | promotion | [ROOM FILTER] Public chat composer did not become ready within the room-load budget; video readiness was not used to decide chat availability
+2026-12-12 23:14:00 | INFO     | promotion | [ROOM RELOAD] Evaluating same-room reload: reason=chat_composer_not_ready_after_timeout already_reloaded=False
+2026-12-12 23:14:00 | WARNING  | promotion | [ROOM RELOAD] Public-room UI was not ready; refreshing the same room once before skipping it
+2026-12-12 23:14:00 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room after one reload)
+2026-12-12 23:14:02 | INFO     | promotion | [PAGE] Ready: state=interactive phase=public room after one reload
+2026-12-12 23:14:02 | INFO     | promotion | [ROOM RELOAD] Refreshed the same public room; room inspection continues
+2026-12-12 23:14:02 | INFO     | promotion | [ROOM RELOAD] Continuing the same room after its one allowed reload
+2026-12-12 23:14:02 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+
+[PUBLIC ROOM CANDIDATES]
+# 1  LindaNocket  https://stripchat.com/LindaNocket
+# 2  AngeLeeen  https://stripchat.com/AngeLeeen
+# 3  RaiArgand  https://stripchat.com/RaiArgand
+# 4  Angell_Wild  https://stripchat.com/Angell_Wild
+# 5  Maya_Cote  https://stripchat.com/Maya_Cote
+# 6  LanelleFreemyer  https://stripchat.com/LanelleFreemyer
+# 7  Sexy_nika_xxx  https://stripchat.com/Sexy_nika_xxx
+# 8  MaradithBackshet  https://stripchat.com/MaradithBackshet
+# 9  KatteMoss  https://stripchat.com/KatteMoss
+#10  VictoriaSecretXXX  https://stripchat.com/VictoriaSecretXXX
+#11  LindaNocket  https://stripchat.com/Ivy__bae
+#12  LindaNocket  https://stripchat.com/FayeLivingston
+#13  FrediaPfeiff  https://stripchat.com/FrediaPfeiff
+#14  NikiLeino  https://stripchat.com/NikiLeino
+#15  EliseLetarte  https://stripchat.com/EliseLetarte
+#16  Verosikasexy  https://stripchat.com/Verosikasexy
+#17  MaraMillis  https://stripchat.com/MaraMillis
+#18  TariLechliter  https://stripchat.com/TariLechliter
+#19  LydaDrozdenko  https://stripchat.com/LydaDrozdenko
+#20  ALittleSurprise  https://stripchat.com/ALittleSurprise
+#21  TeneshaSelden  https://stripchat.com/TeneshaSelden
+#22  jennybeen  https://stripchat.com/jennybeen
+#23  FrediaPfeiff  https://stripchat.com/JulioPetre
+#24  FrediaPfeiff  https://stripchat.com/lucylia_
+#25  ThereseTonetti  https://stripchat.com/ThereseTonetti
+#26  MystiqueXXX  https://stripchat.com/MystiqueXXX
+#27  AlanaHurd_  https://stripchat.com/AlanaHurd_
+#28  Hahaha_ha2  https://stripchat.com/Hahaha_ha2
+#29  NensySafrons  https://stripchat.com/NensySafrons
+#30  lisa_schiele  https://stripchat.com/lisa_schiele
+#31  AmandaPirs  https://stripchat.com/AmandaPirs
+#32  SlyArete  https://stripchat.com/SlyArete
+#33  SinfulSienna  https://stripchat.com/SinfulSienna
+#34  Your_Future_Ex_GF  https://stripchat.com/Your_Future_Ex_GF
+#35  ThereseTonetti  https://stripchat.com/WetPantiess
+#36  ThereseTonetti  https://stripchat.com/Erosyne
+
+[CHAT UI INSPECTION]
+Visible chat containers: 10
+Visible chat composer fields: 1
+Visible chat-related controls: 4
+Message contents read: no
+01. tag=input type=text role=- enabled=True
+
+[PUBLIC ROOM CANDIDATES]
+# 1  beckymadsons  https://chaturbate.com/beckymadsons/
+# 2  pafosstar  https://chaturbate.com/pafosstar/
+# 3  502_error  https://chaturbate.com/502_error/
+# 4  oke_doke  https://chaturbate.com/oke_doke/
+# 5  scarletterose_504259  https://chaturbate.com/scarletterose_504259/
+# 6  libbyshepard  https://chaturbate.com/libbyshepard/
+# 7  germaine_jones  https://chaturbate.com/germaine_jones/
+# 8  _marvelous_time_  https://chaturbate.com/_marvelous_time_/
+# 9  PROMOTED  https://chaturbate.com/sticky_bun/
+#10  maddiebryggs  https://chaturbate.com/maddiebryggs/
+#11  vixenp  https://chaturbate.com/vixenp/
+#12  eleanorka  https://chaturbate.com/eleanorka/
+#13  roselyn_rose  https://chaturbate.com/roselyn_rose/
+#14  sonya_kelsey  https://chaturbate.com/sonya_kelsey/
+#15  ana__lingus  https://chaturbate.com/ana__lingus/
+#16  cyanide_candys  https://chaturbate.com/cyanide_candys/
+#17  minimollyq  https://chaturbate.com/minimollyq/
+#18  shiny_lily  https://chaturbate.com/shiny_lily/
+#19  loving_ladies  https://chaturbate.com/loving_ladies/
+#20  golden_alinee  https://chaturbate.com/golden_alinee/
+#21  loollypop24  https://chaturbate.com/loollypop24/
+#22  welcome2pleasureland  https://chaturbate.com/welcome2pleasureland/
+#23  letiziafulkers1  https://chaturbate.com/letiziafulkers1/
+#24  julcy_peach  https://chaturbate.com/julcy_peach/
+#25  _blackbee_  https://chaturbate.com/_blackbee_/
+#26  _healing_hottie_  https://chaturbate.com/_healing_hottie_/
+#27  laila_live  https://chaturbate.com/laila_live/
+#28  crazybabyyy  https://chaturbate.com/crazybabyyy/
+#29  petitebrat  https://chaturbate.com/petitebrat/
+#30  lucylia_  https://chaturbate.com/lucylia_/
+#31  _monnytoon_  https://chaturbate.com/_monnytoon_/
+#32  kira0541  https://chaturbate.com/kira0541/
+#33  pinkypuppa  https://chaturbate.com/pinkypuppa/
+#34  katyerave  https://chaturbate.com/katyerave/
+#35  keutypie  https://chaturbate.com/keutypie/
+#36  hayleex  https://chaturbate.com/hayleex/
+#37  bunnybonn1e  https://chaturbate.com/bunnybonn1e/
+#38  yeepshyy  https://chaturbate.com/yeepshyy/
+#39  indulgencex  https://chaturbate.com/indulgencex/
+#40  anabel054  https://chaturbate.com/anabel054/
+#41  bellapazzia13  https://chaturbate.com/bellapazzia13/
+#42  emilyfinne  https://chaturbate.com/emilyfinne/
+#43  nicdani_1  https://chaturbate.com/nicdani_1/
+#44  erikabee  https://chaturbate.com/erikabee/
+#45  sweety_rinushka_  https://chaturbate.com/sweety_rinushka_/
+#46  alex_saeli  https://chaturbate.com/alex_saeli/
+#47  surfergirl121  https://chaturbate.com/surfergirl121/
+#48  falinecrosthwaite  https://chaturbate.com/falinecrosthwaite/
+#49  anette_belorie  https://chaturbate.com/anette_belorie/
+#50  taanni_bc  https://chaturbate.com/taanni_bc/
+#51  scandidreamgirl  https://chaturbate.com/scandidreamgirl/
+#52  mbca  https://chaturbate.com/mbca/
+#53  bbycris03  https://chaturbate.com/bbycris03/
+#54  kitty__sophie  https://chaturbate.com/kitty__sophie/
+#55  boysgang_sex  https://chaturbate.com/boysgang_sex/
+#56  ajuicyanastasia  https://chaturbate.com/ajuicyanastasia/
+#57  sweetteets24  https://chaturbate.com/sweetteets24/
+#58  val_baby  https://chaturbate.com/val_baby/
+#59  jade49  https://chaturbate.com/jade49/
+#60  bluuemarine  https://chaturbate.com/bluuemarine/
+
+[CHAT UI INSPECTION]
+Visible chat containers: 10
+Visible chat composer fields: 1
+Visible chat-related controls: 12
+Message contents read: no
+01. tag=div type=- role=- enabled=True
+
+[CHAT UI INSPECTION]
+Visible chat containers: 10
+Visible chat composer fields: 1
+Visible chat-related controls: 3
+Message contents read: no
+01. tag=input type=text role=- enabled=True
+
+[CHAT UI INSPECTION]
+Visible chat containers: 10
+Visible chat composer fields: 1
+Visible chat-related controls: 4
+Message contents read: no
+01. tag=input type=text role=- enabled=True
+
+[CHAT UI INSPECTION]
+Visible chat containers: 10
+Visible chat composer fields: 1
+Visible chat-related controls: 4
+Message contents read: no
+01. tag=input type=text role=- enabled=True
+
+[CHAT UI INSPECTION]
+Visible chat containers: 10
+Visible chat composer fields: 1
+Visible chat-related controls: 3
+Message contents read: no
+01. tag=input type=text role=- enabled=True
+
+[CHAT UI INSPECTION]
+Visible chat containers: 10
+Visible chat composer fields: 1
+Visible chat-related controls: 13
+Message contents read: no
+01. tag=div type=- role=- enabled=True
+
+[CHAT UI INSPECTION]
+Visible chat containers: 10
+Visible chat composer fields: 1
+Visible chat-related controls: 3
+Message contents read: no
+01. tag=input type=text role=- enabled=True
+
+[CHAT UI INSPECTION]
+Visible chat containers: 10
+Visible chat composer fields: 1
+Visible chat-related controls: 3
+Message contents read: no
+01. tag=input type=text role=- enabled=True
+
+[CHAT UI INSPECTION]
+Visible chat containers: 10
+Visible chat composer fields: 1
+Visible chat-related controls: 4
+Message contents read: no
+01. tag=input type=text role=- enabled=True
+
+[CHAT UI INSPECTION]
+Visible chat containers: 10
+Visible chat composer fields: 1
+Visible chat-related controls: 3
+Message contents read: no
+01. tag=input type=text role=- enabled=True
+
+[CHAT UI INSPECTION]
+Visible chat containers: 10
+Visible chat composer fields: 1
+Visible chat-related controls: 4
+Message contents read: no
+01. tag=input type=text role=- enabled=True
+
+[CHAT UI INSPECTION]
+Visible chat containers: 10
+Visible chat composer fields: 1
+Visible chat-related controls: 13
+Message contents read: no
+01. tag=div type=- role=- enabled=True
+
+[CHAT UI INSPECTION]
+Visible chat containers: 10
+Visible chat composer fields: 1
+Visible chat-related controls: 4
+Message contents read: no
+01. tag=input type=text role=- enabled=True
+
+[CHAT UI INSPECTION]
+Visible chat containers: 10
+Visible chat composer fields: 1
+Visible chat-related controls: 3
+Message contents read: no
+01. tag=input type=text role=- enabled=True
+
+[CHAT UI INSPECTION]
+Visible chat containers: 10
+Visible chat composer fields: 1
+Visible chat-related controls: 3
+Message contents read: no
+01. tag=input type=text role=- enabled=True
+
+[CHAT UI INSPECTION]2026-12-12 23:14:05 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=2/2 total_run_count=20
+2026-12-12 23:14:05 | INFO     | promotion | [CHAT MESSAGE] Second public message attempted=True sent_confirmed=True status=sent_confirmed
+2026-12-12 23:14:05 | INFO     | promotion | [VIDEO] Public player decoded a frame after 0.0s
+2026-12-12 23:14:05 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat attempted=True sent_confirmed=True status=sent_confirmed field=- class=-
+2026-12-12 23:14:05 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 8.6 seconds
+2026-12-12 23:14:05 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=0.2/0.2s
+2026-12-12 23:14:05 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_ready_video_not_ready
+2026-12-12 23:14:05 | INFO     | promotion | [VIDEO] playable_video_found=True visible=1 ready=1 elements=1
+2026-12-12 23:14:05 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/stripchat_selected_public_room_chat.png
+2026-12-12 23:14:05 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=13 skipped=0 attempted=13
+2026-12-12 23:14:05 | INFO     | promotion | [CHAT MESSAGE] Message attempt finished for this room; continuing public-room rotation (sent_confirmed=True)
+2026-12-12 23:14:05 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
+2026-12-12 23:14:05 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-12 23:14:06 | INFO     | promotion | [VIDEO] Public player decoded a frame after 3.4s
+2026-12-12 23:14:06 | INFO     | promotion | [CHAT MESSAGE] platform=chaturbate attempted=False sent_confirmed=False status=public_composer_element_not_found field=- class=-
+2026-12-12 23:14:06 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 14.7 seconds
+2026-12-12 23:14:06 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-12 23:14:06 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/SlyArete
+2026-12-12 23:14:06 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-12 23:14:06 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/SlyArete
+2026-12-12 23:14:07 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/SlyArete current=https://stripchat.com/SlyArete
+2026-12-12 23:14:07 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-12 23:14:07 | INFO     | promotion | [NAVIGATION] Opened next public room (14/∞): SlyArete — https://stripchat.com/SlyArete
+2026-12-12 23:14:07 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:14:07 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
+2026-12-12 23:14:07 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:14:11 | INFO     | promotion | [ROOM DWELL] elapsed=5.1/11.1s after public chat and video became ready
+2026-12-12 23:14:12 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=1/2 total_run_count=21
+2026-12-12 23:14:12 | INFO     | promotion | [CHAT MESSAGE] First public message confirmed; waiting 5.0 seconds before the second
+2026-12-12 23:14:16 | INFO     | promotion | [ROOM DWELL] elapsed=10.3/11.1s after public chat and video became ready
+2026-12-12 23:14:17 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=11.1/11.1s
+2026-12-12 23:14:17 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_ready_video_not_ready
+2026-12-12 23:14:17 | INFO     | promotion | [VIDEO] playable_video_found=True visible=1 ready=1 elements=1
+2026-12-12 23:14:17 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/chaturbate_selected_public_room_chat.png
+2026-12-12 23:14:17 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=4 skipped=0 attempted=4
+2026-12-12 23:14:17 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://chaturbate.com/
+2026-12-12 23:14:17 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-12 23:14:17 | WARNING  | promotion | [CLOUDFLARE] Interstitial detected on chaturbate (marker='just a moment'); performing ordinary page refresh 3/3 without interacting with the challenge
+2026-12-12 23:14:17 | INFO     | promotion | [CLOUDFLARE] Waiting up to 15.0 seconds after refresh 3/3; no challenge interaction will be attempted
+2026-12-12 23:14:19 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=2/2 total_run_count=22
+2026-12-12 23:14:19 | INFO     | promotion | [PERF SUMMARY] platform=stripchat reason=periodic metrics={"platform": "stripchat", "stages": {"chat.send_message_call": {"average_seconds": 1.979, "count": 26, "max_seconds": 4.372, "min_seconds": 0.482, "total_seconds": 51.449}, "diagnostics.post_click_screenshot": {"average_seconds": 0.07, "count": 1, "max_seconds": 0.07, "min_seconds": 0.07, "total_seconds": 0.07}, "diagnostics.screenshot": {"average_seconds": 0.17, "count": 14, "max_seconds": 0.318, "min_seconds": 0.11, "total_seconds": 2.378}, "listing.dom_candidate_query": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.021, "total_seconds": 0.043}, "listing.scan": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.022, "total_seconds": 0.044}, "listing.scroll": {"average_seconds": 0.006, "count": 1, "max_seconds": 0.006, "min_seconds": 0.006, "total_seconds": 0.006}, "navigation.card_dom_lookup_click": {"average_seconds": 0.011, "count": 14, "max_seconds": 0.084, "min_seconds": 0.002, "total_seconds": 0.152}, "navigation.direct_fallback_request_excluded": {"average_seconds": 0.001, "count": 13, "max_seconds": 0.003, "min_seconds": 0.0, "total_seconds": 0.017}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 131, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.001}, "navigation.open_listing": {"average_seconds": 0.001, "count": 13, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.01}, "navigation.open_room": {"average_seconds": 0.595, "count": 14, "max_seconds": 1.078, "min_seconds": 0.154, "total_seconds": 8.327}, "navigation.room_to_chat_ready": {"average_seconds": 3.37, "count": 14, "max_seconds": 5.103, "min_seconds": 1.284, "total_seconds": 47.181}, "page.readiness_probe": {"average_seconds": 0.007, "count": 25, "max_seconds": 0.04, "min_seconds": 0.001, "total_seconds": 0.181}, "page.room_document_probe": {"average_seconds": 0.009, "count": 128, "max_seconds": 0.372, "min_seconds": 0.001, "total_seconds": 1.151}, "room.inspect_chat": {"average_seconds": 0.008, "count": 117, "max_seconds": 0.092, "min_seconds": 0.001, "total_seconds": 0.971}, "room.inspect_unlock": {"average_seconds": 0.006, "count": 117, "max_seconds": 0.06, "min_seconds": 0.001, "total_seconds": 0.717}, "room.inspect_video": {"average_seconds": 0.008, "count": 130, "max_seconds": 0.172, "min_seconds": 0.001, "total_seconds": 0.984}, "room.open_chat_panel": {"average_seconds": 0.003, "count": 14, "max_seconds": 0.007, "min_seconds": 0.001, "total_seconds": 0.036}, "site.cookie_consent": {"average_seconds": 0.003, "count": 1, "max_seconds": 0.003, "min_seconds": 0.003, "total_seconds": 0.003}, "site.entry_control": {"average_seconds": 1.538, "count": 3, "max_seconds": 1.587, "min_seconds": 1.484, "total_seconds": 4.615}, "site.inspect_public_page": {"average_seconds": 5.276, "count": 1, "max_seconds": 5.276, "min_seconds": 5.276, "total_seconds": 5.276}}}
+2026-12-12 23:14:19 | INFO     | promotion | [CHAT MESSAGE] Second public message attempted=True sent_confirmed=True status=sent_confirmed
+2026-12-12 23:14:19 | INFO     | promotion | [VIDEO] Public player decoded a frame after 0.0s
+2026-12-12 23:14:19 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat attempted=True sent_confirmed=True status=sent_confirmed field=- class=-
+2026-12-12 23:14:19 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 4.7 seconds
+2026-12-12 23:14:19 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=0.0/0.0s
+2026-12-12 23:14:19 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_ready_video_not_ready
+2026-12-12 23:14:19 | INFO     | promotion | [VIDEO] playable_video_found=True visible=1 ready=1 elements=1
+2026-12-12 23:14:19 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/stripchat_selected_public_room_chat.png
+2026-12-12 23:14:19 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=14 skipped=0 attempted=14
+2026-12-12 23:14:19 | INFO     | promotion | [CHAT MESSAGE] Message attempt finished for this room; continuing public-room rotation (sent_confirmed=True)
+2026-12-12 23:14:19 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://stripchat.com/
+2026-12-12 23:14:19 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-12 23:14:20 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-12 23:14:20 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://stripchat.com/WetPantiess
+2026-12-12 23:14:20 | WARNING  | promotion | [NAVIGATION] Card click failed (RuntimeError); retrying the same public room through its validated official URL
+2026-12-12 23:14:20 | WARNING  | promotion | [NAVIGATION] Configured room card was not found; opening the configured public URL directly: https://stripchat.com/WetPantiess
+2026-12-12 23:14:20 | INFO     | promotion | [NAVIGATION] Direct public-room request dispatched: requested=https://stripchat.com/WetPantiess current=https://stripchat.com/WetPantiess
+2026-12-12 23:14:20 | INFO     | promotion | [NAVIGATION] Next candidate opened using direct_navigation
+2026-12-12 23:14:20 | INFO     | promotion | [NAVIGATION] Opened next public room (15/∞): ThereseTonetti — https://stripchat.com/WetPantiess
+2026-12-12 23:14:20 | INFO     | promotion | [ROOM LOAD] Waiting for document readiness: state=loading body=False
+2026-12-12 23:14:21 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:14:21 | INFO     | promotion | [CHAT] root_found=false candidates=0 containers=0 composers=0 ready_state=interactive; continuing structural detection
+2026-12-12 23:14:21 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:14:27 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat public message delivery confirmed: room_count=1/2 total_run_count=23
+2026-12-12 23:14:27 | INFO     | promotion | [CHAT MESSAGE] First public message confirmed; waiting 5.0 seconds before the second
+2026-12-12 23:14:32 | INFO     | promotion | [CHAT MESSAGE] Second public message attempted=False sent_confirmed=False status=protective_gate
+2026-12-12 23:14:32 | WARNING  | promotion | [ACCESS GATE] stripchat presented a protective/access gate (gate_inspection_unavailable, marker=None); stopping only this platform worker without a manual prompt
+2026-12-12 23:14:32 | INFO     | promotion | [CHAT MESSAGE] platform=stripchat attempted=True sent_confirmed=True status=sent_confirmed field=- class=-
+2026-12-12 23:14:32 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 12.4 seconds
+2026-12-12 23:14:32 | WARNING  | promotion | [ACCESS GATE] stripchat presented a protective/access gate (gate_inspection_unavailable, marker=None); stopping only this platform worker without a manual prompt
+2026-12-12 23:14:32 | WARNING  | promotion | [ACCESS GATE] stripchat worker stopped; the other platform continues
+2026-12-12 23:14:32 | INFO     | promotion | [PERF SUMMARY] platform=stripchat reason=worker_stopped_by_access_gate metrics={"platform": "stripchat", "stages": {"chat.send_message_call": {"average_seconds": 1.92, "count": 28, "max_seconds": 4.372, "min_seconds": 0.034, "total_seconds": 53.77}, "diagnostics.post_click_screenshot": {"average_seconds": 0.07, "count": 1, "max_seconds": 0.07, "min_seconds": 0.07, "total_seconds": 0.07}, "diagnostics.screenshot": {"average_seconds": 0.167, "count": 15, "max_seconds": 0.318, "min_seconds": 0.11, "total_seconds": 2.51}, "listing.dom_candidate_query": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.021, "total_seconds": 0.043}, "listing.scan": {"average_seconds": 0.022, "count": 2, "max_seconds": 0.022, "min_seconds": 0.022, "total_seconds": 0.044}, "listing.scroll": {"average_seconds": 0.006, "count": 1, "max_seconds": 0.006, "min_seconds": 0.006, "total_seconds": 0.006}, "navigation.card_dom_lookup_click": {"average_seconds": 0.01, "count": 15, "max_seconds": 0.084, "min_seconds": 0.002, "total_seconds": 0.154}, "navigation.direct_fallback_request_excluded": {"average_seconds": 0.001, "count": 14, "max_seconds": 0.003, "min_seconds": 0.0, "total_seconds": 0.018}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 144, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.001}, "navigation.open_listing": {"average_seconds": 0.001, "count": 14, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.01}, "navigation.open_room": {"average_seconds": 0.594, "count": 15, "max_seconds": 1.078, "min_seconds": 0.154, "total_seconds": 8.907}, "navigation.room_to_chat_ready": {"average_seconds": 3.451, "count": 15, "max_seconds": 5.103, "min_seconds": 1.284, "total_seconds": 51.77}, "page.readiness_probe": {"average_seconds": 0.008, "count": 27, "max_seconds": 0.04, "min_seconds": 0.001, "total_seconds": 0.212}, "page.room_document_probe": {"average_seconds": 0.008, "count": 141, "max_seconds": 0.372, "min_seconds": 0.001, "total_seconds": 1.191}, "room.inspect_chat": {"average_seconds": 0.008, "count": 129, "max_seconds": 0.092, "min_seconds": 0.001, "total_seconds": 1.024}, "room.inspect_unlock": {"average_seconds": 0.006, "count": 129, "max_seconds": 0.06, "min_seconds": 0.001, "total_seconds": 0.752}, "room.inspect_video": {"average_seconds": 0.007, "count": 143, "max_seconds": 0.172, "min_seconds": 0.001, "total_seconds": 1.028}, "room.open_chat_panel": {"average_seconds": 0.003, "count": 15, "max_seconds": 0.007, "min_seconds": 0.001, "total_seconds": 0.038}, "site.cookie_consent": {"average_seconds": 0.003, "count": 1, "max_seconds": 0.003, "min_seconds": 0.003, "total_seconds": 0.003}, "site.entry_control": {"average_seconds": 1.538, "count": 3, "max_seconds": 1.587, "min_seconds": 1.484, "total_seconds": 4.615}, "site.inspect_public_page": {"average_seconds": 5.276, "count": 1, "max_seconds": 5.276, "min_seconds": 5.276, "total_seconds": 5.276}}}
+2026-12-12 23:14:33 | WARNING  | promotion | [CLOUDFLARE] Challenge remains after 3 ordinary refreshes and passive grace periods; chaturbate will now wait indefinitely for the normal public page. No further refresh or challenge interaction will be attempted.
+2026-12-12 23:15:33 | INFO     | promotion | [CLOUDFLARE] Still waiting for chaturbate; challenge remains visible. Passive check #12; next check in 5.0 seconds.
+2026-12-12 23:16:33 | INFO     | promotion | [CLOUDFLARE] Still waiting for chaturbate; challenge remains visible. Passive check #24; next check in 5.0 seconds.
+2026-12-12 23:16:43 | INFO     | promotion | [CLOUDFLARE] Challenge cleared; ordinary public page is ready (route=landing, url=https://chaturbate.com/). Resuming chaturbate.
+2026-12-12 23:16:43 | INFO     | promotion | [PERF SUMMARY] platform=chaturbate reason=periodic metrics={"platform": "chaturbate", "stages": {"chat.send_message_call": {"average_seconds": 0.495, "count": 6, "max_seconds": 1.377, "min_seconds": 0.081, "total_seconds": 2.972}, "diagnostics.player_snapshot": {"average_seconds": 0.005, "count": 2, "max_seconds": 0.006, "min_seconds": 0.005, "total_seconds": 0.011}, "diagnostics.post_click_screenshot": {"average_seconds": 0.16, "count": 4, "max_seconds": 0.38, "min_seconds": 0.063, "total_seconds": 0.639}, "diagnostics.screenshot": {"average_seconds": 0.141, "count": 5, "max_seconds": 0.171, "min_seconds": 0.106, "total_seconds": 0.704}, "listing.dom_candidate_query": {"average_seconds": 0.045, "count": 52, "max_seconds": 0.241, "min_seconds": 0.013, "total_seconds": 2.344}, "listing.scan": {"average_seconds": 0.045, "count": 52, "max_seconds": 0.241, "min_seconds": 0.013, "total_seconds": 2.349}, "listing.scroll": {"average_seconds": 0.015, "count": 20, "max_seconds": 0.129, "min_seconds": 0.004, "total_seconds": 0.299}, "navigation.card_dom_lookup_click": {"average_seconds": 0.054, "count": 4, "max_seconds": 0.086, "min_seconds": 0.037, "total_seconds": 0.215}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 151, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.001}, "navigation.open_listing": {"average_seconds": 0.001, "count": 4, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.003}, "navigation.open_room": {"average_seconds": 0.227, "count": 4, "max_seconds": 0.451, "min_seconds": 0.143, "total_seconds": 0.91}, "navigation.refresh_page": {"average_seconds": 0.004, "count": 4, "max_seconds": 0.007, "min_seconds": 0.002, "total_seconds": 0.015}, "navigation.room_to_chat_ready": {"average_seconds": 0.363, "count": 4, "max_seconds": 0.896, "min_seconds": 0.155, "total_seconds": 1.452}, "page.readiness_probe": {"average_seconds": 0.024, "count": 13, "max_seconds": 0.168, "min_seconds": 0.001, "total_seconds": 0.311}, "page.room_document_probe": {"average_seconds": 0.004, "count": 149, "max_seconds": 0.015, "min_seconds": 0.001, "total_seconds": 0.592}, "room.inspect_chat": {"average_seconds": 0.008, "count": 152, "max_seconds": 0.037, "min_seconds": 0.003, "total_seconds": 1.234}, "room.inspect_unlock": {"average_seconds": 0.006, "count": 149, "max_seconds": 0.026, "min_seconds": 0.002, "total_seconds": 0.852}, "room.inspect_video": {"average_seconds": 0.004, "count": 194, "max_seconds": 0.097, "min_seconds": 0.001, "total_seconds": 0.682}, "room.open_chat_panel": {"average_seconds": 0.003, "count": 10, "max_seconds": 0.009, "min_seconds": 0.002, "total_seconds": 0.033}, "site.cookie_consent": {"average_seconds": 0.005, "count": 1, "max_seconds": 0.005, "min_seconds": 0.005, "total_seconds": 0.005}, "site.entry_control": {"average_seconds": 11.648, "count": 2, "max_seconds": 12.965, "min_seconds": 10.331, "total_seconds": 23.295}, "site.inspect_public_page": {"average_seconds": 5.463, "count": 1, "max_seconds": 5.463, "min_seconds": 5.463, "total_seconds": 5.463}}}
+2026-12-12 23:16:43 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-12 23:16:43 | INFO     | promotion | [DISCOVERY] Rebuilt Chaturbate candidate pool from the current listing DOM: 60 card(s)
+2026-12-12 23:16:43 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://chaturbate.com/laila_live/
+2026-12-12 23:16:43 | INFO     | promotion | [NAVIGATION] Public room link clicked from fresh DOM: https://chaturbate.com/laila_live/ label='unnamed'
+2026-12-12 23:16:43 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/selected_room_card_after_click.png
+2026-12-12 23:16:43 | INFO     | promotion | [NAVIGATION] Chaturbate room URL verified after card click: https://chaturbate.com/laila_live/
+2026-12-12 23:16:43 | INFO     | promotion | [NAVIGATION] Next candidate opened using card_click
+2026-12-12 23:16:43 | INFO     | promotion | [NAVIGATION] Opened next public room (5/∞): laila_live — https://chaturbate.com/laila_live/
+2026-12-12 23:16:43 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:16:43 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:16:49 | INFO     | promotion | [VIDEO] Play/Live control check: clicked=False status=player_container_not_found kind=-
+2026-12-12 23:16:54 | INFO     | promotion | [VIDEO] Player did not decode a frame before the wait deadline (10.0s)
+2026-12-12 23:16:54 | INFO     | promotion | [CHAT MESSAGE] platform=chaturbate attempted=False sent_confirmed=False status=public_composer_element_not_found field=- class=-
+2026-12-12 23:16:54 | INFO     | promotion | [ROOM DWELL] Holding ready public room for random 3.5 seconds
+2026-12-12 23:16:54 | INFO     | promotion | [ROOM DWELL] Finished: status=duration_elapsed elapsed=0.0/0.0s
+2026-12-12 23:16:54 | INFO     | promotion | [CHAT] root_found=true composer_enabled=True login_control_visible=False status=public_chat_ready_video_not_ready
+2026-12-12 23:16:54 | INFO     | promotion | [VIDEO] playable_video_found=False visible=0 ready=0 elements=0
+2026-12-12 23:16:55 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/chaturbate_selected_public_room_chat.png
+2026-12-12 23:16:55 | INFO     | promotion | [ROOM BATCH] Ready room inspected: completed=5 skipped=0 attempted=5
+2026-12-12 23:16:55 | INFO     | promotion | [NAVIGATION] Reopening configured official public listing: https://chaturbate.com/
+2026-12-12 23:16:55 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (configured public listing after room inspection)
+2026-12-12 23:16:55 | INFO     | promotion | [PAGE] Ready: state=interactive phase=configured public listing after room inspection
+2026-12-12 23:16:55 | INFO     | promotion | [DISCOVERY] Rebuilt Chaturbate candidate pool from the current listing DOM: 0 card(s)
+2026-12-12 23:16:55 | INFO     | promotion | [DISCOVERY] Current listing has no unused eligible cards; rescanning and scrolling for live candidates
+2026-12-12 23:16:55 | INFO     | promotion | [SCROLL] Looking for additional rooms after a skipped candidate: position=669/5542
+2026-12-12 23:16:57 | INFO     | promotion | [DISCOVERY] Refreshed listing yielded 57 eligible public room(s)
+2026-12-12 23:16:57 | INFO     | promotion | [NAVIGATION] Re-resolving public room card immediately before click: https://chaturbate.com/_healing_hottie_/
+2026-12-12 23:16:57 | INFO     | promotion | [NAVIGATION] Public room link clicked from fresh DOM: https://chaturbate.com/_healing_hottie_/ label='unnamed'
+2026-12-12 23:16:57 | INFO     | promotion | Local diagnostic screenshot saved: diagnostics/runs/20261212T201035Z-44eabf/screenshots/selected_room_card_after_click.png
+2026-12-12 23:16:57 | INFO     | promotion | [NAVIGATION] Chaturbate room URL verified after card click: https://chaturbate.com/_healing_hottie_/
+2026-12-12 23:16:57 | INFO     | promotion | [NAVIGATION] Next candidate opened using card_click
+2026-12-12 23:16:57 | INFO     | promotion | [NAVIGATION] Opened next public room (6/∞): _healing_hottie_ — https://chaturbate.com/_healing_hottie_/
+2026-12-12 23:16:57 | INFO     | promotion | [ROOM LOAD] Room document is ready; allowing 5.0 seconds for player and chat interface rendering
+2026-12-12 23:16:57 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:17:02 | INFO     | promotion | [VIDEO] No Play/Live control (player_container_not_found); not skipping yet because chat has its own load budget
+2026-12-12 23:17:02 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:17:03 | INFO     | promotion | [PERF SUMMARY] platform=chaturbate reason=periodic metrics={"platform": "chaturbate", "stages": {"chat.send_message_call": {"average_seconds": 0.445, "count": 7, "max_seconds": 1.377, "min_seconds": 0.081, "total_seconds": 3.112}, "diagnostics.player_snapshot": {"average_seconds": 0.005, "count": 2, "max_seconds": 0.006, "min_seconds": 0.005, "total_seconds": 0.011}, "diagnostics.post_click_screenshot": {"average_seconds": 0.128, "count": 6, "max_seconds": 0.38, "min_seconds": 0.056, "total_seconds": 0.768}, "diagnostics.screenshot": {"average_seconds": 0.14, "count": 6, "max_seconds": 0.171, "min_seconds": 0.106, "total_seconds": 0.837}, "listing.dom_candidate_query": {"average_seconds": 0.057, "count": 56, "max_seconds": 0.582, "min_seconds": 0.013, "total_seconds": 3.188}, "listing.scan": {"average_seconds": 0.057, "count": 56, "max_seconds": 0.582, "min_seconds": 0.013, "total_seconds": 3.195}, "listing.scroll": {"average_seconds": 0.015, "count": 21, "max_seconds": 0.129, "min_seconds": 0.004, "total_seconds": 0.317}, "navigation.card_dom_lookup_click": {"average_seconds": 0.058, "count": 6, "max_seconds": 0.087, "min_seconds": 0.037, "total_seconds": 0.347}, "navigation.keyword_match": {"average_seconds": 0.0, "count": 171, "max_seconds": 0.0, "min_seconds": 0.0, "total_seconds": 0.001}, "navigation.open_listing": {"average_seconds": 0.001, "count": 5, "max_seconds": 0.001, "min_seconds": 0.001, "total_seconds": 0.004}, "navigation.open_room": {"average_seconds": 0.198, "count": 6, "max_seconds": 0.451, "min_seconds": 0.109, "total_seconds": 1.188}, "navigation.refresh_page": {"average_seconds": 0.004, "count": 4, "max_seconds": 0.007, "min_seconds": 0.002, "total_seconds": 0.015}, "navigation.room_to_chat_ready": {"average_seconds": 0.461, "count": 5, "max_seconds": 0.896, "min_seconds": 0.155, "total_seconds": 2.306}, "page.readiness_probe": {"average_seconds": 0.021, "count": 15, "max_seconds": 0.168, "min_seconds": 0.001, "total_seconds": 0.316}, "page.room_document_probe": {"average_seconds": 0.004, "count": 168, "max_seconds": 0.015, "min_seconds": 0.001, "total_seconds": 0.679}, "room.inspect_chat": {"average_seconds": 0.008, "count": 171, "max_seconds": 0.037, "min_seconds": 0.003, "total_seconds": 1.41}, "room.inspect_unlock": {"average_seconds": 0.006, "count": 168, "max_seconds": 0.026, "min_seconds": 0.002, "total_seconds": 0.975}, "room.inspect_video": {"average_seconds": 0.003, "count": 240, "max_seconds": 0.097, "min_seconds": 0.001, "total_seconds": 0.789}, "room.open_chat_panel": {"average_seconds": 0.003, "count": 12, "max_seconds": 0.009, "min_seconds": 0.002, "total_seconds": 0.039}, "site.cookie_consent": {"average_seconds": 0.005, "count": 1, "max_seconds": 0.005, "min_seconds": 0.005, "total_seconds": 0.005}, "site.entry_control": {"average_seconds": 11.648, "count": 2, "max_seconds": 12.965, "min_seconds": 10.331, "total_seconds": 23.295}, "site.inspect_public_page": {"average_seconds": 5.463, "count": 1, "max_seconds": 5.463, "min_seconds": 5.463, "total_seconds": 5.463}}}
+2026-12-12 23:17:07 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:17:13 | INFO     | promotion | [VIDEO] No visible decoded frame: visible=0 ready=0 elements=0 first[ready=- network=- frame=0x0 paused=- css=-/- rect=0x0 source=False error=0 parent=-]
+2026-12-12 23:17:15 | WARNING  | promotion | [ROOM FILTER] Public chat composer did not become ready within the room-load budget; video readiness was not used to decide chat availability
+2026-12-12 23:17:15 | INFO     | promotion | [ROOM RELOAD] Evaluating same-room reload: reason=chat_composer_not_ready_after_timeout already_reloaded=False
+2026-12-12 23:17:15 | WARNING  | promotion | [ROOM RELOAD] Public-room UI was not ready; refreshing the same room once before skipping it
+2026-12-12 23:17:15 | INFO     | promotion | [WAIT] Waiting up to 8.0 seconds for page readiness (public room after one reload)
+2026-12-12 23:17:16 | WARNING  | promotion | [CLOUDFLARE] Interstitial detected on chaturbate (marker='just a moment'); performing ordinary page refresh 1/3 without interacting with the challenge
+2026-12-12 23:17:16 | INFO     | promotion | [CLOUDFLARE] Waiting up to 15.0 seconds after refresh 1/3; no challenge interaction will be attempted
+2026-12-12 23:17:31 | WARNING  | promotion | [CLOUDFLARE] Challenge remains after ordinary refresh 1/3; trying the next bounded refresh
+2026-12-12 23:17:31 | WARNING  | promotion | [CLOUDFLARE] Interstitial detected on chaturbate (marker='cloudflare'); performing ordinary page refresh 2/3 without interacting with the challenge
+2026-12-12 23:17:31 | INFO     | promotion | [CLOUDFLARE] Waiting up to 15.0 seconds after refresh 2/3; no challenge interaction will be attempted
