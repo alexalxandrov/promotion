@@ -10,6 +10,7 @@ from selenium.common.exceptions import TimeoutException, WebDriverException
 
 CLOUDFLARE_REFRESH_GRACE_SECONDS = 15.0
 CLOUDFLARE_REFRESH_POLL_SECONDS = 0.5
+CLOUDFLARE_RECOVERY_POLL_SECONDS = 5.0
 
 
 class PlatformGateDetected(RuntimeError):
@@ -271,12 +272,107 @@ class DualGateCoordinator:
 
                 self.logger.warning(
                     "[CLOUDFLARE] Challenge remains after %d ordinary refreshes and "
-                    "passive grace periods; stopping only %s for this run. "
-                    "No manual action or further refresh will be attempted.",
+                    "passive grace periods; %s will now wait indefinitely for the "
+                    "normal public page. No further refresh or challenge interaction "
+                    "will be attempted.",
                     maximum_attempts,
                     site,
                 )
-                raise PlatformGateDetected(site, "cloudflare_challenge_persisted")
+
+                # After the bounded refreshes, do not keep reloading the challenge.
+                # Wait passively until Cloudflare disappears and the ordinary public
+                # page has returned. This blocks only the affected platform worker;
+                # the peer platform continues independently.
+                recovery_checks = 0
+                while True:
+                    time.sleep(CLOUDFLARE_RECOVERY_POLL_SECONDS)
+                    recovery_checks += 1
+                    try:
+                        refreshed_report = (
+                            report_method(context) if callable(report_method) else {}
+                        )
+                        refreshed_report = refreshed_report or {}
+                    except Exception as exc:
+                        self.abort(exc)
+                        raise RuntimeError(
+                            f"Could not recheck account/access state for {site} while waiting"
+                        ) from exc
+
+                    if refreshed_report.get("detected"):
+                        recovery_reason = str(
+                            refreshed_report.get("reason") or "protective_or_access_gate"
+                        )
+                        if recovery_reason != "cloudflare_challenge":
+                            self.logger.warning(
+                                "[SAFETY] A different protective/access gate appeared "
+                                "while waiting (%s); stopping %s without interaction",
+                                recovery_reason,
+                                site,
+                            )
+                            raise PlatformGateDetected(site, recovery_reason)
+
+                        if recovery_checks % 12 == 0:
+                            self.logger.info(
+                                "[CLOUDFLARE] Still waiting for %s; challenge remains "
+                                "visible. Passive check #%d; next check in %.1f seconds.",
+                                site,
+                                recovery_checks,
+                                CLOUDFLARE_RECOVERY_POLL_SECONDS,
+                            )
+                        continue
+
+                    # A missing challenge marker alone is not enough: wait until
+                    # the browser has a ready document on an allowed public route.
+                    try:
+                        page_state = context.driver.execute_script(
+                            "return {ready: document.readyState, body: Boolean(document.body)};"
+                        ) or {}
+                        if (
+                            page_state.get("ready") not in {"interactive", "complete"}
+                            or not page_state.get("body")
+                        ):
+                            if recovery_checks % 12 == 0:
+                                self.logger.info(
+                                    "[CLOUDFLARE] Challenge marker is gone, but %s's "
+                                    "document is not ready yet; continuing passive wait",
+                                    site,
+                                )
+                            continue
+
+                        current_url = str(context.driver.current_url or "")
+                        route_method = getattr(platform, "classify_public_route", None)
+                        route = route_method(current_url) if callable(route_method) else ""
+                    except WebDriverException as exc:
+                        if recovery_checks % 12 == 0:
+                            self.logger.info(
+                                "[CLOUDFLARE] Browser page is still settling (%s); "
+                                "continuing passive wait",
+                                type(exc).__name__,
+                            )
+                        continue
+                    except Exception as exc:
+                        self.abort(exc)
+                        raise RuntimeError(
+                            f"Could not validate the recovered public page for {site}"
+                        ) from exc
+
+                    if route not in {"public_room", "landing"}:
+                        if recovery_checks % 12 == 0:
+                            self.logger.info(
+                                "[CLOUDFLARE] Challenge marker is gone, but the current "
+                                "route is %r; waiting for an allowed public page",
+                                route or "unknown",
+                            )
+                        continue
+
+                    self.logger.info(
+                        "[CLOUDFLARE] Challenge cleared; ordinary public page is ready "
+                        "(route=%s, url=%s). Resuming %s.",
+                        route,
+                        current_url.split("?", 1)[0],
+                        site,
+                    )
+                    return False
 
         if detected:
             self.logger.warning(
