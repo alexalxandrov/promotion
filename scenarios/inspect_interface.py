@@ -180,6 +180,38 @@ class InspectInterfaceScenario:
         return random.uniform(minimum, maximum)
 
     @staticmethod
+    def _send_public_chat_messages(context, platform) -> list[dict]:
+        """Send a second public-chat message only after the first is confirmed."""
+        first = platform.send_public_chat_message(context)
+        sends = [first]
+        if not first.get("sent"):
+            return sends
+
+        interval = 5.0
+        context.logger.info(
+            "[CHAT MESSAGE] First public message confirmed; waiting %.1f seconds before the second",
+            interval,
+        )
+        deadline = time.monotonic() + interval
+        while time.monotonic() < deadline:
+            if InspectInterfaceScenario._operator_stop_requested(context):
+                context.logger.info(
+                    "[CHAT MESSAGE] Operator stop requested; skipping the second message"
+                )
+                return sends
+            time.sleep(min(0.2, deadline - time.monotonic()))
+
+        second = platform.send_public_chat_message(context)
+        sends.append(second)
+        context.logger.info(
+            "[CHAT MESSAGE] Second public message attempted=%s sent_confirmed=%s status=%s",
+            second.get("attempted"),
+            second.get("sent"),
+            second.get("status"),
+        )
+        return sends
+
+    @staticmethod
     def _hold_ready_room(context, platform, deadline: float) -> dict:
         """Keep a ready public room open until its dwell deadline or a safety stop."""
         started = time.monotonic()
@@ -1133,7 +1165,13 @@ class InspectInterfaceScenario:
                                     "message_contents_read": False,
                                     "messages_sent": 0,
                                 }
-                                message_send = platform.send_public_chat_message(context)
+                                message_sends = self._send_public_chat_messages(
+                                    context, platform
+                                )
+                                message_send = message_sends[0]
+                                second_message_send = (
+                                    message_sends[1] if len(message_sends) > 1 else None
+                                )
                                 if message_send.get("sent"):
                                     room_result["status"] = "public_chat_message_sent"
                                     room_result["manual_action_required"] = False
@@ -1142,8 +1180,9 @@ class InspectInterfaceScenario:
                                         "public_chat_message_" + str(message_send.get("status") or "unconfirmed")
                                     )
                                 room_result["message_send"] = message_send
-                                room_result["messages_sent"] = (
-                                    1 if message_send.get("sent") else 0
+                                room_result["second_message_send"] = second_message_send
+                                room_result["messages_sent"] = sum(
+                                    1 for item in message_sends if item.get("sent")
                                 )
                                 video_wait = {
                                     "status": "already_playable",
@@ -1317,7 +1356,13 @@ class InspectInterfaceScenario:
 
                     if timeout_chat.get("chat_root_found") and timeout_chat.get("composer_enabled"):
                         self._print_chat_summary(timeout_chat)
-                        timeout_send = platform.send_public_chat_message(context)
+                        timeout_sends = self._send_public_chat_messages(
+                            context, platform
+                        )
+                        timeout_send = timeout_sends[0]
+                        timeout_second_send = (
+                            timeout_sends[1] if len(timeout_sends) > 1 else None
+                        )
                         timeout_url = context.driver.current_url
                         timeout_status = (
                             "public_chat_message_sent"
@@ -1331,8 +1376,11 @@ class InspectInterfaceScenario:
                             "video": timeout_video,
                             "manual_action_required": False,
                             "message_contents_read": False,
-                            "messages_sent": 1 if timeout_send.get("sent") else 0,
+                            "messages_sent": sum(
+                                1 for item in timeout_sends if item.get("sent")
+                            ),
                             "message_send": timeout_send,
+                            "second_message_send": timeout_second_send,
                             "room_dwell": {
                                 "status": "duration_elapsed",
                                 "elapsed_seconds": 0.0,
@@ -1380,14 +1428,20 @@ class InspectInterfaceScenario:
                     last_successful_room_result = completed_result
                     completed_room_count += 1
                     message_send_result = completed_result.get("message_send") or {}
+                    second_message_send_result = completed_result.get("second_message_send") or {}
                     dwell_result = completed_result.get("room_dwell") or {}
                     room_attempt_results.append({
                         "attempt": attempted_room_count,
                         "url": completed_href,
                         "status": completed_result.get("status"),
-                        "message_attempted": bool(message_send_result.get("attempted")),
-                        "message_sent_confirmed": bool(message_send_result.get("sent")),
+                        "message_attempted": bool(message_send_result.get("attempted"))
+                        or bool(second_message_send_result.get("attempted")),
+                        "message_sent_confirmed": bool(message_send_result.get("sent"))
+                        or bool(second_message_send_result.get("sent")),
+                        "messages_sent_confirmed": int(bool(message_send_result.get("sent")))
+                        + int(bool(second_message_send_result.get("sent"))),
                         "message_status": message_send_result.get("status"),
+                        "second_message_status": second_message_send_result.get("status"),
                         "dwell_status": dwell_result.get("status"),
                         "dwell_seconds": dwell_result.get("elapsed_seconds"),
                     })
