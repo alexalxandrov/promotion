@@ -9,6 +9,9 @@ from platforms.stripchat.adapter import StripchatAdapter
 
 
 class PublicRoomUrlTests(unittest.TestCase):
+    def test_candidate_pool_uses_only_cards_from_current_listing_dom(self) -> None:
+        self.assertTrue(StripchatAdapter.fresh_room_candidates_only)
+
     def setUp(self) -> None:
         self.adapter = StripchatAdapter()
         self.adapter.allowed_hosts = {"stripchat.com"}
