@@ -74,6 +74,17 @@ class ConfiguredContinueButtonTests(unittest.TestCase):
         other.click.assert_not_called()
         exact.click.assert_called_once()
 
+    def test_accepts_any_one_of_three_exact_labels(self) -> None:
+        next_button = Mock()
+        next_button.text = "Next"
+        next_button.tag_name = "button"
+        adapter = StripchatAdapter(
+            continue_button_text=("Continue", "Continue to site", "Next")
+        )
+        adapter.manual_gate_report = Mock(return_value={"detected": False})
+        self.assertTrue(adapter.click_continue_interstitial(self._context([next_button])))
+        next_button.click.assert_called_once()
+
     def test_does_not_click_when_protective_gate_is_detected(self) -> None:
         exact = Mock()
         exact.text = "Continue"
@@ -175,6 +186,18 @@ class PublicComposerLocatorTests(unittest.TestCase):
 
 
 class PublicChatDraftTests(unittest.TestCase):
+    def test_three_templates_are_distinct_and_run_order_uses_two_first(self):
+        templates = ("message one", "message two", "message three")
+        adapter = StripchatAdapter(chat_message_templates=templates)
+        self.assertEqual(set(adapter.chat_message_templates), set(templates))
+        first = adapter._message_for_next_send()
+        adapter._send_attempt_count += 1
+        second = adapter._message_for_next_send()
+        self.assertIn(first, templates)
+        self.assertIn(second, templates)
+        self.assertNotEqual(first, second)
+        self.assertEqual(adapter._max_public_messages_per_run, 2)
+
     class FakeField:
         def __init__(self, value=""):
             self.value = value
