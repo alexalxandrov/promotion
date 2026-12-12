@@ -18,12 +18,19 @@ from platforms.chaturbate.adapter import ChaturbateAdapter
 from scenarios.inspect_interface import InspectInterfaceScenario
 
 
-# Exact visible button label to click; empty disables auto-click.
-# Protective/access gates always remain manual.
-CONTINUE_BUTTON_TEXT = ""
+# Match only one of these exact visible labels. Protective/access gates remain manual.
+CONTINUE_BUTTON_TEXTS = (
+    "Continue",
+    "Continue to site",
+    "Next",
+)
 
-# Public chat message text. Replace this with the exact message you intend to post.
-CHAT_MESSAGE_TEXT = "hiiii)"
+# Three distinct public-chat templates. Two are selected in random order per run.
+CHAT_MESSAGE_TEMPLATES = (
+    "Hi everyone! How's your day going? 😊",
+    "Hello everyone! Hope you're having a great time here.",
+    "Nice to see you all! What's everyone up to today?",
+)
 STRIPCHAT_CHAT_SEND_ENABLED = True
 CHATURBATE_CHAT_SEND_ENABLED = True
 # Independent limit for each platform worker. The scenario continues room rotation
@@ -36,16 +43,20 @@ def build_registry() -> Registry:
     registry.register_platform(
         "stripchat",
         lambda: StripchatAdapter(
-            continue_button_text=CONTINUE_BUTTON_TEXT,
-            chat_message_text=(CHAT_MESSAGE_TEXT if STRIPCHAT_CHAT_SEND_ENABLED else ""),
+            continue_button_text=CONTINUE_BUTTON_TEXTS,
+            chat_message_templates=(
+                CHAT_MESSAGE_TEMPLATES if STRIPCHAT_CHAT_SEND_ENABLED else ()
+            ),
             max_public_messages_per_run=MAX_PUBLIC_MESSAGES_PER_PLATFORM_RUN,
         ),
     )
     registry.register_platform(
         "chaturbate",
         lambda: ChaturbateAdapter(
-            continue_button_text=CONTINUE_BUTTON_TEXT,
-            chat_message_text=(CHAT_MESSAGE_TEXT if CHATURBATE_CHAT_SEND_ENABLED else ""),
+            continue_button_text=CONTINUE_BUTTON_TEXTS,
+            chat_message_templates=(
+                CHAT_MESSAGE_TEMPLATES if CHATURBATE_CHAT_SEND_ENABLED else ()
+            ),
             max_public_messages_per_run=MAX_PUBLIC_MESSAGES_PER_PLATFORM_RUN,
         ),
     )
@@ -104,22 +115,9 @@ def main() -> int:
 if __name__ == "__main__":
     raise SystemExit(main())
 
-# ---------------------------------------------------------------------------
-# Draft message sequence for ONE public room.
-# Documentation only: every line below is commented out and has no runtime
-# effect. Intervals are seconds to wait AFTER the previous message.
-#
-# MESSAGE_TEMPLATES = [
-#     "Привет всем! Рада видеть вас в комнате 😊",
-#     "Как настроение? Как проходит ваш вечер?",
-#     "Спасибо, что заглянули и остаетесь на общение!",
-# ]
-#
+# Optional pacing reference for a future one-room sequence (documentation only).
+# These intervals are not applied by the current room-inspection flow.
 # MESSAGE_INTERVALS_SECONDS = [
 #     45,  # pause between message 1 and message 2
 #     60,  # pause between message 2 and message 3
 # ]
-#
-# Keep one interval for each gap between consecutive messages.
-# This draft is intended for one room only; it does not configure room rotation.
-# ---------------------------------------------------------------------------
