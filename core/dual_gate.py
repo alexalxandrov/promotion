@@ -183,7 +183,7 @@ class DualGateCoordinator:
                 if not should_refresh:
                     self.logger.warning(
                         "[CLOUDFLARE] The %d ordinary refresh attempts for %s were "
-                        "already used; entering the indefinite passive recovery wait.",
+                        "already used; no additional refresh will be issued.",
                         maximum_attempts,
                         site,
                     )
