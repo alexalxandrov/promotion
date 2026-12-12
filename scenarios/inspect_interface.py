@@ -80,6 +80,37 @@ class InspectInterfaceScenario:
         return bool(event is not None and event.is_set())
 
     @staticmethod
+    def _publish_monitor_message_count(
+        context, platform, completed_attempts: list[dict], current_room_count: int = 0
+    ) -> None:
+        """Publish the cumulative confirmed count without touching browser state."""
+        monitor = getattr(context, "monitor", None)
+        updater = getattr(monitor, "update_message_count", None)
+        if not callable(updater):
+            return
+
+        total = max(0, int(current_room_count or 0))
+        for attempt in completed_attempts:
+            try:
+                total += max(0, int(attempt.get("messages_sent_confirmed") or 0))
+            except (TypeError, ValueError, OverflowError):
+                continue
+
+        platform_name = str(
+            getattr(context, "platform_name", None)
+            or getattr(platform, "name", "unknown")
+        )
+        try:
+            updater(platform_name, total)
+        except Exception as exc:
+            logger = getattr(context, "logger", None)
+            if logger is not None:
+                logger.debug(
+                    "[MONITOR] Message counter update failed: %s",
+                    type(exc).__name__,
+                )
+
+    @staticmethod
     def _eligible_unattempted_candidates(
         candidate_pool: dict[str, dict], attempted_candidates: set[str]
     ) -> list[dict]:
@@ -1234,6 +1265,12 @@ class InspectInterfaceScenario:
                                 room_result["second_message_send"] = second_message_send
                                 room_result["messages_sent"] = sum(
                                     1 for item in message_sends if item.get("sent")
+                                )
+                                self._publish_monitor_message_count(
+                                    context,
+                                    platform,
+                                    room_attempt_results,
+                                    current_room_count=room_result["messages_sent"],
                                 )
                                 video_wait = {
                                     "status": "already_playable",
