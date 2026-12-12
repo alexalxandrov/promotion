@@ -595,5 +595,27 @@ class PublicRoomNavigationFallbackTests(unittest.TestCase):
         adapter.open_configured_public_room.assert_not_called()
 
 
+class PublicChatLimitValidationTests(unittest.TestCase):
+    def test_documented_limits_two_three_and_four_are_accepted(self):
+        for limit in (2, 3, 4):
+            with self.subTest(limit=limit):
+                adapter = StripchatAdapter(max_public_messages_per_room=limit)
+                self.assertEqual(
+                    adapter._max_chat_message_attempts_per_room, limit
+                )
+
+    def test_values_outside_documented_range_are_rejected(self):
+        for limit in (0, 1, 5, 10, -1, None, True, 2.5, "2.0"):
+            with self.subTest(limit=limit):
+                with self.assertRaisesRegex(
+                    ValueError, "must be an integer between 2 and 4"
+                ):
+                    StripchatAdapter(max_public_messages_per_room=limit)
+
+    def test_integer_string_is_accepted(self):
+        adapter = StripchatAdapter(max_public_messages_per_room="4")
+        self.assertEqual(adapter._max_chat_message_attempts_per_room, 4)
+
+
 if __name__ == "__main__":
     unittest.main()
