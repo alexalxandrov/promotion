@@ -1,6 +1,7 @@
 """Stripchat public-page and chat-UI inspection adapter."""
 from __future__ import annotations
 
+import random
 import time
 from urllib.parse import unquote, urlparse
 
@@ -22,9 +23,10 @@ class StripchatAdapter(PlatformAdapter):
     def __init__(
         self,
         page_keywords: tuple[str, ...] | list[str] | None = None,
-        continue_button_text: str = "",
+        continue_button_text: str | tuple[str, ...] | list[str] = "",
         chat_message_text: str = "",
         max_public_messages_per_run: int = 2,
+        chat_message_templates: tuple[str, ...] | list[str] | None = None,
     ) -> None:
         self.base_url = ""
         self.primary_base_url = ""
@@ -40,8 +42,42 @@ class StripchatAdapter(PlatformAdapter):
             )
         )
         self.page_keyword_matches = 0
-        self.continue_button_text = str(continue_button_text or "").strip()
-        self.chat_message_text = " ".join(str(chat_message_text or "").split())
+        raw_button_labels = (
+            [continue_button_text]
+            if isinstance(continue_button_text, str)
+            else list(continue_button_text or ())
+        )
+        self.continue_button_texts = tuple(dict.fromkeys(
+            " ".join(str(label or "").split())
+            for label in raw_button_labels
+            if str(label or "").strip()
+        ))
+        # Keep the legacy attribute for callers that inspect a single label.
+        self.continue_button_text = (
+            self.continue_button_texts[0] if self.continue_button_texts else ""
+        )
+
+        raw_messages = (
+            (chat_message_text,)
+            if chat_message_templates is None
+            else (
+                [chat_message_templates]
+                if isinstance(chat_message_templates, str)
+                else list(chat_message_templates)
+            )
+        )
+        self.chat_message_templates = tuple(dict.fromkeys(
+            " ".join(str(message or "").split())
+            for message in raw_messages
+            if str(message or "").strip()
+        ))
+        self.chat_message_text = (
+            self.chat_message_templates[0] if self.chat_message_templates else ""
+        )
+        # Randomize once per worker so a two-message run uses two distinct
+        # templates from the configured pool, without changing the send cap.
+        self._chat_message_sequence = list(self.chat_message_templates)
+        random.shuffle(self._chat_message_sequence)
         # Bound public-composer attempts independently for each room.
         self._chat_message_attempts_by_room: dict[str, int] = {}
         self._max_chat_message_attempts_per_room = 2
@@ -673,10 +709,10 @@ class StripchatAdapter(PlatformAdapter):
         return False
 
     def click_continue_interstitial(self, context) -> bool:
-        """Click only the exact configured label and never a protective gate."""
-        expected = self.continue_button_text.strip().casefold()
+        """Click only one of the exact configured labels, never a protective gate."""
+        expected = {label.casefold() for label in self.continue_button_texts}
         if not expected:
-            context.logger.info("[NAVIGATION] CONTINUE_BUTTON_TEXT is empty; Continue auto-click is disabled")
+            context.logger.info("[NAVIGATION] CONTINUE_BUTTON_TEXTS is empty; Continue auto-click is disabled")
             return False
         gate = self.manual_gate_report(context)
         if gate.get("detected"):
@@ -705,7 +741,7 @@ class StripchatAdapter(PlatformAdapter):
                     " ".join(str(part or "").split())
                     for part in label_parts if str(part or "").strip()
                 ]
-                label = next((item for item in labels if item.casefold() == expected), "")
+                label = next((item for item in labels if item.casefold() in expected), "")
                 if not label:
                     continue
                 element.click()
@@ -720,8 +756,8 @@ class StripchatAdapter(PlatformAdapter):
                 context.logger.warning("[NAVIGATION] Configured control click failed: %s", type(exc).__name__)
                 return False
         context.logger.info(
-            "[NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXT=%r",
-            self.continue_button_text,
+            "[NAVIGATION] No visible, enabled control matched CONTINUE_BUTTON_TEXTS=%r",
+            self.continue_button_texts,
         )
         return False
 
@@ -1463,9 +1499,16 @@ class StripchatAdapter(PlatformAdapter):
             )
             return {}
 
+    def _message_for_next_send(self) -> str:
+        """Return the next distinct template in this worker's randomized run order."""
+        if not self._chat_message_sequence:
+            return ""
+        index = self._send_attempt_count % len(self._chat_message_sequence)
+        return self._chat_message_sequence[index]
+
     def send_public_chat_message(self, context) -> dict:
         """Send one configured message in a verified public chat, with delivery confirmation."""
-        message = self.chat_message_text
+        message = self._message_for_next_send()
         if not message:
             return {"attempted": False, "sent": False, "status": "message_not_configured"}
         if len(message) > 500:
