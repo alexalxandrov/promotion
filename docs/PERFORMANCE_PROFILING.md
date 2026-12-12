@@ -17,7 +17,19 @@ Important stages:
 
 - `page.readiness_probe`: elapsed time of an individual document-ready JavaScript probe.
   It deliberately excludes the existing protective-gate watchdog.
-- `listing.scan` and `listing.scroll`: visible public-room card scans and listing scrolls.
+- `listing.scan` and `listing.scroll`: full visible public-room discovery and listing scrolls.
+- `listing.dom_candidate_query`: only the browser-side JavaScript query that enumerates
+  anchors, walks card ancestors, and reads visibility/media/name metadata. Compare this
+  with `listing.scan` to identify Python-side filtering and adapter overhead.
+- `navigation.card_dom_lookup_click`: fresh DOM lookup, card centering, and the atomic
+  public-card click. It excludes the subsequent route verification and the optional
+  diagnostic screenshot.
+- `diagnostics.post_click_screenshot`: optional screenshot capture immediately after a
+  successful card click; treat this as diagnostic overhead, not site navigation time.
+- `navigation.direct_fallback_request_excluded`: Stripchat's existing validated
+  `driver.get` fallback after a failed card click. This duration can include browser
+  page-load waits or an access interstitial, so report it separately and **exclude it
+  from normal navigation speedup comparisons**.
 - `navigation.open_listing`, `navigation.open_room`, and `navigation.refresh_page`:
   public listing/room navigation and explicit page refreshes.
 - `navigation.room_to_chat_ready`: elapsed time from the room-open timestamp until the
