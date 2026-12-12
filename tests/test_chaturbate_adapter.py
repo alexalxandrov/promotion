@@ -219,7 +219,7 @@ class ChaturbateAdapterTests(unittest.TestCase):
     def test_public_send_uses_shared_bounded_delivery_confirmation(self):
         adapter = ChaturbateAdapter(chat_message_text="hiiii)")
         adapter.allowed_hosts = {"chaturbate.com"}
-        adapter._max_public_messages_per_run = 1
+        adapter._max_chat_message_attempts_per_room = 1
         field = FakeChatElement()
         button = FakeChatElement(
             class_name="Button SendButton SplitMode chat",
@@ -256,7 +256,7 @@ class ChaturbateAdapterTests(unittest.TestCase):
         self.assertTrue(result["sent"])
 
         limited = adapter.send_public_chat_message(context)
-        self.assertEqual(limited["status"], "send_limit_reached")
+        self.assertEqual(limited["status"], "room_send_limit_reached")
 
     def test_failed_card_click_does_not_fall_back_to_direct_navigation(self):
         adapter = ChaturbateAdapter()
