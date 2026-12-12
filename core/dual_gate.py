@@ -26,9 +26,9 @@ class PlatformGateDetected(RuntimeError):
 class DualGateCoordinator:
     """Check browsers independently and isolate protective gates by platform.
 
-    A persistent Cloudflare page stops only its own worker after one
-    ordinary refresh and a passive grace period. No challenge is solved,
-    clicked, hidden, or repeatedly refreshed. Other platform workers continue.
+    A persistent Cloudflare page stops only its own worker after a bounded
+    number of ordinary refreshes and passive grace periods. No challenge is
+    solved, clicked, or hidden. Other platform workers continue.
     """
 
     def __init__(self, platform_names, logger):
@@ -38,7 +38,7 @@ class DualGateCoordinator:
         self.logger = logger
         self._lock = threading.Lock()
         self._failure = None
-        self._cloudflare_refresh_attempted: set[str] = set()
+        self._cloudflare_refresh_attempts: dict[str, int] = {}
         self._transient_error_refresh_attempted: set[str] = set()
 
     def abort(self, error: BaseException) -> None:
@@ -157,78 +157,126 @@ class DualGateCoordinator:
                 ) from exc
 
         if detected and reason == "cloudflare_challenge":
-            # A single ordinary page refresh is allowed for an intermittent
-            # Cloudflare interstitial. Wait passively for it to clear; never solve,
-            # click, or repeatedly refresh the challenge. If it persists, stop this worker.
             try:
                 parsed = urlparse(str(context.driver.current_url or ""))
                 refresh_key = f"{site}:{parsed.scheme}://{parsed.netloc}{parsed.path}"
             except Exception:
                 refresh_key = f"{site}:current-page-unavailable"
 
-            with self._lock:
-                should_refresh = refresh_key not in self._cloudflare_refresh_attempted
-                if should_refresh:
-                    self._cloudflare_refresh_attempted.add(refresh_key)
+            # Chaturbate may show this interstitial intermittently. Permit up to
+            # three ordinary refreshes there; keep the existing one-refresh limit
+            # on every other platform. No challenge controls are ever used.
+            maximum_attempts = 3 if site == "chaturbate" else 1
 
-            if should_refresh:
+            while True:
+                with self._lock:
+                    attempts_used = self._cloudflare_refresh_attempts.get(refresh_key, 0)
+                    if attempts_used >= maximum_attempts:
+                        attempt = attempts_used
+                        should_refresh = False
+                    else:
+                        attempt = attempts_used + 1
+                        self._cloudflare_refresh_attempts[refresh_key] = attempt
+                        should_refresh = True
+
+                if not should_refresh:
+                    self.logger.warning(
+                        "[CLOUDFLARE] Challenge remains after %d ordinary refresh(es); "
+                        "stopping only %s for this run. No challenge interaction will "
+                        "be attempted.",
+                        maximum_attempts,
+                        site,
+                    )
+                    raise PlatformGateDetected(site, "cloudflare_challenge_persisted")
+
                 self.logger.warning(
-                    "[CLOUDFLARE] Interstitial detected on %s (marker=%r); performing one normal page refresh "
-                    "and rechecking without interacting with the challenge",
+                    "[CLOUDFLARE] Interstitial detected on %s (marker=%r); "
+                    "performing ordinary page refresh %d/%d without interacting "
+                    "with the challenge",
                     site,
                     report.get("marker"),
+                    attempt,
+                    maximum_attempts,
                 )
                 try:
                     context.driver.refresh()
                 except TimeoutException:
                     self.logger.warning(
-                        "[CLOUDFLARE] Refresh reached its navigation timeout; checking current page"
+                        "[CLOUDFLARE] Refresh %d/%d reached its navigation timeout; "
+                        "checking current page",
+                        attempt,
+                        maximum_attempts,
                     )
                 except WebDriverException as exc:
                     self.logger.warning(
-                        "[CLOUDFLARE] Normal refresh failed (%s); rechecking current page state",
+                        "[CLOUDFLARE] Ordinary refresh %d/%d failed (%s); "
+                        "rechecking current page state",
+                        attempt,
+                        maximum_attempts,
                         type(exc).__name__,
                     )
 
-                # Give the site's normal client-side challenge/interstitial
-                # enough time to finish after the single ordinary reload. This is
-                # passive observation only; the challenge is never interacted with.
+                # Wait passively for the normal page/challenge state to settle.
                 deadline = time.monotonic() + CLOUDFLARE_REFRESH_GRACE_SECONDS
                 self.logger.info(
-                    "[CLOUDFLARE] Waiting up to %.1f seconds for the refreshed page "
-                    "to return normally; no challenge interaction will be attempted",
+                    "[CLOUDFLARE] Waiting up to %.1f seconds after refresh %d/%d; "
+                    "no challenge interaction will be attempted",
                     CLOUDFLARE_REFRESH_GRACE_SECONDS,
+                    attempt,
+                    maximum_attempts,
                 )
                 while time.monotonic() < deadline:
                     time.sleep(CLOUDFLARE_REFRESH_POLL_SECONDS)
                     try:
-                        refreshed_report = report_method(context) if callable(report_method) else {}
-                        refreshed_report = refreshed_report or {}
-                        if not refreshed_report.get("detected"):
-                            self.logger.info(
-                                "[CLOUDFLARE] Interstitial cleared after ordinary refresh; "
-                                "continuing normal page checks"
-                            )
-                            return False
-                        reason = str(
-                            refreshed_report.get("reason") or "protective_or_access_gate"
+                        refreshed_report = (
+                            report_method(context) if callable(report_method) else {}
                         )
-                        report = refreshed_report
+                        refreshed_report = refreshed_report or {}
                     except Exception as exc:
                         self.abort(exc)
                         raise RuntimeError(
                             f"Could not recheck account/access state for {site} after refresh"
                         ) from exc
 
-                if reason == "cloudflare_challenge":
-                    self.logger.warning(
-                        "[CLOUDFLARE] Challenge remains after one ordinary refresh and "
-                        "%.1f-second passive grace period; stopping only %s for this run. "
-                        "No manual action or further refresh will be attempted.",
-                        CLOUDFLARE_REFRESH_GRACE_SECONDS,
-                        site,
+                    if not refreshed_report.get("detected"):
+                        self.logger.info(
+                            "[CLOUDFLARE] Interstitial cleared after ordinary refresh "
+                            "%d/%d; continuing normal page checks",
+                            attempt,
+                            maximum_attempts,
+                        )
+                        return False
+
+                    reason = str(
+                        refreshed_report.get("reason") or "protective_or_access_gate"
                     )
-                    raise PlatformGateDetected(site, "cloudflare_challenge_persisted")
+                    report = refreshed_report
+                    if reason != "cloudflare_challenge":
+                        self.logger.warning(
+                            "[SAFETY] A different protective/access gate appeared "
+                            "after refresh (%s); stopping %s without interaction",
+                            reason,
+                            site,
+                        )
+                        raise PlatformGateDetected(site, reason)
+
+                if attempt < maximum_attempts:
+                    self.logger.warning(
+                        "[CLOUDFLARE] Challenge remains after ordinary refresh %d/%d; "
+                        "trying the next bounded refresh",
+                        attempt,
+                        maximum_attempts,
+                    )
+                    continue
+
+                self.logger.warning(
+                    "[CLOUDFLARE] Challenge remains after %d ordinary refreshes and "
+                    "passive grace periods; stopping only %s for this run. "
+                    "No manual action or further refresh will be attempted.",
+                    maximum_attempts,
+                    site,
+                )
+                raise PlatformGateDetected(site, "cloudflare_challenge_persisted")
 
         if detected:
             self.logger.warning(
