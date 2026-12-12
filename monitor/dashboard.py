@@ -12,7 +12,7 @@ from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication, QGridLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
-from monitor.telemetry import COLORS, driver_alive, format_duration, status_color, tcp_probe
+from monitor.telemetry import COLORS, driver_alive, format_duration, read_fan_rpm, status_color, tcp_probe
 
 
 NETWORK_TARGETS = {
@@ -105,6 +105,9 @@ class DashboardWindow(QWidget):
                 grid.addWidget(value, row_index, col, Qt.AlignmentFlag.AlignRight)
                 self.browser_values[platform][key] = value
         outer.addLayout(grid)
+
+        self.fan_label = self._label("FAN -- RPM", 9, True, COLORS["gray"])
+        outer.addWidget(self.fan_label, 0, Qt.AlignmentFlag.AlignRight)
         outer.addWidget(self._separator())
 
         messages_row = QGridLayout()
@@ -115,8 +118,6 @@ class DashboardWindow(QWidget):
         messages_row.addWidget(self.messages_value, 0, 1, Qt.AlignmentFlag.AlignRight)
         outer.addLayout(messages_row)
 
-        footer = self._label("DRAG TO MOVE  ·  ESC TO CLOSE", 7, False, "#555B64")
-        outer.addWidget(footer, 0, Qt.AlignmentFlag.AlignRight)
 
         for child in self.findChildren(QWidget):
             if child is not self.close_button:
@@ -225,7 +226,12 @@ class DashboardWindow(QWidget):
             account_label.setStyleSheet(f"color: {status_color(account_status)};")
 
         total = state.get("message_total")
-        self.messages_value.setText(f"{int(total):,}" if isinstance(total, (int, float)) else "—")
+        self.messages_value.setText(f"{int(total):,}" if isinstance(total, (int, float)) and not isinstance(total, bool) else "—")
+
+        fan_rpm = read_fan_rpm()
+        self.fan_label.setText(f"FAN {fan_rpm:,} RPM" if fan_rpm is not None else "FAN N/A")
+        fan_color = COLORS["green"] if fan_rpm is not None else COLORS["gray"]
+        self.fan_label.setStyleSheet(f"color: {fan_color};")
         self._collect_network_results()
         self._start_network_checks()
 
