@@ -12,10 +12,11 @@ class PerformanceMetricsTests(unittest.TestCase):
         self.metrics.record("listing.scan", 0.30)
         self.metrics.record("navigation.open_room", 0.50)
 
-        snapshot = self.metrics.snapshot()
+        snapshot = self.metrics.snapshot(total_seconds=1.25)
         scan = snapshot["stages"]["listing.scan"]
 
         self.assertEqual(snapshot["platform"], "stripchat")
+        self.assertEqual(snapshot["worker_wall_seconds"], 1.25)
         self.assertEqual(scan["count"], 2)
         self.assertEqual(scan["total_seconds"], 0.4)
         self.assertEqual(scan["average_seconds"], 0.2)
