@@ -57,7 +57,7 @@ class PerformanceMetricsTests(unittest.TestCase):
 
         self.logger.info.assert_called_once()
         self.assertIn("[PERF SUMMARY]", self.logger.info.call_args.args[0])
-        self.assertIn("periodic", self.logger.info.call_args.args[1])
+        self.assertIn("periodic", self.logger.info.call_args.args[2])
 
     def test_explicit_summary_returns_and_logs_snapshot(self):
         self.metrics.record("listing.scan", 0.5)
