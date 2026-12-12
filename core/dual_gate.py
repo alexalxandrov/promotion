@@ -27,9 +27,9 @@ class PlatformGateDetected(RuntimeError):
 class DualGateCoordinator:
     """Check browsers independently and isolate protective gates by platform.
 
-    A persistent Cloudflare page gets bounded ordinary refreshes, then its
-    worker waits passively until the normal public page returns. No challenge is
-    solved, clicked, or hidden. Other platform workers continue.
+    Chaturbate gets bounded ordinary refreshes, then waits passively until
+    its normal public page returns. Other platforms retain their existing
+    bounded handling. No challenge is solved, clicked, or hidden.
     """
 
     def __init__(self, platform_names, logger):
@@ -272,6 +272,15 @@ class DualGateCoordinator:
                 # All permitted ordinary refreshes have been used. Leave the
                 # refresh loop and wait passively without reloading the page.
                 break
+
+            if site != "chaturbate":
+                self.logger.warning(
+                    "[CLOUDFLARE] Challenge remains after the ordinary refresh "
+                    "and passive grace period; stopping only %s for this run. "
+                    "No challenge interaction will be attempted.",
+                    site,
+                )
+                raise PlatformGateDetected(site, "cloudflare_challenge_persisted")
 
             self.logger.warning(
                 "[CLOUDFLARE] Challenge remains after %d ordinary refreshes and "
