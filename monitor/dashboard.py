@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
-import socket
 import sys
 import time
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -12,7 +10,9 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QFont
-from PySide6.QtWidgets import QApplication, QGridLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QGridLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+
+from monitor.telemetry import COLORS, driver_alive, format_duration, status_color, tcp_probe
 
 
 NETWORK_TARGETS = {
@@ -20,61 +20,6 @@ NETWORK_TARGETS = {
     "stripchat": "stripchat.com",
     "chaturbate": "chaturbate.com",
 }
-
-COLORS = {
-    "green": "#39D98A",
-    "yellow": "#F5C451",
-    "red": "#FF5B62",
-    "gray": "#8B949E",
-    "white": "#F2F4F8",
-    "muted": "#9299A3",
-}
-
-
-def _tcp_probe(host: str, timeout: float = 3.0) -> dict:
-    """Measure TCP connection setup time to HTTPS port 443 (not ICMP ping)."""
-    started = time.perf_counter()
-    try:
-        with socket.create_connection((host, 443), timeout=timeout):
-            elapsed_ms = round((time.perf_counter() - started) * 1000)
-        return {"status": "ONLINE", "latency_ms": elapsed_ms}
-    except OSError:
-        return {"status": "OFFLINE", "latency_ms": None}
-
-
-def _format_duration(seconds: float | None) -> str:
-    if seconds is None:
-        return "--:--:--"
-    total = max(0, int(seconds))
-    hours, remainder = divmod(total, 3600)
-    minutes, secs = divmod(remainder, 60)
-    return f"{hours:02d}:{minutes:02d}:{secs:02d}"
-
-
-def _status_color(status: str) -> str:
-    value = str(status or "UNKNOWN").upper()
-    if value in {"ACTIVE", "ONLINE", "OK", "RUNNING", "FINISHED"}:
-        return COLORS["green"]
-    if value in {"CHECKING", "STARTING", "WAITING"}:
-        return COLORS["yellow"]
-    if value in {"OFFLINE", "LOST", "SESSION EXPIRED", "ERROR", "FAILED"}:
-        return COLORS["red"]
-    return COLORS["gray"]
-
-
-def _driver_alive(pid: int | None) -> bool | None:
-    if not pid:
-        return None
-    try:
-        os.kill(int(pid), 0)
-        proc_stat = Path(f"/proc/{int(pid)}/stat")
-        if proc_stat.exists():
-            fields = proc_stat.read_text(encoding="utf-8").split()
-            if len(fields) > 2 and fields[2] == "Z":
-                return False
-        return True
-    except (OSError, ValueError, TypeError):
-        return False
 
 
 class DashboardWindow(QWidget):
@@ -115,9 +60,18 @@ class DashboardWindow(QWidget):
         self.title_label = self._label("PROMOTION", 11, True, COLORS["white"])
         self.run_label = self._label("● STARTING", 9, True, COLORS["yellow"])
         self.uptime_label = self._label("UP --:--:--", 9, False, COLORS["muted"])
+        self.close_button = QPushButton("×")
+        self.close_button.setFixedSize(17, 17)
+        self.close_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.close_button.setStyleSheet(
+            "QPushButton { color: #8B949E; background: #17191D; border: 0; }"
+            "QPushButton:hover { color: #FFFFFF; background: #8B3038; }"
+        )
+        self.close_button.clicked.connect(self.close)
         header.addWidget(self.title_label, 0, 0, Qt.AlignmentFlag.AlignLeft)
         header.addWidget(self.run_label, 0, 1, Qt.AlignmentFlag.AlignRight)
-        header.addWidget(self.uptime_label, 1, 0, 1, 2, Qt.AlignmentFlag.AlignLeft)
+        header.addWidget(self.close_button, 0, 2, Qt.AlignmentFlag.AlignRight)
+        header.addWidget(self.uptime_label, 1, 0, 1, 3, Qt.AlignmentFlag.AlignLeft)
         outer.addLayout(header)
         outer.addWidget(self._separator())
 
@@ -208,7 +162,7 @@ class DashboardWindow(QWidget):
         for display_name, host in NETWORK_TARGETS.items():
             current = self._network_futures.get(display_name)
             if current is None or current.done():
-                self._network_futures[display_name] = self._network_pool.submit(_tcp_probe, host)
+                self._network_futures[display_name] = self._network_pool.submit(tcp_probe, host)
 
     def _collect_network_results(self) -> None:
         for display_name, future in tuple(self._network_futures.items()):
@@ -228,18 +182,18 @@ class DashboardWindow(QWidget):
                 status, latency = result.get("status", "UNKNOWN"), result.get("latency_ms")
             suffix = f"  {latency}ms" if latency is not None else ""
             label.setText(f"● {status}{suffix}")
-            label.setStyleSheet(f"color: {_status_color(status)};")
+            label.setStyleSheet(f"color: {status_color(status)};")
 
     def refresh(self) -> None:
         state = self._read_state()
         now = time.time()
         started_at = state.get("started_at")
         uptime = now - float(started_at) if isinstance(started_at, (int, float)) else None
-        self.uptime_label.setText(f"UP {_format_duration(uptime)}")
+        self.uptime_label.setText(f"UP {format_duration(uptime)}")
 
         run_status = str(state.get("status", "STARTING")).upper()
         self.run_label.setText(f"● {run_status}")
-        self.run_label.setStyleSheet(f"color: {_status_color(run_status)};")
+        self.run_label.setStyleSheet(f"color: {status_color(run_status)};")
 
         browsers = state.get("browsers") or {}
         accounts = state.get("accounts") or {}
@@ -248,10 +202,10 @@ class DashboardWindow(QWidget):
             account_status = str(accounts.get(platform, "UNKNOWN")).upper()
             browser_started = browser.get("started_at")
             runtime = (
-                _format_duration(now - float(browser_started))
+                format_duration(now - float(browser_started))
                 if isinstance(browser_started, (int, float)) else "--:--:--"
             )
-            alive = _driver_alive(browser.get("driver_pid"))
+            alive = driver_alive(browser.get("driver_pid"))
             driver_status = "WAIT" if alive is None else ("OK" if alive else "LOST")
 
             time_label = self.browser_values[platform]["time"]
@@ -260,11 +214,11 @@ class DashboardWindow(QWidget):
 
             driver_label = self.browser_values[platform]["driver"]
             driver_label.setText(driver_status)
-            driver_label.setStyleSheet(f"color: {_status_color(driver_status)};")
+            driver_label.setStyleSheet(f"color: {status_color(driver_status)};")
 
             account_label = self.browser_values[platform]["account"]
             account_label.setText(account_status.replace("_", " "))
-            account_label.setStyleSheet(f"color: {_status_color(account_status)};")
+            account_label.setStyleSheet(f"color: {status_color(account_status)};")
 
         total = state.get("message_total")
         self.messages_value.setText(f"{int(total):,}" if isinstance(total, (int, float)) else "—")
