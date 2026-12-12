@@ -22,7 +22,8 @@ class MonitorState:
             "status": "STARTING",
             "started_at": now,
             "updated_at": now,
-            "message_total": None,
+            "message_total": 0,
+            "message_counts": {},
             "accounts": {},
             "browsers": {},
         }
@@ -42,6 +43,25 @@ class MonitorState:
             browsers = self._data.setdefault("browsers", {})
             browser = browsers.setdefault(key, {})
             browser.update(values)
+            self._data["updated_at"] = time.time()
+            self._write_locked()
+
+    def update_message_count(self, platform: str, count: int) -> None:
+        """Publish a cumulative per-platform count and recompute the total."""
+        key = str(platform or "unknown").strip().lower()
+        try:
+            value = max(0, int(count))
+        except (TypeError, ValueError, OverflowError):
+            value = 0
+
+        with self._lock:
+            counts = self._data.setdefault("message_counts", {})
+            counts[key] = value
+            self._data["message_total"] = sum(
+                max(0, int(current))
+                for current in counts.values()
+                if isinstance(current, (int, float)) and not isinstance(current, bool)
+            )
             self._data["updated_at"] = time.time()
             self._write_locked()
 
