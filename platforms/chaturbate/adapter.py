@@ -152,11 +152,7 @@ class ChaturbateAdapter(StripchatAdapter):
             for field in fields:
                 if not field.is_displayed() or not field.is_enabled():
                     continue
-                existing_text = (
-                    self._attribute(field, "textContent")
-                    or self._attribute(field, "innerText")
-                    or str(getattr(field, "text", "") or "")
-                ).strip()
+                existing_text = self._public_chat_field_text(field)
                 if existing_text:
                     return {
                         "attempted": False,
@@ -169,11 +165,7 @@ class ChaturbateAdapter(StripchatAdapter):
                 self._draft_probe_completed = True
                 field.click()
                 field.send_keys(draft_text)
-                entered_text = (
-                    self._attribute(field, "textContent")
-                    or self._attribute(field, "innerText")
-                    or str(getattr(field, "text", "") or "")
-                ).strip()
+                entered_text = self._public_chat_field_text(field)
                 if entered_text != draft_text:
                     context.logger.warning(
                         "[CHAT DRAFT] Chaturbate composer did not retain the diagnostic text"
