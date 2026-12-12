@@ -39,8 +39,11 @@ class InspectInterfaceScenario:
             if callable(getattr(context, "gate_watchdog", None)):
                 InspectInterfaceScenario._wait_if_manual_gate(context, None)
             try:
-                state = driver.execute_script(
-                    "return {ready: document.readyState, body: Boolean(document.body)};"
+                state = InspectInterfaceScenario._timed_call(
+                    context,
+                    "page.readiness_probe",
+                    driver.execute_script,
+                    "return {ready: document.readyState, body: Boolean(document.body)};",
                 )
                 if state and state.get("body") and state.get("ready") in {"interactive", "complete"}:
                     context.logger.info(
@@ -734,7 +737,6 @@ class InspectInterfaceScenario:
         room_attempt_results: list[dict] = []
         last_successful_room_result: dict | None = None
 
-        platform_label = str(getattr(context, "platform_name", platform.name))
         if context.diagnostics:
             InspectInterfaceScenario._timed_call(context, "diagnostics.screenshot", context.diagnostics.capture_screenshot, 
                 context,
@@ -1829,10 +1831,11 @@ class InspectInterfaceScenario:
             len(result.get("controls", [])),
             len(candidates),
         )
-        context.performance_metrics.record(
-            "scenario.total", time.perf_counter() - performance_started
+        total_elapsed = time.perf_counter() - performance_started
+        context.performance_metrics.record("scenario.total", total_elapsed)
+        result["performance_metrics"] = context.performance_metrics.snapshot(
+            total_seconds=total_elapsed
         )
-        result["performance_metrics"] = context.performance_metrics.snapshot()
         context.logger.info(
             "[PERF SUMMARY] platform=%s metrics=%s",
             platform_label,
