@@ -6,9 +6,10 @@ browser settings, or protective/access-gate handling.
 
 ## Reading the measurements
 
-Each worker emits `[PERF]` log records with the platform, stage, and elapsed milliseconds.
-The final result also includes a `performance_metrics` object with sample count, total,
-average, minimum, and maximum duration per stage.
+Each worker emits one `[PERF SUMMARY]` log record. Individual samples are aggregated
+in memory to keep diagnostic logging overhead low. The final result includes a
+`performance_metrics` object with sample count, total, average, minimum, and maximum
+duration per stage.
 
 Important stages:
 
