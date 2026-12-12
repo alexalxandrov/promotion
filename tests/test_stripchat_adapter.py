@@ -196,7 +196,8 @@ class PublicChatDraftTests(unittest.TestCase):
         self.assertIn(first, templates)
         self.assertIn(second, templates)
         self.assertNotEqual(first, second)
-        self.assertEqual(adapter._max_public_messages_per_run, 2)
+        self.assertEqual(adapter._max_chat_message_attempts_per_room, 2)
+        self.assertEqual(adapter._chat_message_attempts_by_room, {})
 
     class FakeField:
         def __init__(self, value=""):
