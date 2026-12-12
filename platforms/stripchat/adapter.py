@@ -304,6 +304,13 @@ class StripchatAdapter(PlatformAdapter):
         }
 
     @staticmethod
+    def _record_performance_stage(context, stage: str, started_at: float) -> None:
+        """Record a diagnostic duration without changing browser behavior."""
+        metrics = getattr(context, "performance_metrics", None)
+        if metrics is not None:
+            metrics.record(stage, time.perf_counter() - started_at)
+
+    @staticmethod
     def _resolve_public_room_label(label: str, href: str) -> str:
         """Prefer a visible card name; fall back to the public room's URL slug."""
         value = " ".join(str(label or "").split())
@@ -413,6 +420,7 @@ class StripchatAdapter(PlatformAdapter):
         });
         """
 
+        query_started = time.perf_counter()
         try:
             raw_candidates = context.driver.execute_script(script) or []
         except WebDriverException as exc:
@@ -421,6 +429,10 @@ class StripchatAdapter(PlatformAdapter):
                 type(exc).__name__,
             )
             return []
+        finally:
+            self._record_performance_stage(
+                context, "listing.dom_candidate_query", query_started
+            )
 
         output = []
         preferred_candidate = None
@@ -842,6 +854,7 @@ class StripchatAdapter(PlatformAdapter):
         a.click();
         return {clicked:true, label, href:a.href};
         """;
+        click_started = time.perf_counter()
         try:
             outcome = context.driver.execute_script(script, href) or {"clicked": False}
         except WebDriverException as exc:
@@ -850,6 +863,10 @@ class StripchatAdapter(PlatformAdapter):
                 type(exc).__name__,
             )
             raise
+        finally:
+            self._record_performance_stage(
+                context, "navigation.card_dom_lookup_click", click_started
+            )
         if not outcome.get("clicked"):
             raise RuntimeError(
                 "Fresh public room anchor could not be clicked: "
@@ -861,9 +878,15 @@ class StripchatAdapter(PlatformAdapter):
             outcome.get("label") or "unnamed",
         )
         if context.diagnostics:
-            context.diagnostics.capture_screenshot(
-                context, "selected_room_card_after_click"
-            )
+            screenshot_started = time.perf_counter()
+            try:
+                context.diagnostics.capture_screenshot(
+                    context, "selected_room_card_after_click"
+                )
+            finally:
+                self._record_performance_stage(
+                    context, "diagnostics.post_click_screenshot", screenshot_started
+                )
 
     def open_public_landing(self, context) -> None:
         """Return to the configured official public listing without relying on history."""
@@ -907,11 +930,18 @@ class StripchatAdapter(PlatformAdapter):
             "[NAVIGATION] Configured room card was not found; opening the configured public URL directly: %s",
             href,
         )
+        direct_request_started = time.perf_counter()
         try:
             context.driver.get(href)
         except TimeoutException:
             context.logger.warning(
                 "[NAVIGATION] Room page-load timeout; continuing with the current DOM"
+            )
+        finally:
+            # This includes browser page-load/possible interstitial time. Keep it
+            # separate from normal navigation comparisons; never optimize gate waits.
+            self._record_performance_stage(
+                context, "navigation.direct_fallback_request_excluded", direct_request_started
             )
         context.logger.info(
             "[NAVIGATION] Direct public-room request dispatched: requested=%s current=%s",
