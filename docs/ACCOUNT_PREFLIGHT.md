@@ -25,3 +25,11 @@ The check waits up to eight seconds for visible account UI to settle. An inconcl
 The check reads only the current URL and visible DOM structure/text needed to classify the page. It does not read cookies, local/session storage, credentials, private messages, or network tokens. It does not click controls, submit forms, sign in, refresh access challenges, switch accounts, or attempt account recovery.
 
 This is a conservative UI check, not a platform API verification. Site markup can change; ambiguous pages intentionally return `UNKNOWN` instead of assuming authentication.
+
+## Site-specific positive UI signals
+
+- Chaturbate: the visible `[data-testid="user-header-menu"]` account header control is treated as authenticated. Its known anonymous header markers (`#header_login` and `.HeaderTopRow__anon-buttons`) are treated as unauthenticated signals.
+- Stripchat: visible avatar/profile/user-menu controls are searched across all discovered header roots, rather than only the first element matching a generic header selector. The selectors are scoped to the site header to avoid matching model cards elsewhere on the page.
+- A visible sign-out control is a positive signal on either platform.
+
+The preflight result's `reason` field records the positive signal used. If a site redesign changes these elements, the result remains `UNKNOWN` until the selectors are updated and tested.
