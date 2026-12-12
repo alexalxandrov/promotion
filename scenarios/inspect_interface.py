@@ -113,7 +113,12 @@ class InspectInterfaceScenario:
     def _send_public_messages_with_operator_approval(context, platform) -> dict:
         """Offer up to the configured per-visit cap, with operator approval per send."""
         limit = int(getattr(platform, "max_public_messages_per_room", 1))
-        intervals = tuple(getattr(platform, "message_intervals_seconds", ()) or ())
+        raw_intervals = getattr(platform, "message_intervals_seconds", ())
+        intervals = (
+            tuple(raw_intervals)
+            if isinstance(raw_intervals, (tuple, list))
+            else ()
+        )
         send_results: list[dict] = []
         status = "completed"
         operator_declined = False
