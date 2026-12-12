@@ -49,6 +49,55 @@ class FakeChatElement:
         self.text_content += value
 
 
+class FakeContentEditableField:
+    """Contenteditable with hidden placeholder DOM text but an empty visible value."""
+
+    tag_name = "div"
+
+    def __init__(self):
+        self.visible_text = ""
+        self.sent = []
+        self.clicked = 0
+        self.placeholder_dom_text = "placeholder helper text"
+
+    def is_displayed(self):
+        return True
+
+    def is_enabled(self):
+        return True
+
+    def get_attribute(self, name):
+        if name == "contenteditable":
+            return "true"
+        if name == "textContent":
+            return self.visible_text or self.placeholder_dom_text
+        if name == "innerText":
+            return self.visible_text
+        if name == "class":
+            return "chat-input-field"
+        return ""
+
+    def get_property(self, name):
+        if name == "innerText":
+            return self.visible_text
+        if name == "isContentEditable":
+            return True
+        if name == "value":
+            return None
+        return None
+
+    @property
+    def text(self):
+        return self.visible_text
+
+    def click(self):
+        self.clicked += 1
+
+    def send_keys(self, value):
+        self.sent.append(value)
+        self.visible_text += value
+
+
 class ChaturbateAdapterTests(unittest.TestCase):
     def test_only_official_chaturbate_host_is_allowed(self):
         adapter = ChaturbateAdapter()
@@ -257,6 +306,45 @@ class ChaturbateAdapterTests(unittest.TestCase):
 
         limited = adapter.send_public_chat_message(context)
         self.assertEqual(limited["status"], "room_send_limit_reached")
+
+    def test_empty_contenteditable_ignores_hidden_placeholder_dom_text(self):
+        adapter = ChaturbateAdapter(chat_message_text="hiiii)")
+        adapter.allowed_hosts = {"chaturbate.com"}
+        adapter._max_chat_message_attempts_per_room = 1
+        field = FakeContentEditableField()
+        button = FakeChatElement(
+            class_name="Button SendButton SplitMode chat",
+            on_click=lambda: setattr(field, "visible_text", ""),
+        )
+        adapter._find_public_chat_composer = Mock(return_value={
+            "field": field,
+            "send_button": button,
+            "public_chat": True,
+            "field_tag": "div",
+            "field_class": "chat-input-field",
+        })
+        adapter.room_chat_restriction_report = Mock(return_value={"detected": False})
+        adapter.inspect_chat_interface = Mock(side_effect=[
+            {"chat_root_found": True, "composer_enabled": True, "message_node_count": 4},
+            {"chat_root_found": True, "composer_enabled": True, "message_node_count": 5},
+        ])
+        context = SimpleNamespace(
+            driver=SimpleNamespace(
+                current_url="https://chaturbate.com/some_model/",
+                execute_script=Mock(return_value=None),
+            ),
+            logger=Mock(),
+        )
+
+        self.assertEqual(field.get_attribute("textContent"), "placeholder helper text")
+        self.assertEqual(field.get_property("innerText"), "")
+
+        result = adapter.send_public_chat_message(context)
+
+        self.assertTrue(result["sent"])
+        self.assertEqual(result["status"], "sent_confirmed")
+        self.assertEqual(field.sent, ["hiiii)"])
+        self.assertEqual(field.visible_text, "")
 
     def test_failed_card_click_does_not_fall_back_to_direct_navigation(self):
         adapter = ChaturbateAdapter()

@@ -1368,14 +1368,60 @@ class StripchatAdapter(PlatformAdapter):
 
     @staticmethod
     def _public_chat_field_text(field) -> str:
-        """Read only the composer value, never the contents of the public message list."""
-        for attribute in ("value", "textContent", "innerText"):
+        """Read the live, user-visible composer contents without placeholder DOM text.
+
+        Form controls use their live value property. Contenteditable controls use
+        rendered innerText (or Selenium's visible-text view), never textContent:
+        frameworks may keep hidden placeholder/accessibility nodes in the DOM even
+        while the composer looks empty on screen.
+        """
+        tag = str(getattr(field, "tag_name", "") or "").lower()
+
+        def property_value(name):
             try:
-                value = field.get_attribute(attribute)
+                return field.get_property(name)
             except Exception:
-                value = ""
-            if value:
-                return str(value).strip()
+                try:
+                    return field.get_attribute(name)
+                except Exception:
+                    return None
+
+        if tag in {"input", "textarea"}:
+            value = property_value("value")
+            return str(value or "").strip()
+
+        contenteditable = ""
+        role = ""
+        try:
+            contenteditable = str(field.get_attribute("contenteditable") or "").lower()
+            role = str(field.get_attribute("role") or "").lower()
+        except Exception:
+            pass
+
+        is_contenteditable = contenteditable == "true" or role == "textbox"
+        if not is_contenteditable:
+            try:
+                is_contenteditable = bool(property_value("isContentEditable"))
+            except Exception:
+                is_contenteditable = False
+
+        if is_contenteditable:
+            rendered = property_value("innerText")
+            if rendered is not None:
+                return str(rendered or "").strip()
+            try:
+                return str(field.text or "").strip()
+            except Exception:
+                return ""
+
+        # Unknown editable element: prefer a live value or rendered text. Do not
+        # fall back to textContent, which can include hidden framework markup.
+        value = property_value("value")
+        if value not in (None, ""):
+            return str(value).strip()
+        rendered = property_value("innerText")
+        if rendered is not None:
+            return str(rendered or "").strip()
         try:
             return str(field.text or "").strip()
         except Exception:
