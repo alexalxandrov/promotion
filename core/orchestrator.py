@@ -20,6 +20,11 @@ class Orchestrator:
 
     @staticmethod
     def _gate_stop_result(context, gate: PlatformGateDetected) -> dict:
+        metrics = getattr(context, "performance_metrics", None)
+        performance_snapshot = (
+            metrics.emit_summary(reason="worker_stopped_by_access_gate")
+            if metrics is not None else None
+        )
         try:
             url = str(context.driver.current_url or "")
             url = url.split("?", 1)[0].split("#", 1)[0]
@@ -39,6 +44,7 @@ class Orchestrator:
                 "reason": gate.reason,
             },
             "messages_sent": 0,
+            **({"performance_metrics": performance_snapshot} if performance_snapshot is not None else {}),
         }
 
     @staticmethod
