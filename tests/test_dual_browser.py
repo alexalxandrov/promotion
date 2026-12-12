@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 from core.config import load_config
 from core.dual_browser import DualBrowserManager
 from core.orchestrator import Orchestrator
-from main import CONTINUE_BUTTON_TEXT, build_registry
+from main import CHAT_MESSAGE_TEMPLATES, CONTINUE_BUTTON_TEXTS, build_registry
 from core.screen_layout import WindowRect
 
 
@@ -32,9 +32,12 @@ class DualBrowserManagerTests(unittest.TestCase):
         registry = build_registry()
         chaturbate = registry.create_platform("chaturbate")
         stripchat = registry.create_platform("stripchat")
-        self.assertEqual(chaturbate.continue_button_text, CONTINUE_BUTTON_TEXT)
-        self.assertEqual(chaturbate.chat_message_text, "hiiii)")
-        self.assertEqual(stripchat.chat_message_text, "hiiii)")
+        self.assertEqual(chaturbate.continue_button_texts, CONTINUE_BUTTON_TEXTS)
+        self.assertEqual(stripchat.continue_button_texts, CONTINUE_BUTTON_TEXTS)
+        self.assertEqual(chaturbate.chat_message_templates, CHAT_MESSAGE_TEMPLATES)
+        self.assertEqual(stripchat.chat_message_templates, CHAT_MESSAGE_TEMPLATES)
+        self.assertEqual(len(set(chaturbate._chat_message_sequence)), 3)
+        self.assertEqual(len(set(stripchat._chat_message_sequence)), 3)
         self.assertEqual(stripchat._max_public_messages_per_run, 2)
         self.assertEqual(chaturbate._max_public_messages_per_run, 2)
         self.assertEqual(chaturbate.CHAT_DRAFT_PROBE_TEXT, "hiiii)")
