@@ -210,11 +210,10 @@ class AccountPreflight:
 
         # A strong positive account signal wins over a generic login link elsewhere
         # in a site's navigation. No username or account identifier is collected.
-        if (
-            surface.get("logout_visible")
-            or surface.get("account_control_visible")
-        ):
-            return AUTHENTICATED, "visible_authenticated_account_control"
+        if surface.get("logout_visible") or surface.get("account_control_visible"):
+            return AUTHENTICATED, str(
+                surface.get("account_signal") or "visible_authenticated_account_control"
+            )
 
         if surface.get("anonymous"):
             return NO_SESSION, "anonymous_session"
