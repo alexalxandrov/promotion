@@ -63,3 +63,22 @@ Do not infer success from a click alone; the implementation requires delivery co
 ## Conclusion
 
 The configuration and sender wiring are present, and the unit-test workflow passed. The available repository evidence does not establish a single definitive runtime cause for the user's observation. The next diagnostic input should be the structured `message_send.status` from an actual run, not a speculative change to the sending logic.
+
+## Runtime evidence: `output.log` (2026-12-12)
+
+The repository's `output.log` contains a real dual-window run beginning at 11:46:56.
+
+Observed delivery confirmations:
+- Stripchat: `sent_confirmed` twice, with counters `1/2` and `2/2`.
+- Chaturbate: `sent_confirmed` twice, with counters `1/2` and `2/2`.
+- After the Stripchat cap was reached, subsequent room visits correctly returned `send_limit_reached`.
+- No `ERROR` or `Traceback` entries were found in the captured log.
+
+This is positive runtime evidence that both public-chat send paths worked during this run. The confirmation is stronger than a button-click event: the sender requires the composer to clear and the chat message-node count to increase (`composer_cleared_and_message_node_added`).
+
+Limitations:
+- The log records message lengths and delivery status, not the actual text, so it cannot prove which of the three templates appeared or whether the two delivered texts were different.
+- The captured log ends at 11:50:01 without a final `Finished.` line. It is therefore a partial run capture, not evidence that the entire process shut down cleanly.
+- Continued room navigation after two sends is expected: the cap applies to chat sends per platform worker, not to room inspection/navigation.
+
+The `output.log` file is already present in the repository root on `main`: [output.log](../output.log).
