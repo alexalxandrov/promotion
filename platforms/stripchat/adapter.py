@@ -836,9 +836,32 @@ class StripchatAdapter(PlatformAdapter):
           return r.width > 0 && r.height > 0 && s.display !== 'none' &&
             s.visibility !== 'hidden' && Number(s.opacity) !== 0;
         };
-        const a = Array.from(document.querySelectorAll('a[href]'))
-          .find(el => el.href === wanted && visible(el) && !el.closest('header,nav,footer,[role="navigation"]'));
-        if (!a) return {clicked:false, reason:'anchor_not_found'};
+        const anchors = Array.from(document.querySelectorAll('a[href]'));
+        const exactMatches = anchors.filter(el => el.href === wanted);
+        const pathMatches = anchors.filter(el => {
+          try {
+            const actual = new URL(el.href);
+            const expected = new URL(wanted, location.href);
+            return actual.origin === expected.origin && actual.pathname === expected.pathname;
+          } catch (_) {
+            return false;
+          }
+        });
+        const eligibleExactMatches = exactMatches.filter(el =>
+          visible(el) && !el.closest('header,nav,footer,[role="navigation"]')
+        );
+        const a = eligibleExactMatches[0] || null;
+        if (!a) return {
+          clicked:false,
+          reason:'anchor_not_found',
+          anchor_count:anchors.length,
+          exact_match_count:exactMatches.length,
+          path_match_count:pathMatches.length,
+          visible_exact_match_count:exactMatches.filter(visible).length,
+          navigation_exact_match_count:exactMatches.filter(el =>
+            Boolean(el.closest('header,nav,footer,[role="navigation"]'))
+          ).length
+        };
         let card = a;
         for (let node = a, depth = 0; node && depth < 5; node = node.parentElement, depth++) {
           if (node.querySelector('img,video,picture,[style*="background-image"]')) {
@@ -868,9 +891,15 @@ class StripchatAdapter(PlatformAdapter):
                 context, "navigation.card_dom_lookup_click", click_started
             )
         if not outcome.get("clicked"):
+            details = {
+                key: value
+                for key, value in outcome.items()
+                if key != "clicked"
+            }
             raise RuntimeError(
                 "Fresh public room anchor could not be clicked: "
                 + str(outcome.get("reason") or "unknown")
+                + (" " + str(details) if len(details) > 1 else "")
             )
         context.logger.info(
             "[NAVIGATION] Public room link clicked from fresh DOM: %s label=%r",
