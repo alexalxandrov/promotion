@@ -14,3 +14,4 @@ class ExecutionContext:
     diagnostics: Any = None
     gate_watchdog: Any = None
     stop_event: Any = None
+    monitor: Any = None
