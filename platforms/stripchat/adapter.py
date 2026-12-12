@@ -10,6 +10,10 @@ from selenium.common.exceptions import InvalidSessionIdException, StaleElementRe
 from platforms.base import PlatformAdapter
 
 
+PUBLIC_MESSAGE_LIMIT_MIN = 2
+PUBLIC_MESSAGE_LIMIT_MAX = 4
+
+
 class StripchatAdapter(PlatformAdapter):
     name = "stripchat"
 
@@ -80,9 +84,27 @@ class StripchatAdapter(PlatformAdapter):
         random.shuffle(self._chat_message_sequence)
         # Bound public-composer attempts independently for each room.
         self._chat_message_attempts_by_room: dict[str, int] = {}
-        self._max_chat_message_attempts_per_room = max(
-            0, int(max_public_messages_per_room)
-        )
+        if isinstance(max_public_messages_per_room, bool):
+            raise ValueError(
+                "max_public_messages_per_room must be an integer between "
+                f"{PUBLIC_MESSAGE_LIMIT_MIN} and {PUBLIC_MESSAGE_LIMIT_MAX}"
+            )
+        try:
+            message_limit = int(max_public_messages_per_room)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(
+                "max_public_messages_per_room must be an integer between "
+                f"{PUBLIC_MESSAGE_LIMIT_MIN} and {PUBLIC_MESSAGE_LIMIT_MAX}"
+            ) from exc
+        if (
+            str(max_public_messages_per_room).strip() != str(message_limit)
+            or not PUBLIC_MESSAGE_LIMIT_MIN <= message_limit <= PUBLIC_MESSAGE_LIMIT_MAX
+        ):
+            raise ValueError(
+                "max_public_messages_per_room must be an integer between "
+                f"{PUBLIC_MESSAGE_LIMIT_MIN} and {PUBLIC_MESSAGE_LIMIT_MAX}"
+            )
+        self._max_chat_message_attempts_per_room = message_limit
         # Run-wide count is used only for template rotation and diagnostics.
         self._send_attempt_count = 0
         self._messages_sent_count = 0
