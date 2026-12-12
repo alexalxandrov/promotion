@@ -29,6 +29,32 @@ class AccountPreflightClassificationTests(unittest.TestCase):
         self.assertEqual(status, AUTHENTICATED)
         self.assertEqual(reason, "visible_authenticated_account_control")
 
+    def test_chaturbate_user_header_menu_is_a_positive_signal(self):
+        status, reason = self.classify(
+            "chaturbate",
+            "https://chaturbate.com/",
+            {
+                "account_control_visible": True,
+                "account_signal": "chaturbate_user_header_menu",
+            },
+            {"detected": False},
+        )
+        self.assertEqual(status, AUTHENTICATED)
+        self.assertEqual(reason, "chaturbate_user_header_menu")
+
+    def test_stripchat_header_avatar_control_is_a_positive_signal(self):
+        status, reason = self.classify(
+            "stripchat",
+            "https://stripchat.com/",
+            {
+                "account_control_visible": True,
+                "account_signal": "header_account_or_avatar_control",
+            },
+            {"detected": False},
+        )
+        self.assertEqual(status, AUTHENTICATED)
+        self.assertEqual(reason, "header_account_or_avatar_control")
+
     def test_logout_control_is_a_positive_authentication_signal(self):
         status, _ = self.classify(
             "chaturbate",
