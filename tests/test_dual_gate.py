@@ -98,19 +98,11 @@ class DualGateCoordinatorTests(unittest.TestCase):
         self.assertEqual(platform.manual_gate_report.call_count, 4)
         self.assertLessEqual(clock.now, CLOUDFLARE_REFRESH_GRACE_SECONDS)
 
-    def test_persistent_cloudflare_stops_only_affected_worker_after_one_refresh(self):
+    def test_persistent_cloudflare_waits_until_normal_public_page_returns(self):
         logger = Mock()
         coordinator = DualGateCoordinator(("stripchat", "chaturbate"), logger)
         platform = Mock()
         platform.name = "chaturbate"
-        platform.manual_gate_report.return_value = {
-            "detected": True,
-            "reason": "cloudflare_challenge",
-            "marker": "challenge page",
-        }
-        driver = Mock()
-        driver.current_url = "https://chaturbate.com/example_room/?__cf_chl_rt_tk=x"
-        context = Mock(platform_name="chaturbate", driver=driver)
 
         class FakeClock:
             now = 0.0
@@ -122,21 +114,34 @@ class DualGateCoordinatorTests(unittest.TestCase):
                 self.now += seconds
 
         clock = FakeClock()
+        platform.manual_gate_report.side_effect = lambda _context: {
+            "detected": clock.now < 50.0,
+            "reason": "cloudflare_challenge" if clock.now < 50.0 else "no_visible_gate",
+            "marker": "just a moment" if clock.now < 50.0 else None,
+        }
+        platform.classify_public_route.return_value = "public_room"
+
+        driver = Mock()
+        driver.current_url = "https://chaturbate.com/example_room/?__cf_chl_rt_tk=x"
+        driver.execute_script.return_value = {"ready": "complete", "body": True}
+        context = Mock(platform_name="chaturbate", driver=driver)
+
         with (
             patch("core.dual_gate.time.sleep", side_effect=clock.sleep),
             patch("core.dual_gate.time.monotonic", side_effect=clock.monotonic),
         ):
-            with self.assertRaises(PlatformGateDetected) as raised:
-                coordinator.wait_if_needed(context, platform)
+            result = coordinator.wait_if_needed(context, platform)
 
-        self.assertEqual(raised.exception.platform_name, "chaturbate")
-        self.assertEqual(raised.exception.reason, "cloudflare_challenge_persisted")
-        driver.refresh.assert_called_once_with()
-        self.assertGreaterEqual(clock.now, CLOUDFLARE_REFRESH_GRACE_SECONDS)
-        self.assertEqual(
-            platform.manual_gate_report.call_count,
-            31,
-            "expected initial detection plus passive checks during the grace period",
+        self.assertFalse(result)
+        self.assertEqual(driver.refresh.call_count, 3)
+        self.assertGreaterEqual(clock.now, 50.0)
+        self.assertGreater(platform.manual_gate_report.call_count, 90)
+        logger.info.assert_any_call(
+            "[CLOUDFLARE] Challenge cleared; ordinary public page is ready "
+            "(route=%s, url=%s). Resuming %s.",
+            "public_room",
+            "https://chaturbate.com/example_room/",
+            "chaturbate",
         )
 
     def test_transient_site_error_gets_one_normal_refresh_and_is_rechecked(self):
