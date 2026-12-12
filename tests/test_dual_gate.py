@@ -98,6 +98,42 @@ class DualGateCoordinatorTests(unittest.TestCase):
         self.assertEqual(platform.manual_gate_report.call_count, 4)
         self.assertLessEqual(clock.now, CLOUDFLARE_REFRESH_GRACE_SECONDS)
 
+    def test_persistent_cloudflare_still_stops_stripchat_after_one_refresh(self):
+        logger = Mock()
+        coordinator = DualGateCoordinator(("stripchat", "chaturbate"), logger)
+        platform = Mock()
+        platform.name = "stripchat"
+        platform.manual_gate_report.return_value = {
+            "detected": True,
+            "reason": "cloudflare_challenge",
+            "marker": "just a moment",
+        }
+        driver = Mock()
+        driver.current_url = "https://stripchat.com/example_room/"
+        context = Mock(platform_name="stripchat", driver=driver)
+
+        class FakeClock:
+            now = 0.0
+
+            def monotonic(self):
+                return self.now
+
+            def sleep(self, seconds):
+                self.now += seconds
+
+        clock = FakeClock()
+        with (
+            patch("core.dual_gate.time.sleep", side_effect=clock.sleep),
+            patch("core.dual_gate.time.monotonic", side_effect=clock.monotonic),
+        ):
+            with self.assertRaises(PlatformGateDetected) as raised:
+                coordinator.wait_if_needed(context, platform)
+
+        self.assertEqual(raised.exception.platform_name, "stripchat")
+        self.assertEqual(raised.exception.reason, "cloudflare_challenge_persisted")
+        driver.refresh.assert_called_once_with()
+        self.assertGreaterEqual(clock.now, CLOUDFLARE_REFRESH_GRACE_SECONDS)
+
     def test_persistent_cloudflare_waits_until_normal_public_page_returns(self):
         logger = Mock()
         coordinator = DualGateCoordinator(("stripchat", "chaturbate"), logger)
