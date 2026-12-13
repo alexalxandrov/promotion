@@ -610,7 +610,7 @@ class StripchatAdapter(PlatformAdapter):
                 "detected": True,
                 "confirmed": False,
                 "reason": "gate_inspection_unavailable",
-                "detail": type(exc).__name__,
+                "detail": _webdriver_error_detail(exc),
             }
 
         current_path = ""
