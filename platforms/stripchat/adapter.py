@@ -10,6 +10,15 @@ from selenium.common.exceptions import InvalidSessionIdException, StaleElementRe
 from platforms.base import PlatformAdapter
 
 
+def _webdriver_error_detail(exc: WebDriverException) -> str:
+    """Return a compact, single-line Selenium error summary for diagnostics."""
+    message = getattr(exc, "msg", None) or str(exc)
+    message = " ".join(str(message).split())
+    if not message:
+        return type(exc).__name__
+    return f"{type(exc).__name__}: {message[:240]}"
+
+
 class StripchatAdapter(PlatformAdapter):
     name = "stripchat"
 
@@ -594,7 +603,7 @@ class StripchatAdapter(PlatformAdapter):
                 "detected": True,
                 "confirmed": False,
                 "reason": "webdriver_session_lost",
-                "detail": type(exc).__name__,
+                "detail": _webdriver_error_detail(exc),
             }
         except WebDriverException as exc:
             return {
