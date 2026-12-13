@@ -624,12 +624,47 @@ class StripchatAdapter(PlatformAdapter):
             str(item.get("text") or "")
             for item in raw.get("regions", [])
         ).casefold()
-        structural_text = " ".join(
-            str(item or "")
-            for item in (raw.get("headings") or []) + (raw.get("controls") or [])
+        heading_text = " ".join(
+            str(item or "") for item in (raw.get("headings") or [])
         ).casefold()
-        combined = title + " " + region_text + " " + structural_text
-        marker = next((item for item in markers if item in combined), None)
+        # Buttons and links are ordinary site UI and often contain generic words
+        # that also occur in access-error copy. Do not classify a page from their
+        # labels alone; require evidence in the title, headings, or gate regions.
+        combined = title + " " + region_text + " " + heading_text
+        marker = next((item for item in markers if item != "forbidden" and item in combined), None)
+
+        # "Forbidden" is especially ambiguous when found in arbitrary UI copy.
+        # Accept it only as an explicit page title/heading or in a gate region.
+        explicit_forbidden = {
+            "forbidden",
+            "403 forbidden",
+            "403 - forbidden",
+            "access forbidden",
+        }
+        forbidden_evidence = (
+            title.strip() in explicit_forbidden
+            or any(
+                str(item or "").strip().casefold() in explicit_forbidden
+                for item in (raw.get("headings") or [])
+            )
+            or any(
+                str(item.get("text") or "").strip().casefold() in explicit_forbidden
+                or "403 forbidden" in str(item.get("text") or "").casefold()
+                or "access forbidden" in str(item.get("text") or "").casefold()
+                for item in raw.get("regions", [])
+            )
+        )
+        if marker is None and forbidden_evidence:
+            marker = "forbidden"
+
+        marker_source = None
+        if marker:
+            if marker in title:
+                marker_source = "title"
+            elif marker in region_text:
+                marker_source = "gate_region"
+            elif marker in heading_text or (marker == "forbidden" and forbidden_evidence):
+                marker_source = "heading"
         captcha_frames = int(raw.get("captcha_frame_count") or 0)
         detected = bool(captcha_frames or marker or auth_path or password_fields)
         cloudflare_markers = {
@@ -648,6 +683,7 @@ class StripchatAdapter(PlatformAdapter):
             "confirmed": True,
             "reason": reason,
             "marker": marker,
+            "marker_source": marker_source,
             "captcha_frame_count": captcha_frames,
             "password_field_count": password_fields,
             "authentication_path": auth_path,
