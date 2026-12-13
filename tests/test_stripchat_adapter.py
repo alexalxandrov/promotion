@@ -66,7 +66,8 @@ class ManualGateInspectionFailureTests(unittest.TestCase):
         self.assertTrue(report["detected"])
         self.assertFalse(report["confirmed"])
         self.assertEqual(report["reason"], "gate_inspection_unavailable")
-        self.assertEqual(report["detail"], "WebDriverException")
+        self.assertTrue(report["detail"].startswith("WebDriverException:"))
+        self.assertIn("document is navigating", report["detail"])
 
     def test_lost_webdriver_session_is_classified_separately(self):
         adapter = StripchatAdapter()
