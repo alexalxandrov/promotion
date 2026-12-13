@@ -262,9 +262,14 @@ class InspectInterfaceScenario:
         return sends
 
     @staticmethod
-    def _hold_ready_room(context, platform, deadline: float) -> dict:
+    def _hold_ready_room(
+        context,
+        platform,
+        deadline: float,
+        started_at: float | None = None,
+    ) -> dict:
         """Keep a ready public room open until its dwell deadline or a safety stop."""
-        started = time.monotonic()
+        started = time.monotonic() if started_at is None else float(started_at)
         last_gate_check = started - 2.0
         last_status_log = started
         status = "duration_elapsed"
@@ -1308,7 +1313,10 @@ class InspectInterfaceScenario:
                                     dwell_seconds,
                                 )
                                 dwell_result = self._hold_ready_room(
-                                    context, platform, public_ready_at + dwell_seconds
+                                    context,
+                                    platform,
+                                    public_ready_at + dwell_seconds,
+                                    started_at=public_ready_at,
                                 )
                                 room_result["room_dwell"] = dwell_result
                                 if dwell_result.get("status") == "manual_protective_gate_detected":
