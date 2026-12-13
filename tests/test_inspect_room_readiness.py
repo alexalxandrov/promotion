@@ -259,6 +259,32 @@ class RoomDocumentReadinessTests(unittest.TestCase):
         self.assertEqual(result["status"], "duration_elapsed")
         self.assertEqual(result["configured_seconds"], 0.0)
 
+    def test_ready_room_dwell_metrics_include_time_since_chat_became_ready(self):
+        from unittest.mock import patch
+
+        context = SimpleNamespace(
+            logger=SimpleNamespace(info=lambda *args: None),
+            driver=SimpleNamespace(current_url="https://chaturbate.com/sample"),
+        )
+        platform = SimpleNamespace(
+            classify_public_route=lambda _url: "public_room",
+        )
+
+        with patch(
+            "scenarios.inspect_interface.time.monotonic",
+            side_effect=[110.0, 110.1],
+        ):
+            result = InspectInterfaceScenario._hold_ready_room(
+                context,
+                platform,
+                deadline=108.6,
+                started_at=100.0,
+            )
+
+        self.assertEqual(result["status"], "duration_elapsed")
+        self.assertAlmostEqual(result["configured_seconds"], 8.6)
+        self.assertAlmostEqual(result["elapsed_seconds"], 10.1)
+
     def test_ready_room_dwell_stops_when_a_protective_gate_is_detected(self):
         from unittest.mock import Mock, patch
 

@@ -149,6 +149,42 @@ class ConfiguredContinueButtonTests(unittest.TestCase):
 
 
 class ManualGateDetectionTests(unittest.TestCase):
+    def test_manual_gate_report_parses_json_serialized_webdriver_snapshot(self):
+        import json
+
+        adapter = StripchatAdapter()
+        driver = SimpleNamespace(
+            execute_script=Mock(return_value=json.dumps({
+                "title": "Stripchat",
+                "captcha_frame_count": 0,
+                "password_field_count": 0,
+                "regions": [],
+                "headings": [],
+                "controls": [],
+            })),
+            current_url="https://stripchat.com/example_room/",
+        )
+
+        report = adapter.manual_gate_report(SimpleNamespace(driver=driver))
+
+        self.assertFalse(report["detected"])
+        self.assertTrue(report["confirmed"])
+        self.assertIn("JSON.stringify", driver.execute_script.call_args.args[0])
+
+    def test_invalid_json_gate_snapshot_is_indeterminate(self):
+        adapter = StripchatAdapter()
+        driver = SimpleNamespace(
+            execute_script=Mock(return_value="not-json"),
+            current_url="https://stripchat.com/example_room/",
+        )
+
+        report = adapter.manual_gate_report(SimpleNamespace(driver=driver))
+
+        self.assertTrue(report["detected"])
+        self.assertFalse(report["confirmed"])
+        self.assertEqual(report["reason"], "gate_inspection_unavailable")
+        self.assertEqual(report["detail"], "invalid_json_snapshot")
+
     def test_ordinary_18_plus_copy_is_not_enough_to_mark_a_gate(self):
         adapter = StripchatAdapter()
         driver = SimpleNamespace(execute_script=Mock(return_value={

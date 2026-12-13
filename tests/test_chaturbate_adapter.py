@@ -289,7 +289,7 @@ class ChaturbateAdapterTests(unittest.TestCase):
         context = SimpleNamespace(
             driver=SimpleNamespace(
                 current_url="https://chaturbate.com/some_model/",
-                execute_script=Mock(return_value=None),
+                execute_script=Mock(return_value='{"title":"Chaturbate","password_field_count":0,"captcha_frame_count":0,"regions":[],"headings":[],"controls":[]} '),
             ),
             logger=Mock(),
         )
@@ -331,7 +331,7 @@ class ChaturbateAdapterTests(unittest.TestCase):
         context = SimpleNamespace(
             driver=SimpleNamespace(
                 current_url="https://chaturbate.com/some_model/",
-                execute_script=Mock(return_value=None),
+                execute_script=Mock(return_value='{"title":"Chaturbate","password_field_count":0,"captcha_frame_count":0,"regions":[],"headings":[],"controls":[]} '),
             ),
             logger=Mock(),
         )
