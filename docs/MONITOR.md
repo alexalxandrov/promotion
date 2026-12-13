@@ -34,3 +34,33 @@ supported fan tachometer reading through hwmon.
 
 The monitor is optional: without PySide6 or a visible display, the normal
 command-line run continues without opening a dashboard.
+
+## Keep Promotion browsers in the background (KDE Plasma / X11)
+
+On Linux/X11, Chrome is started with a platform-specific X11 window class:
+`promotion-stripchat` and `promotion-chaturbate`. Chromium's Linux
+`--class` switch sets the window's `WM_CLASS`, allowing KWin rules to target
+only these Promotion windows rather than every Chrome window.
+
+Create one KWin rule for each browser:
+
+1. Open **System Settings → Window Management → Window Rules** and choose
+   **New...**.
+2. Choose **Detect Window Properties**, then select the running Promotion
+   browser window. Keep the detected **Window class (application)** matcher
+   exact. Repeat separately for the other browser.
+3. In the rule's **Appearance & Fixes** settings, enable **Focus stealing
+   prevention**, set its policy to **Force**, and choose **Extreme**.
+4. Leave **Accept focus** unchanged. The browser must still accept keyboard
+   input after the user activates it.
+
+With the Extreme policy, KWin denies unsolicited focus requests from matching
+windows. They remain available through their ordinary entries in the KDE task
+manager; click the desired window entry to activate it manually. The rule is
+per-window-class and does not change the global focus-stealing policy for other
+applications.
+
+KWin documents that Extreme requires explicit user activation, and that window
+rules can target individual applications. See
+[KWin focus stealing prevention](https://docs.kde.org/stable_kf6/en/kwin-x11/kcontrol/windowbehaviour-x11/)
+and [KWin window rules](https://docs.kde.org/stable_kf6/en/kwin-x11/kcontrol/windowspecific-x11/).
