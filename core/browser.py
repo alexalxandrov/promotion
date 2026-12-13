@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import sys
 from pathlib import Path
 
 from selenium import webdriver
@@ -41,9 +42,26 @@ class BrowserManager:
                 return binary
         return None
 
+    @staticmethod
+    def _window_class_for_platform(platform: str) -> str:
+        """Give each Promotion browser a stable, independently matchable X11 WM_CLASS."""
+        normalized = str(platform or "unknown").strip().lower()
+        safe_name = "".join(
+            character if character.isalnum() or character in "-_" else "-"
+            for character in normalized
+        )
+        return f"promotion-{safe_name or 'browser'}"
+
     def _start_chrome(self) -> WebDriver:
         options = ChromeOptions()
         options.page_load_strategy = self.config.page_load_strategy
+        if sys.platform.startswith("linux") and os.environ.get("DISPLAY"):
+            window_class = self._window_class_for_platform(self.config.platform)
+            options.add_argument(f"--class={window_class}")
+            self.logger.info(
+                "[BROWSER] X11 window class: %s (KWin rules can target this browser only)",
+                window_class,
+            )
         if self.config.headless:
             options.add_argument("--headless=new")
         if self.window_rect:
