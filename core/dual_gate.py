@@ -96,10 +96,15 @@ class DualGateCoordinator:
                     report = report_method(context) if callable(report_method) else {}
                     report = report or {}
                 except WebDriverException as exc:
+                    error_message = getattr(exc, "msg", None) or str(exc)
+                    error_message = " ".join(str(error_message).split())
+                    detail = type(exc).__name__
+                    if error_message:
+                        detail = f"{detail}: {error_message[:240]}"
                     report = {
                         "detected": True,
                         "reason": "gate_inspection_unavailable",
-                        "detail": type(exc).__name__,
+                        "detail": detail,
                     }
                 except Exception as exc:
                     self.abort(exc)
