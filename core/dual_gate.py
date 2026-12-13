@@ -11,6 +11,7 @@ from selenium.common.exceptions import TimeoutException, WebDriverException
 CLOUDFLARE_REFRESH_GRACE_SECONDS = 15.0
 CLOUDFLARE_REFRESH_POLL_SECONDS = 0.5
 CLOUDFLARE_RECOVERY_POLL_SECONDS = 5.0
+GATE_INSPECTION_RETRY_SECONDS = 5.0
 
 
 class PlatformGateDetected(RuntimeError):
@@ -75,6 +76,62 @@ class DualGateCoordinator:
             raise RuntimeError(
                 f"Could not verify account/access state for {site}; stopping safely"
             ) from exc
+
+        # A failed DOM inspection is indeterminate, not proof that an access gate
+        # is visible. Keep this worker passive and retry until inspection recovers
+        # or a concrete gate/session failure can be classified.
+        if detected and reason == "gate_inspection_unavailable":
+            self.logger.warning(
+                "[ACCESS GATE] %s gate inspection is temporarily unavailable; "
+                "no gate is confirmed. Retrying passive inspection every %.1f seconds.",
+                site,
+                GATE_INSPECTION_RETRY_SECONDS,
+            )
+            inspection_checks = 0
+            while True:
+                time.sleep(GATE_INSPECTION_RETRY_SECONDS)
+                inspection_checks += 1
+                try:
+                    report = report_method(context) if callable(report_method) else {}
+                    report = report or {}
+                except WebDriverException as exc:
+                    report = {
+                        "detected": True,
+                        "reason": "gate_inspection_unavailable",
+                        "detail": type(exc).__name__,
+                    }
+                except Exception as exc:
+                    self.abort(exc)
+                    raise RuntimeError(
+                        f"Could not recheck account/access state for {site}"
+                    ) from exc
+
+                reason = str(report.get("reason") or "protective_or_access_gate")
+                detected = bool(report.get("detected"))
+                if reason != "gate_inspection_unavailable":
+                    if detected:
+                        self.logger.warning(
+                            "[ACCESS GATE] %s inspection recovered and confirmed "
+                            "a gate (%s); applying normal gate handling",
+                            site,
+                            reason,
+                        )
+                    else:
+                        self.logger.info(
+                            "[ACCESS GATE] %s inspection recovered; no visible "
+                            "access gate was found. Resuming normal checks.",
+                            site,
+                        )
+                    break
+
+                if inspection_checks % 12 == 0:
+                    self.logger.warning(
+                        "[ACCESS GATE] %s DOM inspection is still unavailable; "
+                        "no gate has been confirmed. Passive retry #%d; next check in %.1f seconds.",
+                        site,
+                        inspection_checks,
+                        GATE_INSPECTION_RETRY_SECONDS,
+                    )
 
         # Handle an explicit site-level error panel separately from access gates.
         # This is one ordinary refresh per public page, never a challenge bypass.
