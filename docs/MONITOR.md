@@ -22,8 +22,15 @@ The three network indicators measure TCP connection setup time to port 443,
 not ICMP echo latency. `DRIVER OK` means the local WebDriver service process is
 alive; it is intentionally not a concurrent WebDriver command against a page.
 Account labels come from the existing account preflight result. The total
-message value is populated from the completed run result, so it remains `—`
-while that result is not yet available.
+message value counts confirmed messages and is updated as the scenario reports
+completed room results.
+
+The hardware line displays the CPU package temperature from the Linux
+`coretemp` hwmon device (the `Package id 0` sensor), refreshed once per
+second. It displays `CPU N/A` when that sensor is unavailable. The indicator
+is green below 70°C, yellow from 70°C to below 85°C, and red at 85°C or higher.
+Fan RPM is not displayed because this system does not currently expose a
+supported fan tachometer reading through hwmon.
 
 The monitor is optional: without PySide6 or a visible display, the normal
 command-line run continues without opening a dashboard.
