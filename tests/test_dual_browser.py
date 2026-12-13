@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 from core.config import load_config
+from core.browser import BrowserManager
 from core.dual_browser import DualBrowserManager
 from core.orchestrator import Orchestrator
 from main import CHAT_MESSAGE_TEMPLATES, CONTINUE_BUTTON_TEXTS, build_registry
@@ -13,6 +14,16 @@ from core.screen_layout import WindowRect
 
 
 class DualBrowserManagerTests(unittest.TestCase):
+    def test_browser_windows_receive_platform_specific_x11_classes(self):
+        self.assertEqual(
+            BrowserManager._window_class_for_platform("stripchat"),
+            "promotion-stripchat",
+        )
+        self.assertEqual(
+            BrowserManager._window_class_for_platform("chaturbate"),
+            "promotion-chaturbate",
+        )
+
     def test_config_uses_distinct_persistent_profiles(self):
         config = load_config()
         runtime = config.runtime
