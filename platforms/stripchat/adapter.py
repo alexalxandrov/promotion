@@ -589,9 +589,17 @@ class StripchatAdapter(PlatformAdapter):
         """;
         try:
             raw = context.driver.execute_script(script) or {}
-        except (InvalidSessionIdException, WebDriverException) as exc:
+        except InvalidSessionIdException as exc:
             return {
                 "detected": True,
+                "confirmed": False,
+                "reason": "webdriver_session_lost",
+                "detail": type(exc).__name__,
+            }
+        except WebDriverException as exc:
+            return {
+                "detected": True,
+                "confirmed": False,
                 "reason": "gate_inspection_unavailable",
                 "detail": type(exc).__name__,
             }
@@ -637,6 +645,7 @@ class StripchatAdapter(PlatformAdapter):
         )
         return {
             "detected": detected,
+            "confirmed": True,
             "reason": reason,
             "marker": marker,
             "captcha_frame_count": captcha_frames,
