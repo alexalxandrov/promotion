@@ -1,6 +1,7 @@
 """Stripchat public-page and chat-UI inspection adapter."""
 from __future__ import annotations
 
+import json
 import random
 import time
 from urllib.parse import unquote, urlparse
@@ -577,7 +578,7 @@ class StripchatAdapter(PlatformAdapter):
           el.innerText || '', el.getAttribute('aria-label') || '',
           el.getAttribute('title') || '', el.value || ''
         ].join(' ').replace(/\s+/g, ' ').trim().slice(0, 220));
-        return {
+        return JSON.stringify({
           title: document.title || '',
           password_field_count: Array.from(document.querySelectorAll('input[type="password"]')).filter(visible).length,
           captcha_frame_count: Array.from(document.querySelectorAll(
@@ -594,10 +595,30 @@ class StripchatAdapter(PlatformAdapter):
             text: String(el.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 700),
             src: String(el.getAttribute('src') || '').slice(0, 300)
           }))
-        };
+        });
         """;
         try:
-            raw = context.driver.execute_script(script) or {}
+            raw_result = context.driver.execute_script(script)
+            if isinstance(raw_result, str):
+                try:
+                    raw = json.loads(raw_result)
+                except (TypeError, ValueError):
+                    return {
+                        "detected": True,
+                        "confirmed": False,
+                        "reason": "gate_inspection_unavailable",
+                        "detail": "invalid_json_snapshot",
+                    }
+            else:
+                raw = raw_result
+
+            if not isinstance(raw, dict):
+                return {
+                    "detected": True,
+                    "confirmed": False,
+                    "reason": "gate_inspection_unavailable",
+                    "detail": f"unexpected_snapshot_type:{type(raw).__name__}",
+                }
         except InvalidSessionIdException as exc:
             return {
                 "detected": True,
