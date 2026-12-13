@@ -5,6 +5,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+from selenium.common.exceptions import InvalidSessionIdException, WebDriverException
+
 from platforms.stripchat.adapter import StripchatAdapter
 
 
@@ -49,6 +51,55 @@ class PublicRoomLabelTests(unittest.TestCase):
             ),
             "Taylor Love",
         )
+
+
+class ManualGateInspectionFailureTests(unittest.TestCase):
+    def test_transient_webdriver_error_is_not_reported_as_a_confirmed_gate(self):
+        adapter = StripchatAdapter()
+        driver = SimpleNamespace(
+            execute_script=Mock(side_effect=WebDriverException("document is navigating")),
+            current_url="https://stripchat.com/example_room/",
+        )
+
+        report = adapter.manual_gate_report(SimpleNamespace(driver=driver))
+
+        self.assertTrue(report["detected"])
+        self.assertFalse(report["confirmed"])
+        self.assertEqual(report["reason"], "gate_inspection_unavailable")
+        self.assertEqual(report["detail"], "WebDriverException")
+
+    def test_lost_webdriver_session_is_classified_separately(self):
+        adapter = StripchatAdapter()
+        driver = SimpleNamespace(
+            execute_script=Mock(side_effect=InvalidSessionIdException("session deleted")),
+            current_url="https://stripchat.com/example_room/",
+        )
+
+        report = adapter.manual_gate_report(SimpleNamespace(driver=driver))
+
+        self.assertTrue(report["detected"])
+        self.assertFalse(report["confirmed"])
+        self.assertEqual(report["reason"], "webdriver_session_lost")
+
+    def test_successful_inspection_marks_the_result_as_confirmed(self):
+        adapter = StripchatAdapter()
+        driver = SimpleNamespace(
+            execute_script=Mock(return_value={
+                "title": "Stripchat",
+                "captcha_frame_count": 0,
+                "regions": [],
+                "headings": [],
+                "controls": [],
+                "password_field_count": 0,
+            }),
+            current_url="https://stripchat.com/example_room/",
+        )
+
+        report = adapter.manual_gate_report(SimpleNamespace(driver=driver))
+
+        self.assertFalse(report["detected"])
+        self.assertTrue(report["confirmed"])
+        self.assertEqual(report["reason"], "no_visible_gate")
 
 
 class ConfiguredContinueButtonTests(unittest.TestCase):
