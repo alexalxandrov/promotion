@@ -33,11 +33,11 @@ class MonitorTelemetryTests(unittest.TestCase):
             root = Path(directory)
             device = root / "hwmon4"
             device.mkdir()
-            (device / "name").write_text("coretemp\\n", encoding="ascii")
-            (device / "temp1_label").write_text("Package id 0\\n", encoding="ascii")
-            (device / "temp1_input").write_text("35000\\n", encoding="ascii")
-            (device / "temp2_label").write_text("Core 0\\n", encoding="ascii")
-            (device / "temp2_input").write_text("28000\\n", encoding="ascii")
+            (device / "name").write_text("coretemp\n", encoding="ascii")
+            (device / "temp1_label").write_text("Package id 0\n", encoding="ascii")
+            (device / "temp1_input").write_text("35000\n", encoding="ascii")
+            (device / "temp2_label").write_text("Core 0\n", encoding="ascii")
+            (device / "temp2_input").write_text("28000\n", encoding="ascii")
 
             self.assertEqual(read_cpu_package_temp_c(root), 35.0)
 
