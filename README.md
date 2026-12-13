@@ -62,3 +62,6 @@
 - Диагностика сохраняется локально; публикация диагностических данных выключена.
 
 Для двухоконного режима необходима графическая сессия и Chrome/Chromium.
+## Desktop monitor
+
+The optional compact always-on-top monitor is documented in [docs/MONITOR.md](docs/MONITOR.md). On Linux/X11, install its optional dependency with `python -m pip install -r requirements-monitor.txt`; then start the project normally with `python main.py`.

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
 from threading import Event
+import time
 
 from collectors.diagnostics import DiagnosticsCollector
 from core.account_preflight import AUTHENTICATED, AccountPreflight
@@ -12,11 +13,94 @@ from core.safety import validate_scenario
 
 
 class Orchestrator:
-    def __init__(self, config, registry, browser_manager, logger):
+    def __init__(self, config, registry, browser_manager, logger, monitor=None):
         self.config = config
         self.registry = registry
         self.browser_manager = browser_manager
         self.logger = logger
+        self.monitor = monitor
+
+    def _monitor_update(self, **values) -> None:
+        if self.monitor is None:
+            return
+        try:
+            self.monitor.update(**values)
+        except Exception as exc:
+            self.logger.debug("[MONITOR] Snapshot update failed: %s", type(exc).__name__)
+
+    def _monitor_browser(self, platform_name: str, driver) -> None:
+        if self.monitor is None:
+            return
+        service = getattr(driver, "service", None)
+        process = getattr(service, "process", None)
+        driver_pid = getattr(process, "pid", None)
+        try:
+            self.monitor.update_browser(
+                platform_name,
+                started_at=time.time(),
+                driver_pid=driver_pid,
+            )
+        except Exception as exc:
+            self.logger.debug("[MONITOR] Browser snapshot failed: %s", type(exc).__name__)
+
+    @staticmethod
+    def _monitor_account_status(report: dict) -> str:
+        status = str(report.get("status") or "").strip().lower()
+        if status == str(AUTHENTICATED).strip().lower():
+            return "ACTIVE"
+        if "expired" in status:
+            return "SESSION EXPIRED"
+        if any(token in status for token in ("unauthenticated", "logged_out", "offline")):
+            return "OFFLINE"
+        return "UNKNOWN"
+
+    @staticmethod
+    def _monitor_message_total(platform_results: dict) -> int | None:
+        total = 0
+        found = False
+        for result in platform_results.values():
+            if not isinstance(result, dict):
+                continue
+            if "messages_sent" in result:
+                candidates = (result.get("messages_sent"),)
+            else:
+                candidates = tuple(
+                    nested.get("messages_sent")
+                    for key in ("room_inspection", "room_batch")
+                    if isinstance((nested := result.get(key)), dict)
+                    and "messages_sent" in nested
+                )
+            for value in candidates:
+                try:
+                    total += max(0, int(value))
+                    found = True
+                except (TypeError, ValueError):
+                    continue
+        if found:
+            return total
+
+        # Some scenario results expose confirmed counts as per-room records.
+        for result in platform_results.values():
+            if not isinstance(result, dict):
+                continue
+            room_records = result.get("room_attempts")
+            if not isinstance(room_records, list):
+                for key in ("room_inspection", "room_batch"):
+                    nested = result.get(key)
+                    if isinstance(nested, dict):
+                        room_records = nested.get("room_attempts")
+                        if isinstance(room_records, list):
+                            break
+            if isinstance(room_records, list):
+                for record in room_records:
+                    if not isinstance(record, dict):
+                        continue
+                    try:
+                        total += max(0, int(record.get("messages_sent_confirmed") or 0))
+                        found = True
+                    except (TypeError, ValueError, OverflowError):
+                        continue
+        return total if found else None
 
     @staticmethod
     def _gate_stop_result(context, gate: PlatformGateDetected) -> dict:
@@ -86,11 +170,17 @@ class Orchestrator:
         validate_scenario(runtime.scenario)
         scenario = self.registry.create_scenario(runtime.scenario)
         primary_driver = self.browser_manager.start()
+        self._monitor_browser(runtime.platform, primary_driver)
+        initial_accounts = {runtime.platform: "CHECKING"}
+        if runtime.dual_browser_enabled:
+            initial_accounts[runtime.secondary_platform] = "CHECKING"
+        self._monitor_update(status="STARTING", accounts=initial_accounts)
         diagnostics = DiagnosticsCollector(self.config, self.logger)
         primary_platform = self.registry.create_platform(runtime.platform)
         primary_context = ExecutionContext(
             config=self.config, driver=primary_driver, logger=self.logger,
             diagnostics=diagnostics, stop_event=stop_event,
+            monitor=self.monitor,
         )
         primary_context.platform_name = runtime.platform
 
@@ -102,10 +192,12 @@ class Orchestrator:
             secondary_driver = getattr(secondary_manager, "driver", None)
             if secondary_driver is None:
                 raise RuntimeError("Chaturbate browser window did not start")
+            self._monitor_browser(runtime.secondary_platform, secondary_driver)
             secondary_platform = self.registry.create_platform(runtime.secondary_platform)
             secondary_context = ExecutionContext(
                 config=self.config, driver=secondary_driver, logger=self.logger,
                 diagnostics=diagnostics, stop_event=stop_event,
+                monitor=self.monitor,
             )
             secondary_context.platform_name = runtime.secondary_platform
 
@@ -144,6 +236,12 @@ class Orchestrator:
                 name for name, report in preflight_reports.items()
                 if report.get("status") == AUTHENTICATED
             }
+            self._monitor_update(
+                accounts={
+                    name: self._monitor_account_status(report)
+                    for name, report in preflight_reports.items()
+                }
+            )
             for name, report in preflight_reports.items():
                 self.logger.info(
                     "[PREFLIGHT] Admission %s: %s",
@@ -169,6 +267,13 @@ class Orchestrator:
                     "[PREFLIGHT] No platform passed account verification; "
                     "room discovery and chat actions were not started."
                 )
+                final_message_total = self._monitor_message_total(platform_results)
+                if final_message_total is None:
+                    self._monitor_update(status="FINISHED")
+                else:
+                    self._monitor_update(
+                        status="FINISHED", message_total=final_message_total
+                    )
                 completed = True
                 return results
 
@@ -179,6 +284,7 @@ class Orchestrator:
             )
             diagnostics.start()
             diagnostics_started = True
+            self._monitor_update(status="RUNNING")
             self.logger.info(
                 "Starting platform=%s scenario=%s",
                 runtime.platform, runtime.scenario,
@@ -279,6 +385,13 @@ class Orchestrator:
             if secondary_platform is not None:
                 results["secondary"] = platform_results[runtime.secondary_platform]
 
+            final_message_total = self._monitor_message_total(platform_results)
+            if final_message_total is None:
+                self._monitor_update(status="FINISHED")
+            else:
+                self._monitor_update(
+                    status="FINISHED", message_total=final_message_total
+                )
             self.logger.info("[DONE] All admitted platform inspections completed")
             completed = True
             manual_review_needed = True
