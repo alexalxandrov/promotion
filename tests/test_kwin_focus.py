@@ -20,12 +20,12 @@ class KWinFocusRulesTests(unittest.TestCase):
 
         def fake_run(command, **kwargs):
             self.commands.append(command)
-            if command[0].startswith("kreadconfig"):
+            if "kreadconfig" in command[0]:
                 group = command[command.index("--group") + 1]
                 key = command[command.index("--key") + 1]
                 default = command[command.index("--default") + 1]
                 return Mock(stdout=self.values.get((group, key), default))
-            if command[0].startswith("kwriteconfig"):
+            if "kwriteconfig" in command[0]:
                 group = command[command.index("--group") + 1]
                 key = command[command.index("--key") + 1]
                 value = command[-1]
@@ -113,7 +113,7 @@ class KWinFocusRulesTests(unittest.TestCase):
 
     def test_failed_kwin_reload_is_reported_without_crashing_startup(self):
         def fail_on_reload(command, **kwargs):
-            if command[0].startswith("qdbus"):
+            if "qdbus" in command[0]:
                 raise subprocess.CalledProcessError(1, command)
             return self.fake_run(command, **kwargs)
 
