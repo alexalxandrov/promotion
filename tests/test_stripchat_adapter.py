@@ -166,6 +166,63 @@ class ManualGateDetectionTests(unittest.TestCase):
         report = adapter.manual_gate_report(SimpleNamespace(driver=driver))
         self.assertTrue(report['detected'])
         self.assertEqual(report['marker'], 'verify your age')
+        self.assertEqual(report['marker_source'], 'gate_region')
+
+    def test_forbidden_in_an_ordinary_control_label_is_not_a_gate(self):
+        adapter = StripchatAdapter()
+        driver = SimpleNamespace(
+            execute_script=Mock(return_value={
+                'title': 'Chaturbate',
+                'captcha_frame_count': 0,
+                'password_field_count': 0,
+                'regions': [],
+                'headings': ['Live rooms'],
+                'controls': ['Forbidden: report a user'],
+            }),
+            current_url='https://chaturbate.com/example_room/',
+        )
+        report = adapter.manual_gate_report(SimpleNamespace(driver=driver))
+
+        self.assertFalse(report['detected'])
+        self.assertIsNone(report['marker'])
+
+    def test_explicit_forbidden_page_title_is_still_detected(self):
+        adapter = StripchatAdapter()
+        driver = SimpleNamespace(
+            execute_script=Mock(return_value={
+                'title': '403 Forbidden',
+                'captcha_frame_count': 0,
+                'password_field_count': 0,
+                'regions': [],
+                'headings': [],
+                'controls': [],
+            }),
+            current_url='https://chaturbate.com/example_room/',
+        )
+        report = adapter.manual_gate_report(SimpleNamespace(driver=driver))
+
+        self.assertTrue(report['detected'])
+        self.assertEqual(report['marker'], 'forbidden')
+        self.assertEqual(report['marker_source'], 'title')
+
+    def test_explicit_forbidden_gate_region_is_still_detected(self):
+        adapter = StripchatAdapter()
+        driver = SimpleNamespace(
+            execute_script=Mock(return_value={
+                'title': 'Chaturbate',
+                'captcha_frame_count': 0,
+                'password_field_count': 0,
+                'regions': [{'text': '403 Forbidden'}],
+                'headings': [],
+                'controls': [],
+            }),
+            current_url='https://chaturbate.com/example_room/',
+        )
+        report = adapter.manual_gate_report(SimpleNamespace(driver=driver))
+
+        self.assertTrue(report['detected'])
+        self.assertEqual(report['marker'], 'forbidden')
+        self.assertEqual(report['marker_source'], 'gate_region')
 
 
 class ChatStructureTests(unittest.TestCase):
