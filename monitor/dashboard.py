@@ -12,7 +12,7 @@ from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication, QGridLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
-from monitor.telemetry import COLORS, driver_alive, format_duration, read_fan_rpm, status_color, tcp_probe
+from monitor.telemetry import COLORS, driver_alive, format_duration, read_cpu_package_temp_c, status_color, tcp_probe, temperature_color
 
 
 NETWORK_TARGETS = {
@@ -106,8 +106,8 @@ class DashboardWindow(QWidget):
                 self.browser_values[platform][key] = value
         outer.addLayout(grid)
 
-        self.fan_label = self._label("FAN -- RPM", 9, True, COLORS["gray"])
-        outer.addWidget(self.fan_label, 0, Qt.AlignmentFlag.AlignRight)
+        self.cpu_temp_label = self._label("CPU --°C", 9, True, COLORS["gray"])
+        outer.addWidget(self.cpu_temp_label, 0, Qt.AlignmentFlag.AlignRight)
         outer.addWidget(self._separator())
 
         messages_row = QGridLayout()
@@ -228,10 +228,11 @@ class DashboardWindow(QWidget):
         total = state.get("message_total")
         self.messages_value.setText(f"{int(total):,}" if isinstance(total, (int, float)) and not isinstance(total, bool) else "—")
 
-        fan_rpm = read_fan_rpm()
-        self.fan_label.setText(f"FAN {fan_rpm:,} RPM" if fan_rpm is not None else "FAN N/A")
-        fan_color = COLORS["green"] if fan_rpm is not None else COLORS["gray"]
-        self.fan_label.setStyleSheet(f"color: {fan_color};")
+        cpu_temp = read_cpu_package_temp_c()
+        self.cpu_temp_label.setText(
+            f"CPU {cpu_temp:.0f}°C" if cpu_temp is not None else "CPU N/A"
+        )
+        self.cpu_temp_label.setStyleSheet(f"color: {temperature_color(cpu_temp)};")
         self._collect_network_results()
         self._start_network_checks()
 
