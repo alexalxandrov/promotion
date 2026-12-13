@@ -12,7 +12,15 @@ from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication, QGridLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
-from monitor.telemetry import COLORS, driver_alive, format_duration, read_cpu_package_temp_c, status_color, tcp_probe, temperature_color
+from monitor.telemetry import (
+    COLORS,
+    driver_alive,
+    format_duration,
+    read_cpu_package_temp_c,
+    status_color,
+    tcp_probe,
+    temperature_color,
+)
 
 
 NETWORK_TARGETS = {
