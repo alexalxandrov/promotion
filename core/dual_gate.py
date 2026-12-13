@@ -109,7 +109,6 @@ class DualGateCoordinator:
 
                 reason = str(report.get("reason") or "protective_or_access_gate")
                 detected = bool(report.get("detected"))
-                inspection_detail = report.get("detail")
                 if reason != "gate_inspection_unavailable":
                     if detected:
                         self.logger.warning(
