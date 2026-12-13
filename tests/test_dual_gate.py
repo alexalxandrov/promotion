@@ -210,6 +210,57 @@ class DualGateCoordinatorTests(unittest.TestCase):
         self.assertFalse(result)
         driver.refresh.assert_called_once_with()
 
+    def test_indeterminate_gate_inspection_retries_until_diagnostic_recovers(self):
+        coordinator = DualGateCoordinator(("stripchat", "chaturbate"), Mock())
+        platform = Mock()
+        platform.name = "stripchat"
+        platform.manual_gate_report.side_effect = [
+            {
+                "detected": True,
+                "reason": "gate_inspection_unavailable",
+                "confirmed": False,
+            },
+            {
+                "detected": True,
+                "reason": "gate_inspection_unavailable",
+                "confirmed": False,
+            },
+            {"detected": False, "reason": "no_visible_gate", "confirmed": True},
+        ]
+        driver = Mock()
+        driver.current_url = "https://stripchat.com/example_room/"
+        context = Mock(platform_name="stripchat", driver=driver)
+
+        class FakeClock:
+            now = 0.0
+
+            def sleep(self, seconds):
+                self.now += seconds
+
+        clock = FakeClock()
+        with patch("core.dual_gate.time.sleep", side_effect=clock.sleep):
+            result = coordinator.wait_if_needed(context, platform)
+
+        self.assertFalse(result)
+        self.assertEqual(platform.manual_gate_report.call_count, 3)
+        self.assertEqual(clock.now, 10.0)
+
+    def test_indeterminate_gate_inspection_does_not_hide_a_later_confirmed_gate(self):
+        coordinator = DualGateCoordinator(("stripchat", "chaturbate"), Mock())
+        platform = Mock()
+        platform.name = "stripchat"
+        platform.manual_gate_report.side_effect = [
+            {"detected": True, "reason": "gate_inspection_unavailable"},
+            {"detected": True, "reason": "verification_phrase"},
+        ]
+        context = Mock(platform_name="stripchat", driver=Mock())
+        with patch("core.dual_gate.time.sleep"):
+            with self.assertRaises(PlatformGateDetected) as raised:
+                coordinator.wait_if_needed(context, platform)
+
+        self.assertEqual(raised.exception.reason, "verification_phrase")
+        self.assertEqual(platform.manual_gate_report.call_count, 2)
+
     def test_verification_error_aborts_peer_at_its_next_checkpoint(self):
         coordinator = DualGateCoordinator(("stripchat", "chaturbate"), Mock())
         blocked_platform = Mock()
