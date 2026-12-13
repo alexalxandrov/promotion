@@ -28,23 +28,47 @@ def tcp_probe(host: str, timeout: float = 3.0) -> dict:
         return {"status": "OFFLINE", "latency_ms": None}
 
 
-def read_fan_rpm() -> int | None:
-    """Return the first readable non-zero fan tachometer value from Linux hwmon."""
-    root = Path("/sys/class/hwmon")
+def read_cpu_package_temp_c(root: Path = Path("/sys/class/hwmon")) -> float | None:
+    """Read the CPU package temperature from the Linux coretemp hwmon device."""
     try:
         devices = sorted(root.glob("hwmon*"))
     except OSError:
         return None
 
     for device in devices:
-        for sensor in sorted(device.glob("fan*_input")):
+        try:
+            name = (device / "name").read_text(encoding="ascii").strip().lower()
+        except OSError:
+            continue
+        if name != "coretemp":
+            continue
+
+        for label_path in sorted(device.glob("temp*_label")):
             try:
-                rpm = int(sensor.read_text(encoding="ascii").strip())
-            except (OSError, ValueError):
+                label = label_path.read_text(encoding="ascii").strip().lower()
+            except OSError:
                 continue
-            if rpm > 0:
-                return rpm
+            if label not in {"package id 0", "package"}:
+                continue
+
+            input_path = device / label_path.name.replace("_label", "_input")
+            try:
+                millidegrees = float(input_path.read_text(encoding="ascii").strip())
+            except (OSError, ValueError):
+                return None
+            return round(millidegrees / 1000.0, 1)
     return None
+
+
+def temperature_color(temp_c: float | None) -> str:
+    """Return a compact status color for CPU package temperature."""
+    if temp_c is None:
+        return COLORS["gray"]
+    if temp_c >= 85:
+        return COLORS["red"]
+    if temp_c >= 70:
+        return COLORS["yellow"]
+    return COLORS["green"]
 
 
 def format_duration(seconds: float | None) -> str:
