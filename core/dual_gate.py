@@ -83,8 +83,9 @@ class DualGateCoordinator:
         if detected and reason == "gate_inspection_unavailable":
             self.logger.warning(
                 "[ACCESS GATE] %s gate inspection is temporarily unavailable; "
-                "no gate is confirmed. Retrying passive inspection every %.1f seconds.",
+                "no gate is confirmed (webdriver_error=%s). Retrying passive inspection every %.1f seconds.",
                 site,
+                report.get("detail") or "unknown",
                 GATE_INSPECTION_RETRY_SECONDS,
             )
             inspection_checks = 0
@@ -108,6 +109,7 @@ class DualGateCoordinator:
 
                 reason = str(report.get("reason") or "protective_or_access_gate")
                 detected = bool(report.get("detected"))
+                inspection_detail = report.get("detail")
                 if reason != "gate_inspection_unavailable":
                     if detected:
                         self.logger.warning(
@@ -127,8 +129,9 @@ class DualGateCoordinator:
                 if inspection_checks % 12 == 0:
                     self.logger.warning(
                         "[ACCESS GATE] %s DOM inspection is still unavailable; "
-                        "no gate has been confirmed. Passive retry #%d; next check in %.1f seconds.",
+                        "no gate has been confirmed (webdriver_error=%s). Passive retry #%d; next check in %.1f seconds.",
                         site,
+                        report.get("detail") or "unknown",
                         inspection_checks,
                         GATE_INSPECTION_RETRY_SECONDS,
                     )
