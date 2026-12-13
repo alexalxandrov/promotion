@@ -42,23 +42,17 @@ On Linux/X11, Chrome is started with a platform-specific X11 window class:
 `--class` switch sets the window's `WM_CLASS`, allowing KWin rules to target
 only these Promotion windows rather than every Chrome window.
 
-Create one KWin rule for each browser:
+Promotion configures these two per-window rules automatically before launching
+Chrome. It writes only its own uniquely named entries to the current user's
+`kwinrulesrc`, preserves existing KWin rules, and asks KWin to reload its
+configuration. No administrator privileges or manual KDE settings are needed.
+The rules are scoped to the two Promotion window classes and do not change the
+global focus-stealing policy for other applications.
 
-1. Open **System Settings → Window Management → Window Rules** and choose
-   **New...**.
-2. Choose **Detect Window Properties**, then select the running Promotion
-   browser window. Keep the detected **Window class (application)** matcher
-   exact. Repeat separately for the other browser.
-3. In the rule's **Appearance & Fixes** settings, enable **Focus stealing
-   prevention**, set its policy to **Force**, and choose **Extreme**.
-4. Leave **Accept focus** unchanged. The browser must still accept keyboard
-   input after the user activates it.
-
-With the Extreme policy, KWin denies unsolicited focus requests from matching
-windows. They remain available through their ordinary entries in the KDE task
-manager; click the desired window entry to activate it manually. The rule is
-per-window-class and does not change the global focus-stealing policy for other
-applications.
+The focus-stealing prevention level is forced to **Extreme** for these windows.
+KWin denies unsolicited focus requests, while leaving **Accept focus** unchanged
+so keyboard input still works after you manually activate a browser from its
+ordinary KDE task-manager entry.
 
 KWin documents that Extreme requires explicit user activation, and that window
 rules can target individual applications. See
