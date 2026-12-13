@@ -5,6 +5,7 @@ from dataclasses import replace
 from urllib.parse import urlparse
 
 from core.browser import BrowserManager
+from core.kwin_focus import ensure_kwin_focus_rules
 from core.screen_layout import detect_primary_screen, split_screen
 
 
@@ -52,6 +53,11 @@ class DualBrowserManager:
     def start(self):
         if self.primary_manager and self.primary_manager.driver is not None:
             return self.primary_manager.driver
+
+        ensure_kwin_focus_rules(
+            (self.config.runtime.platform, self.config.runtime.secondary_platform),
+            self.logger,
+        )
 
         screen = detect_primary_screen()
         left_rect, right_rect = split_screen(
